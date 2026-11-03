@@ -4668,3 +4668,371 @@
 **📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là vấn đề phần mềm ứng dụng văn phòng bên thứ ba, không phải lỗi phần cứng Apple.
 
 ---
+
+### Tin nhắn với máy Android báo lỗi hoặc không gửi được, dù đã bật RCS trong Cài đặt
+- **ID:** lib-a209
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** RCS cần cả 2 máy có dữ liệu di động để xác thực lần đầu và nhà mạng/app phía Android phải hỗ trợ RCS Universal Profile; thiếu điều kiện thì tin nhắn rơi về SMS/MMS hoặc lỗi. Khác lib-a56 (iMessage giữa 2 máy Apple).
+- **Từ khóa:** rcs không gửi được, tin nhắn android lỗi, rcs bị kẹt sms, nhắn tin iphone android không được
+
+**🔍 Chẩn đoán:** RCS cần cả 2 máy có dữ liệu di động hoạt động (không chỉ Wi-Fi) để xác thực lần đầu, và nhà mạng phía Android phải hỗ trợ RCS Universal Profile; tin nhắn có thể tạm thời rơi về SMS/MMS khi mất điều kiện trên.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Ứng dụng > Tin nhắn > RCS Messaging, xác nhận đã bật.
+2. Kiểm tra máy đang có dữ liệu di động hoạt động (không chỉ Wi-Fi) — RCS cần xác thực qua mạng di động.
+3. Hỏi khách phía người nhận Android dùng app nhắn tin nào — cần app hỗ trợ RCS chuẩn (ví dụ Google Messages bản mới), app khác hoặc máy cũ có thể không hỗ trợ.
+4. Nếu RCS đã bật nhưng vẫn gửi dạng SMS: tắt rồi bật lại RCS Messaging, khởi động lại máy.
+5. Kiểm tra gói cước nhà mạng của khách có hỗ trợ RCS không (một số gói trả trước giới hạn tính năng).
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định RCS lỗi do máy khi chưa xác nhận app/nhà mạng bên Android có hỗ trợ; không tắt iMessage để "ép" dùng RCS.
+
+**💬 Kịch bản tư vấn:** "Dạ RCS cần cả 2 máy có dữ liệu di động và bên Android phải dùng app hỗ trợ RCS chuẩn, như Google Messages mới nhất, mình kiểm tra lại các điều kiện này giúp em nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Cuộc gọi nhỡ không hiện Live Voicemail chép lời theo thời gian thực, hoặc tính năng không hoạt động
+- **ID:** lib-a210
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Live Voicemail cần Hộp thư thoại trực quan từ nhà mạng hoạt động trước, không tương thích một số cuộc gọi quốc tế/VoIP, và chép lời chưa hỗ trợ đầy đủ mọi ngôn ngữ.
+- **Từ khóa:** live voicemail không hoạt động, hộp thư thoại trực tiếp lỗi, không chép lời cuộc gọi nhỡ, live voicemail không hiện
+
+**🔍 Chẩn đoán:** Live Voicemail cần bật Hộp thư thoại trực quan (Visual Voicemail) từ nhà mạng trước, không tương thích với cuộc gọi quốc tế/VoIP một số app thứ 3, và chép lời chưa hỗ trợ đầy đủ mọi ngôn ngữ.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Điện thoại > Live Voicemail, xác nhận đã bật.
+2. Kiểm tra khách đã thiết lập Hộp thư thoại trực quan với nhà mạng chưa — Live Voicemail cần tính năng này hoạt động trước.
+3. Live Voicemail có thể chưa hỗ trợ chép lời cho một số ngôn ngữ — hỏi khách người gọi nói tiếng gì.
+4. Số bị khách chặn trước đó có thể không kích hoạt Live Voicemail — kiểm tra lại danh sách chặn trong Cài đặt > Điện thoại.
+5. Khởi động lại máy nếu đã xác nhận đủ điều kiện trên mà vẫn không hiện bản chép lời.
+
+**🚫 Tuyệt đối không được làm:** Không cam kết Live Voicemail chép đúng 100% nội dung (xử lý bằng AI, có thể sai sót với giọng không rõ); không tắt tính năng chặn cuộc gọi lạ của khách khi chưa xin phép.
+
+**💬 Kịch bản tư vấn:** "Dạ Live Voicemail cần mình bật hộp thư thoại trực quan với nhà mạng trước đã, với tính năng chép lời đôi khi chưa hỗ trợ hết ngôn ngữ nên có thể chưa hiện chữ ngay, mình kiểm tra từng bước giúp em nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Đưa 2 iPhone gần nhau để chia sẻ số điện thoại/liên hệ (NameDrop) không hiện bảng chia sẻ
+- **ID:** lib-a211
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** NameDrop cần cả 2 máy mở khóa, đặt sát đầu trên vào nhau, bật Bluetooth + Wi-Fi, và có thể bị tổ chức/trường học tắt qua MDM. Khác lib-a44 (AirDrop gửi file).
+- **Từ khóa:** namedrop không hoạt động, chia sẻ số điện thoại 2 iphone, namedrop lỗi, đưa máy gần nhau chia sẻ liên hệ
+
+**🔍 Chẩn đoán:** NameDrop cần cả 2 máy mở khóa, màn hình sáng, để thật gần (cạnh trên 2 máy chạm/gần nhau), bật Bluetooth + Wi-Fi, và có thể bị tổ chức/trường học tắt qua quản lý thiết bị (MDM).
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận cả 2 iPhone đã MỞ KHÓA (không chỉ sáng màn hình) và chạm/đưa thật gần đầu trên của 2 máy.
+2. Kiểm tra Bluetooth, Wi-Fi đều bật trên cả 2 máy (vào Cài đặt > Tổng quát > AirDrop để chắc AirDrop không bị tắt hoàn toàn).
+3. Giữ 2 máy gần nhau ổn định vài giây, không di chuyển liên tục, chờ bảng chia sẻ hiện lên.
+4. Nếu 1 trong 2 máy thuộc diện quản lý bởi tổ chức/trường học (MDM): tính năng có thể bị quản trị viên tắt, không có cách bật lại tại cửa hàng.
+5. Thử khởi động lại cả 2 máy nếu đã loại trừ các nguyên nhân trên.
+
+**🚫 Tuyệt đối không được làm:** Không thao tác đổi cài đặt AirDrop/quyền riêng tư trên máy khách khi chưa xin phép; không khẳng định máy lỗi phần cứng khi chưa loại trừ hết nguyên nhân cài đặt.
+
+**💬 Kịch bản tư vấn:** "Dạ mình mở khóa cả 2 máy rồi để đầu trên của 2 điện thoại chạm/gần sát nhau nhé, nhớ bật Bluetooth và Wi-Fi trên cả 2 máy nữa ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Tính năng Tìm chính xác (mũi tên + khoảng cách) trong Find My không hiện hoặc chỉ sai hướng
+- **ID:** lib-a212
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Precision Finding cần cả 2 thiết bị có chip Ultra Wideband, bật Bluetooth + Dịch vụ định vị, và chỉ chính xác ở khoảng cách gần, ít vật cản. Khác lib-a45 (Find My không có vị trí).
+- **Từ khóa:** precision finding không hoạt động, tìm chính xác lỗi, mũi tên tìm airtag không hiện, find my không chỉ hướng
+
+**🔍 Chẩn đoán:** Precision Finding cần cả 2 thiết bị có chip Ultra Wideband (từ iPhone 11, TRỪ dòng SE và dòng "e" như iPhone 16e), cả 2 bật Bluetooth + Dịch vụ định vị, và không chính xác ngoài khoảng cách vài chục mét hoặc có vật cản kim loại dày.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận cả 2 máy đều có chip Ultra Wideband (iPhone 11 trở lên, trừ dòng SE và dòng "e") — máy không có chip này chỉ hiện khoảng cách gần đúng trên bản đồ, không có mũi tên chỉ hướng.
+2. Kiểm tra Bluetooth và Dịch vụ định vị đều bật (Cài đặt > Quyền riêng tư & Bảo mật > Dịch vụ định vị > Tìm của tôi).
+3. Đưa 2 máy lại gần hơn (dưới 9m) vì Precision Finding chỉ chính xác ở khoảng cách gần.
+4. Tránh vật cản kim loại/tường dày giữa 2 máy — thử di chuyển sang khu vực mở hơn.
+5. Với AirTag: kiểm tra pin còn tốt, đã ghép đôi đúng Apple ID của khách.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định máy lỗi phần cứng chip UWB khi chưa xác nhận đúng model có hỗ trợ; không dùng tính năng này để tìm người/thiết bị chưa được chủ sở hữu đồng ý chia sẻ vị trí.
+
+**💬 Kịch bản tư vấn:** "Dạ mình kiểm tra cả 2 máy đều là đời có hỗ trợ tìm chính xác (từ iPhone 11, trừ dòng SE và dòng e) và bật đủ Bluetooth với Dịch vụ định vị nhé, tính năng này cũng chỉ chính xác khi 2 máy ở gần nhau thôi ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu đã xác nhận đúng model có chip UWB, đủ điều kiện cài đặt mà vẫn không hoạt động → gửi TTBH kiểm tra. Nếu do máy không hỗ trợ chip này hoặc sai điều kiện cài đặt → KHÔNG gửi TTBH. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Nút Hành động (Action Button) không phản hồi hoặc tự đổi về chức năng khác sau khi khách đã tùy chỉnh
+- **ID:** lib-a213
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Action Button có thể reset về mặc định sau cập nhật iOS lớn hoặc lỗi do Phím tắt gán vào bị hỏng; chỉ nghi phần cứng khi bấm không rung phản hồi. Khác lib-a142 (Camera Control bấm nhầm) và lib-a52 (nút nguồn/âm lượng kẹt).
+- **Từ khóa:** action button không hoạt động, nút hành động mất tùy chỉnh, nút action tự đổi chức năng, action button lỗi phím tắt
+
+**🔍 Chẩn đoán:** Khác mục "Camera Control bấm nhầm" (nút chụp ảnh riêng) — đây là nút Hành động ở cạnh trái máy. Action Button có thể reset về mặc định sau khi cập nhật iOS lớn, hoặc xung đột khi gán Phím tắt (Shortcut) bị lỗi logic.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Nút Hành động, kiểm tra chức năng đang gán có đúng như khách mong muốn không — gán lại nếu bị reset về mặc định.
+2. Nếu gán Phím tắt: mở app Phím tắt kiểm tra shortcut đó còn chạy đúng không (test chạy thử ngay trong app), lỗi thường do shortcut hỏng, không phải nút vật lý.
+3. Giữ nút Hành động vài giây xem máy có rung nhẹ phản hồi không — nếu không rung, kiểm tra nguyên nhân phần cứng.
+4. Khởi động lại máy, kiểm tra lại sau khi cập nhật iOS (bản cập nhật lớn có thể reset cài đặt này).
+5. Nếu nút không rung phản hồi hoặc bấm vật lý bị kẹt/lún: đây là dấu hiệu phần cứng.
+
+**🚫 Tuyệt đối không được làm:** Không tháo nút Hành động hoặc can thiệp phần cứng tại cửa hàng; không tự ý xóa shortcut của khách khi chưa xác nhận khách đồng ý.
+
+**💬 Kịch bản tư vấn:** "Dạ mình xem lại nút Hành động đang gán chức năng gì trong Cài đặt nhé, nếu có gán phím tắt riêng thì kiểm tra giúp em phím tắt đó có đang lỗi không, còn nếu bấm nút mà máy không rung phản hồi gì cả thì khả năng liên quan phần cứng ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu nút không rung phản hồi khi bấm (nghi phần cứng) → gửi TTBH. Nếu chỉ là lỗi cài đặt/shortcut → KHÔNG gửi TTBH. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Tính năng tự hỏi tên người gọi lạ trước khi đổ chuông không hoạt động
+- **ID:** lib-a214
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Live Call Screening cần chọn đúng chế độ trong Cài đặt Điện thoại, chỉ áp dụng với số KHÔNG có trong Danh bạ, và phụ thuộc ngôn ngữ/khu vực Siri – Apple Intelligence hỗ trợ.
+- **Từ khóa:** call screening không hoạt động, chặn cuộc gọi lạ không được, màn hình chặn cuộc gọi lỗi, cuộc gọi không xác định spam
+
+**🔍 Chẩn đoán:** Live Call Screening cần bật đúng mục trong Cài đặt Điện thoại, chỉ hoạt động với số KHÔNG có trong Danh bạ, và cần Siri + Apple Intelligence khả dụng theo ngôn ngữ/khu vực máy đang cài.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Điện thoại > Cuộc gọi không xác định & Spam, kiểm tra đã chọn đúng chế độ (Im lặng cuộc gọi không xác định / Cảnh báo cuộc gọi spam đã biết / Màn hình chặn cuộc gọi lạ).
+2. Xác nhận ngôn ngữ Siri đang dùng có hỗ trợ tính năng này (một số ngôn ngữ/khu vực chưa hỗ trợ đầy đủ Apple Intelligence).
+3. Tính năng chỉ áp dụng với số KHÔNG có trong Danh bạ — số đã lưu sẽ đổ chuông bình thường, giải thích rõ để khách không hiểu nhầm là lỗi.
+4. Kiểm tra máy đã cập nhật iOS mới nhất — tính năng này liên tục được Apple điều chỉnh qua các bản cập nhật.
+5. Khởi động lại máy nếu đã xác nhận đủ điều kiện mà vẫn không hoạt động.
+
+**🚫 Tuyệt đối không được làm:** Không cam kết tính năng chặn được 100% cuộc gọi spam/lừa đảo; không tắt hoàn toàn chuông cuộc gọi của khách khi chưa giải thích rõ hậu quả.
+
+**💬 Kịch bản tư vấn:** "Dạ tính năng này chỉ áp dụng cho số lạ chưa lưu trong danh bạ thôi ạ, mình vào đúng mục Cài đặt > Điện thoại > Cuộc gọi không xác định & Spam để chọn lại chế độ phù hợp nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Khi thiết lập iPhone mới, chuyển eSIM từ máy cũ báo lỗi hoặc không hoàn tất
+- **ID:** lib-a215
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Chuyển eSIM cần cả 2 máy cập nhật iOS, Wi-Fi ổn định, Bluetooth bật nếu chuyển qua Quick Start; một số nhà mạng tại Việt Nam yêu cầu chuyển qua app/tổng đài. Khác lib-a136 (đổi SIM vật lý sang eSIM cho iPhone Air).
+- **Từ khóa:** chuyển esim lỗi, esim không chuyển được máy mới, thiết lập esim iphone mới, esim transfer failed
+
+**🔍 Chẩn đoán:** Chuyển eSIM cần cả 2 máy cập nhật iOS mới, Wi-Fi ổn định, Bluetooth bật nếu chuyển qua Quick Start; một số nhà mạng tại Việt Nam yêu cầu chuyển qua app/tổng đài riêng thay vì chuyển tự động trên máy.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận cả 2 máy đã cập nhật iOS mới nhất trước khi chuyển.
+2. Nếu chuyển qua Quick Start lúc thiết lập máy mới: giữ 2 máy gần nhau, Bluetooth + Wi-Fi bật liên tục, không khóa màn hình máy cũ giữa chừng.
+3. Hỏi khách đang dùng nhà mạng nào — một số nhà mạng yêu cầu chuyển eSIM qua app riêng hoặc gọi tổng đài, không tự chuyển trực tiếp trên máy được.
+4. Nếu báo lỗi giữa chừng: thử thêm eSIM bằng mã QR hoặc thủ công do nhà mạng cung cấp (Cài đặt > Di động), thay vì chuyển tự động.
+5. Nhắc khách KHÔNG xóa eSIM máy cũ trước khi xác nhận máy mới đã nhận sóng thành công, tránh mất liên lạc cả 2 máy.
+
+**🚫 Tuyệt đối không được làm:** Không tự ý xóa eSIM máy cũ khi máy mới chưa xác nhận có sóng; không thao tác trên app/tài khoản nhà mạng của khách khi chưa được yêu cầu.
+
+**💬 Kịch bản tư vấn:** "Dạ mình để 2 máy cập nhật phần mềm mới nhất rồi để gần nhau trong lúc chuyển nhé, nếu vẫn lỗi thì có thể nhà mạng mình đang dùng cần chuyển qua app riêng hoặc gọi tổng đài, mình đừng xóa SIM máy cũ khi máy mới chưa có sóng ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Máy báo "Sạc đã tạm dừng do nhiệt độ" hoặc không sạc thêm khi đang sạc không dây MagSafe
+- **ID:** lib-a216
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Cơ chế bảo vệ tự dừng sạc khi máy/sạc/môi trường quá nóng — thường do ốp dày/kim loại, vừa sạc không dây vừa dùng nặng; máy tự sạc lại khi nguội. Khác lib-a3 (hao pin, nóng máy nói chung) và lib-a51 (pin phồng).
+- **Từ khóa:** sạc không dây bị nóng, magsafe dừng sạc, sạc đã tạm dừng do nhiệt độ, iphone nóng khi sạc không dây
+
+**🔍 Chẩn đoán:** Đây là cơ chế bảo vệ chủ động của Apple (Thermally Limited Charging) khi máy/sạc hoặc môi trường quá nóng, khác với lỗi pin phồng/hỏng — máy tự sạc lại khi nhiệt độ giảm. (Khác với hiện tượng máy ấm khi dùng tác vụ nặng do chip xử lý mạnh: đây là tình huống tăng nhiệt cụ thể khi SẠC không dây, có cơ chế tự dừng sạc riêng.)
+
+**🛠️ Hướng dẫn xử lý:**
+1. Giải thích với khách đây là cơ chế bảo vệ máy tự động khi quá nhiệt, không phải lỗi hỏng sạc hay hỏng pin.
+2. Kiểm tra khách có đang dùng ốp lưng dày/kim loại/chứa thẻ từ khi sạc không dây — nguyên nhân phổ biến nhất, hướng dẫn gỡ ốp khi sạc.
+3. Hỏi khách có đang dùng máy nặng (chơi game, gọi video, định vị GPS liên tục) trong lúc sạc không dây không — vừa dùng nặng vừa sạc không dây dễ nóng hơn sạc dây.
+4. Kiểm tra môi trường xung quanh (trời nóng, để trong xe dưới nắng) — di chuyển máy đến nơi mát hơn.
+5. Nếu máy nóng bất thường ngay cả khi không ốp, không dùng nặng, môi trường bình thường: cần kiểm tra thêm pin/bo mạch.
+
+**🚫 Tuyệt đối không được làm:** Không tháo pin hoặc can thiệp phần cứng khi chưa xác định rõ nguyên nhân; không khẳng định máy hỏng pin ngay khi mới gặp hiện tượng nóng lúc sạc không dây lần đầu.
+
+**💬 Kịch bản tư vấn:** "Dạ đây là máy tự bảo vệ khi nóng quá thôi ạ, không phải hỏng pin đâu, mình gỡ ốp lưng ra khi sạc không dây và tránh vừa sạc vừa chơi game/dùng nặng nhé, máy nguội lại sẽ tự sạc tiếp." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu máy nóng bất thường ngay cả khi đã loại trừ hết nguyên nhân thường gặp (ốp, dùng nặng, môi trường) → gửi TTBH kiểm tra pin/bo mạch. Nếu do nguyên nhân thường gặp → KHÔNG gửi TTBH. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Máy hiện cảnh báo pin xuống cấp đáng kể trong Cài đặt > Pin, dù % Dung lượng pin tối đa hiển thị vẫn còn khá cao
+- **ID:** lib-a217
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Cảnh báo dựa trên tình trạng hóa học/chu kỳ sạc thực tế của pin (% Dung lượng tối đa chỉ là ước tính) — hao mòn tự nhiên, không phải máy sắp hỏng. Khác lib-a62 (cảnh báo linh kiện thay thế không xác minh) và lib-a3 (hao pin nói chung).
+- **Từ khóa:** pin xuống cấp đáng kể, cảnh báo sức khỏe pin, tình trạng pin iphone, pin hao nhanh dù phần trăm cao
+
+**🔍 Chẩn đoán:** Cảnh báo dựa trên chu kỳ sạc/tình trạng hoá học thực tế của pin (khác % Dung lượng tối đa chỉ là ước tính), khác với "pin ngày đầu" hao nhanh tạm thời của máy mới mua, và khác cảnh báo "Bộ phận không rõ nguồn gốc" (liên quan linh kiện đã từng thay thế, xem mục riêng).
+
+**🛠️ Hướng dẫn xử lý:**
+1. Phân biệt rõ với khách: đây là cảnh báo về TÌNH TRẠNG SỨC KHỎE pin hao mòn tự nhiên theo thời gian/chu kỳ sạc, khác với cảnh báo "Bộ phận không rõ nguồn gốc" (liên quan linh kiện thay thế) — hỏi đúng khách đang thấy thông báo nào.
+2. Vào Cài đặt > Pin > Tình trạng pin, xem % Dung lượng pin tối đa và số chu kỳ sạc hiện tại.
+3. Giải thích pin là linh kiện tiêu hao, cảnh báo này báo trước hiệu suất có thể giảm, không phải máy sắp hỏng ngay.
+4. Hỏi khách gần đây có xả cạn pin về 0% nhiều lần, hoặc sạc trong môi trường quá nóng/lạnh thường xuyên không — nguyên nhân khiến pin xuống cấp nhanh hơn.
+5. Nếu khách cảm thấy ảnh hưởng rõ đến trải nghiệm (sụt pin nhanh bất thường, tự tắt máy đột ngột): cân nhắc kiểm tra/thay pin tại TTBH.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định chắc chắn máy sắp hỏng hoàn toàn chỉ vì thấy cảnh báo này; không tự ý đề xuất thay pin ngay khi khách chưa gặp ảnh hưởng thực tế rõ ràng.
+
+**💬 Kịch bản tư vấn:** "Dạ đây là cảnh báo về sức khỏe pin theo thời gian dùng thôi ạ, pin là linh kiện tiêu hao nên sẽ có lúc xuống cấp, không phải máy hỏng ngay đâu, nếu mình thấy sụt pin nhanh hoặc tự tắt máy thì mình kiểm tra thay pin tại trung tâm bảo hành nhé." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu khách có ảnh hưởng thực tế rõ ràng đến trải nghiệm (sụt pin nhanh, tự tắt máy) → gửi TTBH kiểm tra/thay pin. Nếu chỉ là cảnh báo thông thường, không ảnh hưởng thực tế → KHÔNG gửi TTBH, chỉ giải thích. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Tính năng tạo Genmoji hoặc Image Playground (Apple Intelligence) báo lỗi, treo khi tạo, hoặc không có trên máy
+- **ID:** lib-a218
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Cần máy thuộc dòng hỗ trợ Apple Intelligence, đã bật và tải xong mô hình xử lý trên máy, đủ dung lượng, ngôn ngữ/khu vực được hỗ trợ; một số mô tả nhạy cảm bị chặn theo chính sách.
+- **Từ khóa:** genmoji không tạo được, image playground lỗi, apple intelligence không tạo ảnh, genmoji báo lỗi
+
+**🔍 Chẩn đoán:** Cần máy thuộc dòng hỗ trợ Apple Intelligence (iPhone 15 Pro/Pro Max trở lên hoặc dòng mới hơn), đã bật Apple Intelligence trong Cài đặt, tải xong mô hình xử lý trên máy (cần Wi-Fi, có thể mất thời gian/dung lượng), và chỉ khả dụng ở một số ngôn ngữ/khu vực.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận máy khách có thuộc dòng hỗ trợ Apple Intelligence không — máy không hỗ trợ sẽ không có tính năng này, không phải lỗi.
+2. Vào Cài đặt > Apple Intelligence & Siri, xác nhận đã bật và đã tải xong mô hình xử lý.
+3. Kiểm tra ngôn ngữ Siri/hệ thống đang dùng có hỗ trợ Apple Intelligence đầy đủ chưa — một số ngôn ngữ/khu vực hỗ trợ sau, chưa đầy đủ ngay từ đầu.
+4. Kiểm tra dung lượng lưu trữ còn trống đủ (mô hình AI cần vài GB để tải).
+5. Thử tạo lại với mô tả đơn giản hơn nếu máy báo "không thể tạo hình ảnh với mô tả này" — một số từ khóa nhạy cảm bị chặn theo chính sách của Apple.
+
+**🚫 Tuyệt đối không được làm:** Không hướng dẫn khách dùng mô tả/từ khóa nhằm lách bộ lọc nội dung của Apple Intelligence; không cam kết tính năng chắc chắn khả dụng khi máy khách không thuộc dòng hỗ trợ.
+
+**💬 Kịch bản tư vấn:** "Dạ tính năng này cần máy mình thuộc dòng hỗ trợ Apple Intelligence và đã tải xong mô hình xử lý trong Cài đặt nhé, một số mô tả nhạy cảm hệ thống sẽ tự chặn không tạo được, đây là theo chính sách của Apple ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Đã cài Back Tap để mở chức năng nhanh bằng gõ mặt sau máy, nhưng máy không nhận cử chỉ
+- **ID:** lib-a219
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Back Tap dùng cảm biến gia tốc nhận rung động gõ, dễ bị ốp lưng dày/đệm chống sốc, cách gõ sai lực/vị trí hoặc AssistiveTouch ảnh hưởng — hiếm khi do lỗi cảm biến.
+- **Từ khóa:** back tap không hoạt động, gõ mặt sau iphone không nhận, chạm mặt sau lỗi, back tap không nhận cử chỉ
+
+**🔍 Chẩn đoán:** Back Tap dùng cảm biến gia tốc nhận rung động gõ, dễ bị ảnh hưởng bởi ốp lưng dày/đệm chống sốc, cách gõ không đúng lực/vị trí, hoặc xung đột khi đang bật AssistiveTouch.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Trợ năng > Chạm > Chạm mặt sau, xác nhận đã gán đúng chức năng cho chạm 2 lần/3 lần.
+2. Hướng dẫn khách gõ đúng cách: gõ nhẹ nhưng rõ vào giữa mặt sau máy (không phải cạnh/góc máy), tốc độ đều.
+3. Nếu khách dùng ốp lưng dày, đệm chống sốc hoặc kickstand: thử gỡ ốp để test, vì ốp dày cản cảm biến nhận đúng rung động.
+4. Kiểm tra AssistiveTouch có đang bật không — thử tắt để test lại Back Tap, vì 2 tính năng trợ năng có thể xung đột nhẹ.
+5. Khởi động lại máy nếu đã xác nhận cài đặt đúng và cách gõ đúng mà vẫn không nhận.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định máy lỗi cảm biến gia tốc ngay khi mới gặp (thường do ốp lưng/cách gõ); không tháo máy kiểm tra cảm biến tại cửa hàng.
+
+**💬 Kịch bản tư vấn:** "Dạ mình gõ nhẹ và rõ vào giữa mặt sau máy thử lại xem, nếu đang dùng ốp dày thì mình gỡ ốp ra test thử nhé, ốp dày nhiều khi cản máy nhận được rung động gõ ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu đã thử đúng cách, gỡ ốp, kiểm tra cài đặt mà vẫn hoàn toàn không nhận → gửi TTBH kiểm tra cảm biến. Nếu do ốp/cách gõ → KHÔNG gửi TTBH. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Bật chế độ Tập trung (ví dụ Không làm phiền) trên iPhone nhưng iPad/Mac vẫn đổ chuông thông báo bình thường
+- **ID:** lib-a220
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Đồng bộ Tập trung cần bật "Chia sẻ trên các thiết bị" trên TẤT CẢ máy và cùng 1 Apple ID; máy tắt mục này hoặc khác Apple ID sẽ tính riêng, không phải lỗi.
+- **Từ khóa:** focus không đồng bộ, tập trung không giống nhau các máy, không làm phiền không đồng bộ ipad mac, share across devices focus
+
+**🔍 Chẩn đoán:** Đồng bộ Focus giữa các thiết bị cần "Chia sẻ trên các thiết bị" bật trên TẤT CẢ máy, cùng đăng nhập 1 Apple ID; máy tắt riêng tính năng này sẽ tự tách cài đặt Tập trung.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Vào Cài đặt > Tập trung trên từng máy, kiểm tra "Chia sẻ trên các thiết bị" có đang BẬT trên TẤT CẢ máy khách muốn đồng bộ không.
+2. Xác nhận các máy đều đăng nhập cùng 1 Apple ID — nếu khác Apple ID, mỗi máy tính riêng, không phải lỗi.
+3. Nếu khách chỉ muốn 1 vài máy KHÔNG đồng bộ theo (ví dụ Mac công ty không muốn ảnh hưởng theo iPhone cá nhân): hướng dẫn tắt riêng mục chia sẻ trên máy đó — đây là tùy chọn chủ động, không phải lỗi.
+4. Kiểm tra các máy đều cập nhật hệ điều hành mới, vì tính năng này cần các máy cùng hỗ trợ phiên bản tương thích.
+5. Thử tắt rồi bật lại chế độ Tập trung đang dùng để làm mới trạng thái đồng bộ.
+
+**🚫 Tuyệt đối không được làm:** Không tự ý đổi Apple ID đăng nhập trên máy khách để "test" đồng bộ; không tắt tất cả thông báo của khách khi chưa xác nhận khách thực sự muốn vậy.
+
+**💬 Kịch bản tư vấn:** "Dạ để đồng bộ Tập trung giữa các máy thì mình cần bật Chia sẻ trên các thiết bị ở TẤT CẢ máy và đăng nhập cùng 1 Apple ID nhé, nếu máy nào mình không muốn bị ảnh hưởng theo thì tắt riêng mục này ở máy đó thôi ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### App gọi xe/giao đồ ăn/theo dõi thể thao của bên thứ 3 không hiện trạng thái trên Dynamic Island
+- **ID:** lib-a221
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Hoạt động trực tiếp (Live Activities) cần chính nhà phát triển app tích hợp và khách bật quyền cho đúng app — không phải mọi app đều hỗ trợ. Khác lib-a124 (Dynamic Island iPhone 18 Pro hiện nhiều hoạt động cùng lúc).
+- **Từ khóa:** dynamic island không hiện app, live activities không hoạt động, hoạt động trực tiếp không hiện, dynamic island app bên thứ 3
+
+**🔍 Chẩn đoán:** Hoạt động trực tiếp (Live Activities) trên Dynamic Island cần chính nhà phát triển app tích hợp tính năng này và khách bật quyền cho đúng app — không phải mọi app đều hỗ trợ.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận app khách đang dùng CÓ hỗ trợ Hoạt động trực tiếp không (xem mô tả app trên App Store hoặc hỏi app có từng hiện Dynamic Island trước không) — không phải app nào cũng có tính năng này.
+2. Vào Cài đặt > Thông báo > chọn đúng app, kiểm tra mục "Hoạt động trực tiếp" đã bật.
+3. Kiểm tra mục Hoạt động trực tiếp ở cấp hệ thống (Cài đặt > Tổng quát) không bị tắt.
+4. Cập nhật app đó lên bản mới nhất trên App Store — tính năng này hay được nhà phát triển bổ sung/sửa qua các bản cập nhật.
+5. Khởi động lại máy nếu đã xác nhận app hỗ trợ và đã bật đủ quyền mà vẫn không hiện.
+
+**🚫 Tuyệt đối không được làm:** Không cam kết mọi app sẽ hiện được Dynamic Island nếu nhà phát triển chưa tích hợp tính năng; không can thiệp cài đặt hệ thống sâu để "ép" app hiện Live Activity.
+
+**💬 Kịch bản tư vấn:** "Dạ tính năng này cần đúng app đó hỗ trợ Hoạt động trực tiếp và mình bật quyền cho app trong Cài đặt Thông báo nữa ạ, không phải app nào cũng có tính năng hiện lên Dynamic Island đâu nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Khách thả tim/thích vào tin nhắn gửi cho người dùng Android, bên Android nhận được dòng chữ "Đã thích tin..." thay vì hình trái tim
+- **ID:** lib-a222
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Tapback qua RCS chỉ hiện đúng biểu tượng khi cả 2 bên dùng app nhắn tin hỗ trợ RCS bản mới; bên Android dùng app cũ hoặc rớt về SMS/MMS thì hiện thành chữ — không phải lỗi iPhone. Khác lib-a209 (RCS không gửi/nhận được).
+- **Từ khóa:** tapback hiện chữ lạ, thả tim tin nhắn thành chữ, đã thích tin nhắn android, hiệu ứng tin nhắn rcs android
+
+**🔍 Chẩn đoán:** Khác mục "RCS không gửi/nhận được" (đó là tin nhắn không gửi được, đây là tin nhắn đã gửi/nhận bình thường nhưng hiệu ứng hiển thị sai). Tapback qua RCS chỉ hiện đúng biểu tượng khi CẢ 2 bên dùng app nhắn tin đã hỗ trợ RCS bản mới; nếu bên Android dùng app cũ/khác hoặc rớt về SMS/MMS, Tapback sẽ hiện thành dòng chữ.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận cả 2 bên đang nhắn qua RCS (không phải SMS/MMS) — kiểm tra màu bong bóng tin nhắn hoặc icon RCS.
+2. Hỏi khách bên Android dùng app nhắn tin gì — khuyên bên đó cập nhật app nhắn tin lên bản mới nhất.
+3. Giải thích đây là do bên nhận chưa hỗ trợ hiển thị hiệu ứng theo chuẩn RCS mới, không phải lỗi từ phía iPhone của khách.
+4. Nếu dòng chữ gây khó hiểu/phiền cho khách: gợi ý tạm trả lời bằng emoji trong tin nhắn thường thay vì Tapback khi nhắn với Android.
+5. Không có cách chỉnh trên iPhone để ép hiện đúng icon nếu bên nhận chưa cập nhật — đây là giới hạn tương thích giữa 2 nền tảng/phiên bản app.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định đây là lỗi của iPhone khách khi nguyên nhân thực tế nằm ở app/phiên bản phía người nhận Android; không hướng dẫn khách gỡ cài đặt iMessage để "sửa" lỗi này.
+
+**💬 Kịch bản tư vấn:** "Dạ đây không phải lỗi máy mình đâu ạ, do bên nhận dùng Android chưa cập nhật app nhắn tin lên bản mới nhất nên chưa hiện đúng được biểu tượng, mình có thể nhắn trực tiếp bằng icon thay vì thả Tapback khi nhắn với máy Android nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Máy báo hết dung lượng lưu trữ rất nhanh khi chụp ảnh ProRAW hoặc quay video ProRes, dù vừa xóa bớt ảnh cũ
+- **ID:** lib-a223
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** File ProRAW/ProRes nặng hơn rất nhiều so với ảnh/video thường và khách thường vô tình bật mặc định trong Cài đặt Camera — không phải lỗi máy. Khác lib-a14 (đầy bộ nhớ do cache/tin nhắn/ảnh chưa đồng bộ).
+- **Từ khóa:** proraw đầy dung lượng, prores quay video nặng, chụp ảnh raw hết dung lượng nhanh, định dạng camera chiếm nhiều bộ nhớ
+
+**🔍 Chẩn đoán:** File ProRAW/ProRes nặng hơn rất nhiều so với ảnh/video thường (có thể 25-100MB/ảnh ProRAW, hàng GB/phút với ProRes); khách thường không nhận ra đã vô tình bật các chế độ này trong Cài đặt Camera.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Kiểm tra Cài đặt > Camera > Định dạng, xem khách có đang bật ProRAW/ProRes mặc định không — nếu không chủ ý dùng thường xuyên, hướng dẫn tắt để chụp/quay định dạng thường (HEIF/HEVC) nhẹ hơn.
+2. Giải thích rõ: 1 ảnh ProRAW có thể nặng gấp 10-20 lần ảnh thường, 1 phút video ProRes có thể nặng vài GB — đặc tính định dạng chuyên nghiệp, không phải lỗi máy.
+3. Nếu khách cần dùng cho công việc: khuyên chụp/quay xong chuyển ngay sang máy tính/ổ cứng ngoài hoặc iCloud, không lưu lâu trên máy.
+4. Hướng dẫn kiểm tra Cài đặt > Cài đặt chung > Dung lượng máy/iCloud, xem đúng phần Ảnh/Video đang chiếm bao nhiêu.
+5. Nếu khách chỉ cần chất lượng ảnh cao mà không cần chỉnh sâu: gợi ý dùng HEIF thường (vẫn chất lượng tốt) thay vì ProRAW để tiết kiệm dung lượng.
+
+**🚫 Tuyệt đối không được làm:** Không tự ý xóa ảnh/video ProRAW/ProRes của khách khi chưa xác nhận đã sao lưu; không khẳng định máy lỗi dung lượng khi nguyên nhân là do định dạng chụp đang bật.
+
+**💬 Kịch bản tư vấn:** "Dạ định dạng ProRAW với ProRes này file sẽ nặng hơn ảnh thường rất nhiều ạ, không phải máy lỗi đâu, nếu mình không cần chỉnh sâu thì tắt bớt trong Cài đặt Camera để file nhẹ lại, còn cần dùng thì nên chuyển ra máy tính hoặc iCloud ngay sau khi chụp nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Hỏi Siri câu phức tạp, Siri trả lời chậm, treo khi đang nghĩ, hoặc trả lời không liên quan câu hỏi
+- **ID:** lib-a224
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Câu hỏi vượt khả năng Siri được chuyển sang ChatGPT (nếu khách đã bật tích hợp), cần internet ổn định và có bước xin xác nhận; câu trả lời AI có thể chưa chính xác — không phải lỗi phần cứng.
+- **Từ khóa:** siri chatgpt chậm, siri trả lời sai, tích hợp chatgpt siri lỗi, apple intelligence siri treo
+
+**🔍 Chẩn đoán:** Khi câu hỏi vượt khả năng Siri thông thường, máy có tùy chọn chuyển sang ChatGPT (cần khách đã bật tích hợp) — bước này cần internet ổn định để gửi câu hỏi ra ngoài xử lý, khác hoàn toàn với Siri xử lý cục bộ trên máy.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Hỏi khách có bật Tích hợp ChatGPT trong Cài đặt > Apple Intelligence & Siri không — nếu chưa bật, Siri sẽ không chuyển câu hỏi phức tạp ra ngoài mà chỉ báo "không hiểu".
+2. Nếu đã bật: kiểm tra máy có đang kết nối Wi-Fi/dữ liệu di động ổn định không — xử lý qua ChatGPT cần gửi dữ liệu ra ngoài, mạng yếu làm Siri trả lời chậm hoặc treo.
+3. Giải thích: mỗi lần Siri cần xin xác nhận trước khi gửi câu hỏi cho ChatGPT xử lý (có thông báo hỏi đồng ý) — đây là cơ chế bảo vệ quyền riêng tư của Apple, không phải máy treo.
+4. Nếu câu trả lời sai/không liên quan: đây là hạn chế chung của công nghệ AI tạo sinh, không phải lỗi phần cứng — hướng dẫn khách hỏi lại rõ ràng hơn hoặc thử lại.
+5. Kiểm tra ngôn ngữ Siri đang dùng có hỗ trợ đầy đủ Apple Intelligence không, vì một số ngôn ngữ chỉ hỗ trợ Siri cơ bản, chưa hỗ trợ chuyển qua ChatGPT.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định Siri/ChatGPT luôn trả lời đúng 100%; không tự ý bật tích hợp ChatGPT trên máy khách khi chưa hỏi ý kiến khách trước (liên quan đến việc gửi dữ liệu ra bên thứ 3).
+
+**💬 Kịch bản tư vấn:** "Dạ câu hỏi khó Siri sẽ hỏi mình có đồng ý chuyển qua ChatGPT xử lý không, lúc đó cần mạng ổn định nên có thể hơi chậm hơn bình thường ạ, với công nghệ AI thì đôi khi câu trả lời cũng chưa chính xác hoàn toàn, mình hỏi lại rõ hơn thử xem nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
