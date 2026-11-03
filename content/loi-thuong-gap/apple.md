@@ -5036,3 +5036,291 @@
 **📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
 
 ---
+
+### Khách hỏi có thể "nâng RAM" cho Mac Studio/Mac mini sau khi mua không, hoặc máy chạy chậm/đứng khi mở nhiều app nặng dù đã chọn cấu hình bộ nhớ cao lúc mua.
+- **ID:** lib-a225
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Bộ nhớ hợp nhất (Unified Memory) trên Mac Apple Silicon nằm liền trên chip từ nhà máy, không có khe RAM rời — dung lượng chọn lúc mua là cố định, không có dịch vụ nâng cấp sau bán hàng.
+- **Từ khóa:** nâng ram mac studio, nâng cấp bộ nhớ mac mini, unified memory là gì, mac chạy chậm đầy ram
+
+**🔍 Chẩn đoán:** Bộ nhớ hợp nhất (Unified Memory) trên toàn bộ dòng Mac dùng chip Apple Silicon (M-series) được hàn liền trực tiếp trên chip ngay từ nhà máy — không có khe RAM rời để tự nâng cấp hoặc thay thế sau này, khác hẳn RAM rời có thể cắm thêm trên PC Windows truyền thống. Cấu hình dung lượng bộ nhớ chọn lúc mua là CỐ ĐỊNH suốt đời sử dụng máy, không có dịch vụ nâng cấp bộ nhớ sau bán hàng.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Giải thích rõ với khách trước khi chốt mua: bộ nhớ hợp nhất không nâng cấp được sau này, cần chọn đúng dung lượng dự tính dùng lâu dài ngay từ đầu (đặc biệt với máy dựng phim/AI/máy chủ dùng Mac Studio M5 Ultra).
+2. Nếu khách đã mua và thấy máy chậm: kiểm tra cùng khách qua Activity Monitor (Màn hình Hoạt động) xem bộ nhớ có đang bị dùng gần hết (Memory Pressure màu vàng/đỏ) không.
+3. Nếu bộ nhớ đang quá tải: hướng dẫn khách đóng bớt app/tab không dùng, hoặc đây là giới hạn thật của cấu hình đã chọn — không phải lỗi máy.
+4. Với khách cần xử lý dữ liệu lớn (dựng phim 8K, AI/Machine Learning): tư vấn nâng cấp sang máy có cấu hình bộ nhớ cao hơn ngay từ đầu, vì không thể bổ sung sau.
+
+**🚫 Tuyệt đối không được làm:** Không hứa hẹn hoặc gợi ý có cách "mở máy nâng RAM" cho Mac Apple Silicon dưới bất kỳ hình thức nào — không có linh kiện RAM rời để thay.
+
+**💬 Kịch bản tư vấn:** "Dạ bộ nhớ trên các Mac chip Apple Silicon được hàn liền trên chip từ nhà máy, không nâng cấp thêm được sau khi mua đâu ạ, nên mình cần chọn đúng dung lượng dự tính dùng lâu dài ngay từ đầu nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là đặc điểm thiết kế của chip, không phải lỗi phần cứng.
+
+---
+
+### Sau khi cập nhật lên macOS 27, khách phàn nàn menu/thanh công cụ/cửa sổ "trong suốt quá", chữ và icon khó nhìn trên nền sáng hoặc nền tối.
+- **ID:** lib-a226
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Giao diện Liquid Glass có hiệu ứng trong suốt/phản chiếu mạnh — là thay đổi chủ đích, không phải lỗi hiển thị; giảm được bằng Giảm trong suốt và Tăng độ tương phản trong Trợ năng.
+- **Từ khóa:** macos 27 trong suốt khó đọc, liquid glass khó nhìn, giao diện macos mới chói mắt, giảm trong suốt mac
+
+**🔍 Chẩn đoán:** macOS 27 "Golden Gate" đổi toàn bộ giao diện sang phong cách "Liquid Glass" — các thanh menu, Dock, cửa sổ có hiệu ứng trong suốt/phản chiếu ánh sáng mạnh hơn các phiên bản macOS trước, khiến một số khách (đặc biệt lớn tuổi hoặc dùng màn hình độ sáng cao) thấy khó đọc chữ.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Trấn an khách: đây là thay đổi giao diện chủ đích của Apple, không phải lỗi hiển thị, và có thể điều chỉnh giảm hiệu ứng được.
+2. Vào Cài đặt > Trợ năng (Accessibility) > Màn hình (Display), bật "Giảm trong suốt" (Reduce Transparency).
+3. Cùng mục này, bật thêm "Tăng độ tương phản" (Increase Contrast) nếu khách vẫn thấy khó đọc chữ sau bước 2.
+4. Nếu khách muốn giữ hiệu ứng Liquid Glass nhưng chỉ giảm độ chói: gợi ý thử đổi giao diện Sáng/Tối (Light/Dark) ở mục Màn hình để xem bản nào khách thấy dễ nhìn hơn.
+
+**🚫 Tuyệt đối không được làm:** Không tư vấn khách hạ cấp (downgrade) về lại macOS cũ chỉ vì không thích giao diện mới — việc hạ cấp cần xóa trắng máy, mất toàn bộ dữ liệu nếu chưa backup đúng cách (xem mục riêng về downgrade).
+
+**💬 Kịch bản tư vấn:** "Dạ đây là giao diện kính trong suốt mới của macOS 27 thôi ạ, không phải lỗi màn hình đâu, mình vào Trợ năng > Màn hình bật Giảm trong suốt và Tăng độ tương phản là chữ sẽ rõ hơn nhiều ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Khách thấy dung lượng trống trên Mac giảm rõ rệt (có thể 20-30GB) ngay sau khi cập nhật lên macOS 27, dù không cài thêm gì.
+- **ID:** lib-a227
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Apple Intelligence tải mô hình AI xử lý trên máy và hệ thống tạm giữ dữ liệu cập nhật — không phải lỗi hay virus. Khác lib-a73 (đĩa khởi động gần đầy do cache/dữ liệu "Khác").
+- **Từ khóa:** macos 27 mất dung lượng, cập nhật macos đầy ổ cứng, apple intelligence chiếm dung lượng, ổ cứng mac đầy sau update
+
+**🔍 Chẩn đoán:** Các tính năng Apple Intelligence trong macOS 27 tải về và lưu các mô hình AI xử lý trên máy (on-device model), có thể chiếm khoảng 20-30GB dung lượng tùy theo tính năng bật; một phần dung lượng khác là bản cập nhật cũ tạm giữ lại để phòng trường hợp cần khôi phục.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Giải thích với khách đây là dung lượng Apple Intelligence + dữ liệu cập nhật hệ thống, không phải lỗi hay virus chiếm dụng.
+2. Vào Cài đặt > Tổng quát > Dung lượng lưu trữ (Storage), xem cùng khách các mục đang chiếm dung lượng.
+3. Nếu khách không cần dùng Apple Intelligence: hướng dẫn vào Cài đặt > Apple Intelligence & Siri, tắt các tính năng không cần để giải phóng phần dung lượng mô hình AI đã tải.
+4. Chờ khoảng 24-48 giờ sau cập nhật — hệ thống thường tự xóa file tạm của quá trình cập nhật, dung lượng trống sẽ tăng lại phần nào.
+5. Nếu khách cần thêm dung lượng ngay: hướng dẫn xóa bớt file lớn không cần thiết hoặc chuyển dữ liệu lên iCloud Drive/ổ cứng ngoài.
+
+**🚫 Tuyệt đối không được làm:** Không tự ý xóa file hệ thống hoặc chạy phần mềm "dọn rác" của bên thứ ba khi chưa rõ nguồn gốc — có thể xóa nhầm dữ liệu cần cho Apple Intelligence hoạt động đúng.
+
+**💬 Kịch bản tư vấn:** "Dạ phần dung lượng mất đó là do các tính năng AI của macOS 27 tải mô hình xử lý về máy thôi ạ, không phải lỗi đâu, nếu mình không cần dùng AI thì có thể tắt trong Cài đặt để lấy lại dung lượng nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### MacBook đang dùng bình thường, sau khi CẬP NHẬT lên macOS 27 thì pin tụt nhanh hơn, quạt chạy ồn hơn trong vài ngày đầu.
+- **ID:** lib-a228
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Sau bản cập nhật lớn, hệ thống chạy ngầm đánh chỉ mục Spotlight, tối ưu Ảnh, tải mô hình Apple Intelligence nên hao pin/quạt nhiều hơn trong 24-48 giờ đầu. Khác lib-a135 (máy MỚI MUA hao pin ngày đầu) và lib-a33 (pin hao nhanh kéo dài).
+- **Từ khóa:** macos 27 hao pin, cập nhật macos quạt kêu to, macbook nóng sau update, pin tụt nhanh sau cập nhật macos
+
+**🔍 Chẩn đoán:** Khác với lib-a135 (máy MỚI MUA lần đầu hao pin ngày đầu do Spotlight index lần đầu tiên) — đây là trường hợp máy ĐANG DÙNG bình thường, hao pin SAU KHI CẬP NHẬT hệ điều hành lên macOS 27. Sau một bản cập nhật lớn, hệ thống chạy ngầm nhiều tiến trình: đánh chỉ mục lại Spotlight, tối ưu hóa ảnh/Photos, tải mô hình Apple Intelligence — khiến CPU hoạt động nhiều hơn bình thường trong 24-48 giờ đầu.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Giải thích với khách đây là hiện tượng tạm thời, thường tự hết sau 1-2 ngày khi các tiến trình nền hoàn tất.
+2. Khuyên khách để máy cắm sạc, mở máy (không gập nắp/ngủ) trong vài giờ để các tiến trình nền chạy xong nhanh hơn.
+3. Nếu quá 48 giờ vẫn còn hao pin nhanh/quạt ồn: mở Màn hình Hoạt động (Activity Monitor), kiểm tra cùng khách tiến trình nào đang chiếm CPU cao nhất.
+4. Cập nhật thêm các app đang dùng lên bản mới nhất (app cũ chưa tương thích macOS 27 dễ gây hao pin/treo).
+
+**🚫 Tuyệt đối không được làm:** Không vội kết luận máy lỗi pin/quạt và chuyển TTBH ngay trong 1-2 ngày đầu sau cập nhật — cần đợi hệ thống ổn định lại trước.
+
+**💬 Kịch bản tư vấn:** "Dạ mới cập nhật macOS 27 thì máy chạy ngầm nhiều việc nên hao pin/quạt kêu hơn bình thường vài ngày đầu ạ, mình cứ cắm sạc để máy chạy thông thoáng, sau 1-2 ngày sẽ ổn lại nhé." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH trong 48 giờ đầu sau cập nhật. Nếu sau đó vẫn hao pin bất thường kéo dài → cân nhắc kiểm tra Battery Health, có thể gửi TTBH nếu nghi pin chai thật. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Mac đang dùng bình thường với màn hình ngoài, sau khi cập nhật macOS 27 thì màn hình ngoài không được nhận diện, hiện sai độ phân giải, hoặc bị chớp/nhòe.
+- **ID:** lib-a229
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Màn hình/dock/hub đời cũ hoặc chưa cập nhật firmware cần thời gian để tương thích lại với bản macOS mới — thường không phải lỗi cổng xuất hình trên Mac. Khác lib-a49 (Mac không nhận màn hình ngoài nói chung).
+- **Từ khóa:** màn hình ngoài không lên sau update macos, mac không nhận màn hình sau cập nhật, màn hình chớp sau macos 27, lỗi độ phân giải mac
+
+**🔍 Chẩn đoán:** Một số driver hiển thị cần thời gian để tương thích lại với bản macOS mới; lỗi thường gặp ở màn hình/dock/hub đời cũ hoặc chưa cập nhật firmware, không phải lỗi cổng xuất hình trên Mac.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Rút và cắm lại cáp/adapter kết nối màn hình, khởi động lại cả Mac và màn hình ngoài.
+2. Nếu đang qua dock/hub: thử cắm trực tiếp cáp từ Mac vào màn hình (bỏ qua dock) để loại trừ nguyên nhân từ dock/hub.
+3. Kiểm tra và cập nhật firmware của màn hình/dock nếu nhà sản xuất có bản mới.
+4. Vào Cài đặt > Màn hình (Displays), kiểm tra lại đúng độ phân giải và tần số quét, thử sắp xếp lại vị trí màn hình nếu đang dùng nhiều màn hình.
+5. Thử đổi sang cổng Thunderbolt/USB-C khác trên Mac nếu máy có nhiều cổng.
+
+**🚫 Tuyệt đối không được làm:** Không kết luận lỗi cổng xuất hình của Mac khi chưa thử đổi cáp/cổng khác và chưa loại trừ màn hình/dock của khách là nguyên nhân.
+
+**💬 Kịch bản tư vấn:** "Dạ mình thử rút cắm lại cáp, bỏ qua dock cắm trực tiếp vào màn hình, với cập nhật firmware màn hình xem đã hết lỗi chưa nhé, nhiều khi do màn hình/dock chưa tương thích bản macOS mới thôi ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu đã loại trừ hết nguyên nhân từ cáp/màn hình/dock mà cổng Thunderbolt/USB-C trên Mac vẫn không xuất hình được bất kỳ màn hình nào → gửi TTBH kiểm tra cổng. Nếu chỉ lỗi với 1 màn hình/dock cụ thể → KHÔNG gửi TTBH. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Sau khi lên macOS 27, một số app cụ thể (VPN, phần mềm bảo mật/diệt virus, máy ảo hóa, phần mềm dựng phim/thiết kế chuyên dụng) bị crash khi mở hoặc không mở được nữa.
+- **ID:** lib-a230
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** App truy cập sâu vào hệ thống (VPN, bảo mật, ảo hóa, driver) cần nhà phát triển cập nhật riêng để tương thích macOS mới; chỉ 1-2 app lỗi thì nguyên nhân ở app. Khác lib-a77 (app treo "Không phản hồi" nói chung) và lib-a208 (Office/Adobe không mở được file).
+- **Từ khóa:** app crash sau macos 27, phần mềm không mở được sau update mac, vpn lỗi macos 27, ứng dụng không tương thích macos mới
+
+**🔍 Chẩn đoán:** Các app truy cập sâu vào hệ thống (VPN, bảo mật, ảo hóa, driver phần cứng) thường cần nhà phát triển cập nhật riêng để tương thích với bản macOS mới; nếu chỉ 1-2 app cụ thể lỗi còn lại vẫn chạy bình thường, nguyên nhân nằm ở app đó chứ không phải hệ điều hành hay máy.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận với khách app nào bị lỗi cụ thể, kiểm tra App Store hoặc trang chủ nhà phát triển đã có bản cập nhật tương thích macOS 27 chưa.
+2. Hướng dẫn khách cập nhật app lên bản mới nhất, sau đó khởi động lại máy.
+3. Nếu chưa có bản cập nhật: gỡ và cài lại app, hoặc tạm chờ nhà phát triển phát hành bản vá (một số hãng lớn thường ra bản vá trong vài tuần sau khi Apple phát hành macOS mới).
+4. Với app công ty/doanh nghiệp (VPN công ty, phần mềm quản lý nội bộ): hướng khách liên hệ bộ phận IT của công ty, vì bên ngoài không có quyền chỉnh sửa các app này.
+
+**🚫 Tuyệt đối không được làm:** Không tư vấn khách hạ cấp (downgrade) macOS chỉ vì 1 app chưa tương thích — việc downgrade cần xóa trắng máy; không tự ý gỡ cài đặt lại phần mềm bảo mật/VPN của công ty khi chưa được phép.
+
+**💬 Kịch bản tư vấn:** "Dạ app đó chắc chưa ra bản cập nhật tương thích macOS 27 thôi ạ, mình kiểm tra App Store xem có bản mới chưa, nếu chưa thì mình chờ nhà phát triển ra bản vá nhé, phần mềm khác trên máy vẫn chạy bình thường mà."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là vấn đề tương thích phần mềm bên thứ ba, không phải lỗi phần cứng/hệ điều hành của Apple.
+
+---
+
+### Khách muốn quay lại macOS cũ (Tahoe) sau khi đã cập nhật lên 27 vì không thích giao diện mới hoặc gặp lỗi, hoặc backup Time Machine làm trên macOS 27 không khôi phục được khi dùng lại máy chạy macOS cũ.
+- **ID:** lib-a231
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Apple không hỗ trợ hạ cấp trực tiếp từ macOS 27 — muốn quay lại phải xóa trắng máy và cài lại bản cũ; backup Time Machine tạo trên macOS 27 không khôi phục được cho máy chạy bản cũ hơn. Khác lib-a74 (Time Machine sao lưu lỗi).
+- **Từ khóa:** hạ cấp macos 27 về tahoe, downgrade macos, backup time machine không khôi phục được, quay lại macos cũ
+
+**🔍 Chẩn đoán:** Apple không hỗ trợ hạ cấp trực tiếp từ macOS 27 về bản cũ hơn (Tahoe) — muốn quay lại bắt buộc phải XÓA TRẮNG máy và cài lại từ đầu bằng bộ cài macOS cũ (nếu còn tìm được), mất toàn bộ thiết lập hiện tại. Tương tự, bản sao lưu Time Machine được tạo khi máy đang chạy macOS 27 KHÔNG thể dùng để khôi phục cho một máy khác đang chạy macOS cũ hơn.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Hỏi rõ lý do khách muốn hạ cấp — nếu chỉ vì chưa quen giao diện mới, ưu tiên hướng dẫn các mục chỉnh giao diện (xem mục Liquid Glass ở trên) trước khi tính đến hạ cấp.
+2. Nếu khách vẫn muốn hạ cấp: giải thích rõ quy trình bắt buộc xóa trắng máy, cần backup đầy đủ dữ liệu cần giữ trước (lưu ý: KHÔNG dùng bản backup Time Machine tạo trên macOS 27 để khôi phục trực tiếp dữ liệu Mac sang máy chạy bản cũ).
+3. Với dữ liệu cần giữ (ảnh, file, ghi chú...): hướng dẫn khách sao lưu riêng các file quan trọng ra ổ cứng ngoài/iCloud trước khi xóa máy, không phụ thuộc hoàn toàn vào Time Machine trong trường hợp hạ cấp.
+4. Nếu khách cần máy thứ 2 vẫn chạy macOS cũ để tương thích phần mềm công việc: tư vấn đây là lựa chọn hợp lý hơn thay vì hạ cấp máy đang dùng.
+
+**🚫 Tuyệt đối không được làm:** Không thực hiện xóa máy để hạ cấp khi khách CHƯA xác nhận đã backup đầy đủ dữ liệu cần giữ; không cam kết chắc chắn tìm được bộ cài macOS cũ hợp lệ để hạ cấp.
+
+**💬 Kịch bản tư vấn:** "Dạ macOS không cho hạ cấp trực tiếp về bản cũ đâu ạ, muốn quay lại phải xóa trắng máy cài lại từ đầu, với lại backup Time Machine làm trên macOS 27 cũng không dùng khôi phục cho máy chạy bản cũ được, nên mình cân nhắc kỹ trước khi làm nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Khách hoặc nhân viên bấm Spotlight (Cmd+Space) thấy giao diện khác lạ so với trước, có thêm các nút thực hiện hành động trực tiếp (gửi email, tạo sự kiện, chạy phím tắt...) không chỉ để tìm file/app như trước.
+- **ID:** lib-a232
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Spotlight trên macOS 27 có thêm Hành động (Actions) thực hiện trực tiếp như gửi email, tạo lịch, chạy Shortcuts — là tính năng mới, tìm kiếm file/app vẫn dùng bình thường.
+- **Từ khóa:** spotlight macos 27 khác lạ, spotlight có hành động mới, spotlight actions là gì, giao diện spotlight thay đổi
+
+**🔍 Chẩn đoán:** macOS 27 nâng cấp Spotlight thành công cụ thực hiện HÀNH ĐỘNG trực tiếp (Actions) chứ không chỉ tìm kiếm — có thể gửi email, tạo lịch, chạy Shortcuts, điều khiển vài cài đặt hệ thống ngay trong khung Spotlight mà không cần mở app riêng. Đây là tính năng mới, không phải lỗi hiển thị.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Trấn an khách/đồng nghiệp đây là tính năng mới hữu ích, không phải lỗi.
+2. Hướng dẫn thử gõ trực tiếp 1 yêu cầu vào Spotlight (ví dụ "gửi email cho...", "tạo sự kiện...") để thấy các nút hành động xuất hiện ngay trong kết quả.
+3. Nếu khách không muốn dùng tính năng này và chỉ muốn tìm kiếm như cũ: vẫn gõ từ khóa tìm app/file bình thường, Spotlight vẫn hiển thị kết quả tìm kiếm thông thường song song với gợi ý hành động.
+4. Giới thiệu thêm cho khách thích công nghệ: có thể tạo Shortcuts riêng và gọi trực tiếp qua Spotlight.
+
+**🚫 Tuyệt đối không được làm:** Không tư vấn tắt hẳn Spotlight hoặc khôi phục giao diện cũ khi chưa có nhu cầu thật — Spotlight vẫn tìm kiếm bình thường song song tính năng mới.
+
+**💬 Kịch bản tư vấn:** "Dạ Spotlight ở macOS 27 làm được nhiều việc hơn chứ không chỉ tìm kiếm thôi ạ, mình gõ thử 1 yêu cầu xem, nó sẽ gợi ý hành động làm luôn trong đó, còn tìm app/file như cũ vẫn dùng được bình thường nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
+
+### Khách hỏi về việc thay pin MacBook Pro M5 (14"), nghe nói Apple đã làm quy trình thay pin dễ hơn qua chương trình Tự sửa chữa (Self Service Repair).
+- **ID:** lib-a233
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Pin thay thế mới của MacBook Pro 14" M5 lắp dạng 1 khối nên dễ hơn trước, nhưng vẫn cần dụng cụ chuyên dụng và quy trình an toàn pin Lithium — khuyến nghị thay tại ASP/TTBH, không tự làm tại shop.
+- **Từ khóa:** thay pin macbook pro m5, self service repair macbook, pin macbook pro 14 inch m5, tự thay pin macbook được không
+
+**🔍 Chẩn đoán:** Từ 16/12/2025, Apple phát hành bộ linh kiện thay pin mới cho MacBook Pro 14" chip M5 — pin mới lắp dạng 1 khối duy nhất (lột màng dán, đặt nguyên khối), không cần tháo rời từng cell như thiết kế cũ (iFixit từng đánh giá quy trình cũ là "một trong những ca sửa khó nhất"). Tuy đơn giản hơn so với trước, quy trình này vẫn YÊU CẦU dụng cụ chuyên dụng của chương trình Self Service Repair và kiến thức tháo máy đúng chuẩn — không phải thao tác tự làm tại nhà hay tại shop không có giấy phép ASP.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận đúng model khách hỏi: chương trình này hiện áp dụng cho MacBook Pro 14" chip M5 — không áp dụng cho các model Mac khác.
+2. Giải thích với khách: dù pin mới dễ lắp hơn, việc thay pin đúng chuẩn vẫn cần mở đáy máy, dụng cụ chuyên dụng và tuân thủ quy trình an toàn pin Lithium — khuyến nghị thực hiện tại ASP/TTBH chính hãng để đảm bảo bảo hành các linh kiện khác không bị ảnh hưởng.
+3. Nếu khách muốn tự mua linh kiện qua Self Service Repair Store của Apple: giải thích đây là lựa chọn của khách tự chịu trách nhiệm, cửa hàng không hỗ trợ thực hiện hộ và không chịu trách nhiệm nếu khách tự thao tác gây lỗi khác.
+4. Hướng khách kiểm tra Battery Health (Dung lượng pin tối đa) trong Cài đặt trước khi quyết định có cần thay pin không.
+
+**🚫 Tuyệt đối không được làm:** Không tự thực hiện thay pin tại cửa hàng nếu không phải ASP được Apple cấp phép; không tháo máy thử nghiệm bằng dụng cụ thông thường không đúng chuẩn Self Service Repair.
+
+**💬 Kịch bản tư vấn:** "Dạ Apple có làm quy trình thay pin MacBook Pro M5 14 inch dễ hơn trước rồi ạ, nhưng vẫn cần dụng cụ chuyên dụng và tháo máy đúng chuẩn, nên em khuyên mình mang ra trung tâm bảo hành chính hãng để thay cho an toàn và không ảnh hưởng bảo hành các phần khác nhé." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Gửi TTBH nếu khách xác nhận cần thay pin thật (Battery Health xuống thấp) — đây là dịch vụ phần cứng cần thực hiện đúng chuẩn. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Khách mua máy mới có cổng Thunderbolt 5 nhưng tốc độ truyền dữ liệu/xuất hình không nhanh hơn rõ rệt so với máy cũ.
+- **ID:** lib-a234
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Tốc độ Thunderbolt 5 chỉ đạt khi CẢ cáp và thiết bị ngoại vi đều đạt chuẩn Thunderbolt 5; dùng lại cáp/ổ/dock đời cũ thì tốc độ giảm về mức thiết bị yếu nhất. Khác lib-a152 (daisy-chain không tăng số màn hình).
+- **Từ khóa:** thunderbolt 5 không nhanh hơn, cổng thunderbolt mac mới chậm, tốc độ thunderbolt 5 thực tế, cáp thunderbolt 5 là gì
+
+**🔍 Chẩn đoán:** Khác với lib-a152 (nối chuỗi daisy-chain không tăng SỐ LƯỢNG màn hình) — đây là vấn đề về TỐC ĐỘ. Tốc độ Thunderbolt 5 (tối đa về lý thuyết cao hơn hẳn Thunderbolt 4) chỉ đạt được khi CẢ cáp và thiết bị ngoại vi (ổ cứng ngoài, dock, màn hình) đều hỗ trợ chuẩn Thunderbolt 5 — nếu dùng lại cáp/ổ cứng/dock đời cũ (Thunderbolt 3/4 hoặc USB-C thường), tốc độ sẽ tự động giảm về mức thiết bị yếu nhất trong chuỗi kết nối.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Hỏi khách đang dùng cáp và thiết bị ngoại vi đời nào — nếu là phụ kiện cũ mua từ trước, giải thích đây là nguyên nhân giới hạn tốc độ.
+2. Kiểm tra cáp có đúng chuẩn Thunderbolt 5 không (cáp Thunderbolt thường có in logo hoặc mã chuẩn trên đầu cắm, không phải mọi cáp USB-C đều đạt chuẩn này).
+3. Với ổ cứng/SSD ngoài: xác nhận bản thân ổ đó có hỗ trợ tốc độ đọc/ghi tương ứng chuẩn Thunderbolt 5 không — nhiều ổ cứng dù cắm cổng Thunderbolt 5 nhưng tốc độ phần cứng bên trong vẫn thấp hơn.
+4. Gợi ý khách nếu muốn tận dụng đúng tốc độ tối đa, cần đầu tư đồng bộ cả cáp và thiết bị ngoại vi đạt chuẩn Thunderbolt 5.
+
+**🚫 Tuyệt đối không được làm:** Không khẳng định máy lỗi cổng Thunderbolt khi chưa kiểm tra chuẩn của cáp/phụ kiện khách đang dùng.
+
+**💬 Kịch bản tư vấn:** "Dạ cổng Thunderbolt 5 chỉ đạt tốc độ tối đa khi cả cáp và thiết bị ngoài cũng đạt chuẩn đó ạ, nếu mình dùng lại cáp hoặc ổ cứng đời cũ thì tốc độ sẽ giảm theo thiết bị yếu nhất trong chuỗi, không phải lỗi cổng trên máy đâu." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH — nếu đã xác nhận cáp/phụ kiện đúng chuẩn Thunderbolt 5 mà tốc độ vẫn không đạt, mới cân nhắc gửi TTBH kiểm tra cổng. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Khách chọn màn hình tùy chọn nano-texture (chống chói) trên MacBook Pro/Studio Display, sau một thời gian dùng khăn lau thông thường hoặc dung dịch vệ sinh thì màn hình bị trầy/mờ vĩnh viễn.
+- **ID:** lib-a235
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** Lớp xử lý bề mặt nano-texture nhạy hơn kính bóng thường, chỉ được lau bằng khăn chuyên dụng đi kèm; khăn/dung dịch thông thường có thể làm trầy hoặc mờ lớp này vĩnh viễn — hư hỏng do sử dụng.
+- **Từ khóa:** màn hình nano texture bị trầy, lau màn hình macbook chống chói, nano texture là gì, màn hình mờ sau khi lau
+
+**🔍 Chẩn đoán:** Màn hình nano-texture có lớp xử lý bề mặt đặc biệt giúp giảm chói/phản chiếu — lớp này NHẠY CẢM hơn hẳn màn hình kính bóng (glossy) thông thường, chỉ được lau bằng đúng khăn lau chuyên dụng khô, mềm, đi kèm máy; dùng khăn microfiber thông thường, giấy ăn, hoặc dung dịch vệ sinh (kể cả dung dịch vệ sinh màn hình thông thường) có thể làm trầy hoặc bong lớp xử lý này VĨNH VIỄN, không khôi phục được.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Hỏi ngay khách đã dùng loại khăn/dung dịch gì để lau — xác định mức độ rủi ro trước khi tư vấn tiếp.
+2. Nhắc khách TUYỆT ĐỐI chỉ dùng khăn lau chuyên dụng đi kèm máy (hoặc mua đúng loại khăn Apple bán riêng cho màn hình nano-texture) để lau, lau khô nhẹ tay, không chà mạnh.
+3. Nếu màn hình dính vết bẩn khó lau: hướng dẫn hơi ẩm nhẹ bằng nước sạch trên khăn chuyên dụng (không dùng dung dịch hóa chất), lau nhẹ theo 1 chiều.
+4. Nếu đã bị trầy/mờ do lau sai cách: giải thích đây là hư hỏng do sử dụng, không phải lỗi sản xuất, và lớp nano-texture không thể phục hồi lại như ban đầu — chỉ có thể thay nguyên cụm màn hình.
+
+**🚫 Tuyệt đối không được làm:** Không dùng khăn microfiber thông thường, giấy ăn, cồn, hoặc bất kỳ dung dịch vệ sinh màn hình thông thường nào để lau màn hình nano-texture khi demo máy tại shop; không tự ý lau thử màn hình nano-texture của khách bằng khăn có sẵn tại quầy.
+
+**💬 Kịch bản tư vấn:** "Dạ màn hình chống chói nano-texture này nhạy hơn màn hình bóng thường nhiều ạ, chỉ lau bằng đúng khăn chuyên dụng đi kèm máy thôi, dùng khăn hay dung dịch thường dễ làm trầy lớp chống chói, mà trầy rồi thì không khôi phục lại được đâu ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
+
+**📦 Lưu ý TTBH:** Nếu màn hình đã bị trầy/mờ do lau sai cách → đây là lỗi do người dùng, thường KHÔNG được bảo hành miễn phí, cần báo khách rõ trước khi gửi TTBH định giá sửa/thay cụm màn hình. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+
+---
+
+### Khách hỏi có thể mang Mac ra ngoài nâng cấp/tăng dung lượng ổ cứng sau khi mua không, hoặc máy báo đầy dung lượng và khách muốn "thêm ổ cứng" như trên PC.
+- **ID:** lib-a236
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** SSD trên các Mac Apple Silicon hiện tại được hàn trên bo mạch từ nhà máy (trừ Mac Pro dùng khay SSD riêng của Apple) — dung lượng chọn lúc mua là cố định, mở rộng bằng ổ cứng ngoài. Khác lib-a73 (đĩa khởi động gần đầy do cache).
+- **Từ khóa:** nâng cấp ổ cứng mac, ssd hàn chết macbook, mac đầy dung lượng nâng cấp được không, thêm ổ cứng trong cho mac
+
+**🔍 Chẩn đoán:** Trên toàn bộ dòng Mac dùng chip Apple Silicon hiện tại (MacBook Air/Pro, Mac mini, Mac Studio, iMac — trừ một số dòng Mac Pro dùng khay SSD module riêng của Apple), bộ nhớ lưu trữ (SSD) được hàn trực tiếp lên bo mạch chủ ngay từ nhà máy — không phải ổ SSD rời có thể tháo ra thay như trên nhiều PC Windows. Dung lượng chọn lúc mua là cố định, không có dịch vụ "gắn thêm ổ cứng trong" sau bán hàng.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Giải thích rõ với khách trước khi chốt mua: dung lượng lưu trữ trong không nâng cấp được sau này (trừ dòng Mac Pro có khay SSD riêng — cần xác nhận đúng model), cần chọn dư dung lượng dự tính dùng lâu dài.
+2. Với khách đã mua và bị đầy dung lượng: hướng dẫn kiểm tra Cài đặt > Dung lượng lưu trữ, dọn bớt file lớn, chuyển dữ liệu lên iCloud Drive hoặc ổ cứng ngoài.
+3. Gợi ý dùng ổ cứng/SSD ngoài gắn qua cổng Thunderbolt/USB-C như giải pháp mở rộng dung lượng, thay vì tìm cách mở máy nâng cấp ổ trong.
+4. Nếu khách đang có nhu cầu công việc cần dung lượng lớn: tư vấn chọn lại cấu hình dung lượng cao hơn ngay từ đầu khi mua máy mới.
+
+**🚫 Tuyệt đối không được làm:** Không hứa hẹn hoặc gợi ý có dịch vụ mở máy thay/nâng cấp SSD hàn chết cho các dòng Mac không hỗ trợ — rủi ro hỏng máy và chắc chắn không còn bảo hành chính hãng.
+
+**💬 Kịch bản tư vấn:** "Dạ ổ cứng trong các Mac chip Apple Silicon hiện tại được hàn liền trên bo mạch, không nâng cấp dung lượng sau khi mua được ạ, nên mình nên chọn dư dung lượng ngay từ đầu, còn nếu đã mua rồi thì mình dùng ổ cứng ngoài gắn thêm cho tiện nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là đặc điểm thiết kế, không phải lỗi phần cứng.
+
+---
+
+### Khách hỏi Mac mini chip M6 mới có gì khác biệt thực sự so với bản M5/M4 trước, có cần đổi ngay không.
+- **ID:** lib-a237
+- **Thiết bị:** Mac
+- **Chẩn đoán ngắn:** M6 dùng tiến trình 2nm tối ưu hiệu năng/điện năng hơn, nhưng với tác vụ phổ thông khác biệt so với M5/M4 không rõ rệt — tư vấn theo nhu cầu thực tế, không cường điệu.
+- **Từ khóa:** mac mini m6 khác gì m5, chip 2nm là gì, có nên lên mac mini m6, m6 so với m5 hiệu năng
+
+**🔍 Chẩn đoán:** Chip M6 trên Mac mini là chip đầu tiên của Apple sản xuất trên tiến trình 2 nanomet (trước đó M4/M5 dùng tiến trình 3nm) — tiến trình nhỏ hơn giúp hiệu năng/điện năng tối ưu hơn, nhưng mức tăng hiệu năng thực tế trong sử dụng hàng ngày (lướt web, Office, chỉnh ảnh nhẹ) không chênh lệch rõ rệt như khi nâng cấp giữa các dòng M-series cách nhau nhiều thế hệ hơn (ví dụ M1 lên M4).
+
+**🛠️ Hướng dẫn xử lý:**
+1. Hỏi rõ nhu cầu sử dụng của khách trước khi tư vấn — nếu chỉ dùng tác vụ cơ bản, máy M4/M5 cũ (nếu còn bán) vẫn đáp ứng tốt, không cần thiết phải lên M6 ngay.
+2. Với khách làm công việc nặng (dựng phim, render 3D, AI/machine learning): giải thích M6 tối ưu điện năng và hiệu năng Neural Engine tốt hơn, phù hợp nếu cần máy chạy liên tục hoặc xử lý khối lượng công việc lớn.
+3. Nhấn mạnh với khách: nâng cấp chip không đi kèm nâng cấp bộ nhớ hợp nhất được sau này (xem mục Unified Memory ở trên) — cần chọn đúng cấu hình RAM/dung lượng ngay khi mua dù là chip M6 mới nhất.
+4. Nếu khách so sánh để quyết định mua máy nào, tư vấn trung thực theo đúng nhu cầu, không cường điệu mức tăng hiệu năng thực tế trong tác vụ phổ thông.
+
+**🚫 Tuyệt đối không được làm:** Không cường điệu hoặc so sánh thiếu căn cứ mức tăng hiệu năng giữa M6 và M5/M4 nhằm thúc đẩy khách mua máy mới hơn khi chưa phù hợp nhu cầu thực tế.
+
+**💬 Kịch bản tư vấn:** "Dạ chip M6 dùng tiến trình sản xuất mới nhỏ hơn nên tối ưu điện năng/hiệu năng hơn ạ, nhưng nếu mình chỉ dùng tác vụ nhẹ nhàng hàng ngày thì sẽ không thấy khác biệt rõ rệt như đổi từ máy rất cũ đâu, mình cho em biết nhu cầu dùng để tư vấn đúng máy nhé."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là câu hỏi tư vấn sản phẩm, không phải lỗi.
+
+---
