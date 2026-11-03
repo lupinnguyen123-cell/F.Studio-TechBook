@@ -5324,3 +5324,26 @@
 **📦 Lưu ý TTBH:** KHÔNG gửi TTBH — đây là câu hỏi tư vấn sản phẩm, không phải lỗi.
 
 ---
+
+### Quên mật mã Screen Time (Thời gian sử dụng), hoặc Giới hạn Nội dung & Quyền riêng tư chặn nhầm khiến không tải/xóa được app, hoặc báo cáo thời gian sử dụng không khớp giữa các máy của khách
+- **ID:** lib-a238
+- **Thiết bị:** Dịch vụ & Tài khoản Apple
+- **Chẩn đoán ngắn:** Mật mã Screen Time khác mật mã mở khóa máy và chỉ đặt lại được bằng đúng Apple ID dùng lúc thiết lập; Giới hạn Nội dung bật nhầm có thể chặn tải/xóa/mua app; số liệu chỉ khớp giữa các máy khi bật Share Across Devices và cùng 1 Apple ID. Khác lib-a93 (iPad không tải được app do dung lượng/mạng/thanh toán).
+- **Từ khóa:** quên mật mã screen time, thời gian sử dụng bị khóa, giới hạn nội dung chặn app, báo cáo thời gian sử dụng không khớp
+
+**🔍 Chẩn đoán:** Mật mã Screen Time KHÁC mật mã mở khóa máy — chỉ đặt lại được bằng đúng Apple ID đã dùng lúc thiết lập ban đầu. Giới hạn Nội dung & Quyền riêng tư có thể vô tình chặn tải/xóa/mua app nếu bật nhầm mục khi thiết lập. Báo cáo thời gian sử dụng chỉ đồng bộ giữa các máy khi bật "Share Across Devices" và cùng đăng nhập 1 Apple ID — tắt hoặc dùng Apple ID khác nhau thì mỗi máy tự tính riêng, không phải lỗi đo sai.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận rõ khách đang gặp trường hợp nào trong 3 tình huống sau, vì cách xử lý khác nhau hoàn toàn: (a) quên mật mã Screen Time, (b) bị chặn nhầm khi tải/xóa app, hay (c) số liệu thời gian sử dụng không khớp giữa các máy.
+2. Quên mật mã Screen Time: vào Cài đặt > Screen Time > Thay đổi mật mã Screen Time > "Quên mật mã?", nhập đúng Apple ID và mật khẩu ĐÃ DÙNG lúc thiết lập mật mã này (không phải Apple ID bất kỳ) để đặt lại.
+3. Bị chặn nhầm khi tải/xóa app: kiểm tra Cài đặt > Screen Time > Giới hạn Nội dung & Quyền riêng tư > Mua hàng trên iTunes & App Store, xem mục Cài đặt Ứng dụng/Xóa Ứng dụng/Mua hàng trong Ứng dụng đang để "Không cho phép" hay không, đổi lại nếu cần (cần đúng mật mã Screen Time để sửa).
+4. Số liệu không khớp giữa các máy: kiểm tra cùng khách Cài đặt > Screen Time > có bật "Share Across Devices" không, và các máy có đang đăng nhập CÙNG 1 Apple ID không — nếu tắt hoặc khác Apple ID, mỗi máy tự tính riêng, đây không phải lỗi đo sai.
+5. Nếu khách hoàn toàn không nhớ Apple ID đã dùng để đặt mật mã Screen Time: đây là giới hạn bảo mật của Apple, cửa hàng không có cách bỏ qua; hướng khách thử các Apple ID quen dùng hoặc liên hệ Apple Support.
+
+**🚫 Tuyệt đối không được làm:** Không hướng dẫn xóa máy (Erase All Content) như cách "phá" mật mã Screen Time khi chưa xác nhận khách đồng ý mất hết dữ liệu; không tự ý tắt Giới hạn Nội dung & Quyền riêng tư của phụ huynh khi chưa xác nhận đúng là tài khoản phụ huynh yêu cầu.
+
+**💬 Kịch bản tư vấn:** "Dạ mật mã Thời gian sử dụng khác mật mã mở khóa máy nha, mình vào đúng mục Cài đặt > Screen Time > Đổi mật mã > Quên mật mã, nhập đúng Apple ID lúc thiết lập để đặt lại nhé, còn số liệu thời gian sử dụng thì phải bật Share Across Devices và cùng 1 Apple ID mới khớp giữa các máy được ạ."
+
+**📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
+
+---
