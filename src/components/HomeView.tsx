@@ -4,8 +4,11 @@ import { Search, Wrench, X, Info } from 'lucide-react';
 import { BRANDS } from '../constants';
 import { Brand, LibraryEntry } from '../types';
 import { BrandCard } from './BrandCard';
+import { normalize } from '../lib/searchLibrary';
 
 const MAX_SEARCH_RESULTS = 9;
+
+const toSearchKey = (text: string) => normalize(text).replace(/\s+/g, '');
 
 function toLibraryEntries(pickPerBrand: (items: LibraryEntry[]) => LibraryEntry[]): LibraryEntry[] {
   return BRANDS.flatMap((b) =>
@@ -30,12 +33,13 @@ export function HomeView({
   onShowLibrary: () => void;
   onQuickAccess: (item: LibraryEntry) => void;
 }) {
-  const searchTerm = docSearchTerm.trim().toLowerCase();
+  // So khớp bỏ dấu + bỏ khoảng trắng (cùng hàm normalize của Thư viện), để
+  // "mat khau" tìm ra "mật khẩu" và "faceid" tìm ra "Face ID".
+  const searchTerm = toSearchKey(docSearchTerm);
   const isSearching = searchTerm.length > 0;
+  const matches = (text: string) => toSearchKey(text).includes(searchTerm);
 
-  const filteredBrands = BRANDS.filter(
-    (b) => b.name.toLowerCase().includes(searchTerm) || b.subtitle.toLowerCase().includes(searchTerm)
-  );
+  const filteredBrands = BRANDS.filter((b) => matches(b.name) || matches(b.subtitle));
 
   // Không tìm kiếm: giữ hành vi cũ (3 mục đầu mỗi hãng làm gợi ý nhanh).
   // Đang tìm kiếm: lọc trên TOÀN BỘ thư viện của mọi hãng (khớp symptom/diagnosis/
@@ -47,10 +51,10 @@ export function HomeView({
     return toLibraryEntries((items) => items)
       .filter(
         (item) =>
-          item.symptom.toLowerCase().includes(searchTerm) ||
-          item.diagnosis.toLowerCase().includes(searchTerm) ||
-          item.keywords.some((k) => k.toLowerCase().includes(searchTerm)) ||
-          item.brandName.toLowerCase().includes(searchTerm)
+          matches(item.symptom) ||
+          matches(item.diagnosis) ||
+          item.keywords.some(matches) ||
+          matches(item.brandName)
       )
       .slice(0, MAX_SEARCH_RESULTS);
   }, [isSearching, searchTerm]);
