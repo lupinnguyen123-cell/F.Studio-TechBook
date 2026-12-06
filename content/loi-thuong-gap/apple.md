@@ -5461,3 +5461,87 @@
 **📦 Lưu ý TTBH:** Đã bóc miếng dán và khởi động lại mà camera vẫn đen: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra chuyên sâu và có phương án xử lý. Không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
 
 ---
+
+### Khách gửi máy Apple bảo hành: điều khoản phiếu biên nhận bảo hành (BBBH), nhận lại máy, bị từ chối bảo hành, tra cứu
+- **ID:** lib-a244
+- **Thiết bị:** Dịch vụ & Tài khoản Apple
+- **Chẩn đoán ngắn:** Điều khoản phiếu biên nhận bảo hành áp dụng mọi máy Apple: khách tự sao lưu/xóa dữ liệu và thoát tài khoản; shop chuyển Hãng trong 1–2 ngày làm việc; Hãng quyết định bảo hành; phiếu có giá trị 30 ngày.
+- **Từ khóa:** điều khoản bảo hành, phiếu biên nhận bảo hành, bị từ chối bảo hành, nhận lại máy bảo hành, mất phiếu bảo hành, tra cứu bảo hành, tổng đài apple
+
+**🔍 Chẩn đoán:** Shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường; Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra. Với iPhone / iPad, chạy Phone Doctor Biz trước theo mục tiếp nhận bảo hành riêng của từng máy.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Trước khi giao máy, khách xác nhận: tự sao lưu và xóa dữ liệu; gỡ mật khẩu và thoát Apple ID / iCloud cùng các tài khoản cá nhân khác. Shop không chịu trách nhiệm về mất / lộ dữ liệu khi khách không làm các bước này.
+2. Tiếp nhận tại shop: shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường, đóng gói niêm phong, và chuyển máy lên Trung tâm bảo hành của Hãng trong 1–2 ngày làm việc.
+3. Báo khách: Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra.
+4. Bị từ chối bảo hành: khách có thể chọn sửa chữa dịch vụ — chỉ sửa sau khi shop báo phí, khách đồng ý và đóng phí tại shop.
+5. Nhận lại máy: khách mang theo phiếu biên nhận; mất phiếu hoặc nhờ người lấy hộ phải mang giấy tờ tùy thân. Phiếu có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy.
+6. Tra cứu và liên hệ: tra cứu bảo hành tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+**🚫 Tuyệt đối không được làm:** Không cam kết kết quả bảo hành thay Hãng; không cam kết trả máy nguyên trạng nếu máy không đủ điều kiện bảo hành; không sửa chữa dịch vụ khi chưa báo phí, khách chưa đồng ý và chưa đóng phí tại shop.
+
+**💬 Kịch bản tư vấn:** "Dạ anh/chị giúp em sao lưu, xóa dữ liệu, gỡ mật khẩu và thoát Apple ID / iCloud trước khi giao máy nha. Bên em chuyển máy lên Trung tâm bảo hành của Hãng trong 1–2 ngày làm việc, Hãng kiểm tra và quyết định bảo hành ạ; anh/chị giữ phiếu biên nhận, phiếu có giá trị 30 ngày kể từ ngày báo nhận máy nhé."
+
+**📦 Lưu ý TTBH:** Phiếu biên nhận có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy. Tra cứu tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+---
+
+### Tiếp nhận iPhone bảo hành: chạy Phone Doctor Biz trước, rồi làm theo điều khoản phiếu biên nhận bảo hành
+- **ID:** lib-a245
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Với iPhone, chạy Phone Doctor Biz ngay sau khi ghi nhận ngoại quan, trước khi khách thoát tài khoản / xóa dữ liệu và trước khi lập phiếu; kết quả chỉ là kiểm tra ban đầu tại shop.
+- **Từ khóa:** bảo hành iphone, phone doctor biz, tiếp nhận bảo hành, phiếu biên nhận bảo hành, kiểm tra máy trước khi bảo hành, gửi hãng bảo hành
+
+**🔍 Chẩn đoán:** Kết quả Phone Doctor Biz chỉ là kiểm tra ban đầu tại shop, không thay thế kiểm tra và quyết định của Hãng / Trung tâm bảo hành. Shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường; Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Nghe khách mô tả lỗi, ghi nhận ngoại quan và lỗi bằng mắt thường.
+2. Chạy "Phone Doctor Biz" (bản dành cho shop / doanh nghiệp của iDea Mobile Tech) — TRƯỚC khi hướng dẫn khách thoát tài khoản / xóa dữ liệu và TRƯỚC khi lập phiếu biên nhận bảo hành. Chỉ chạy khi máy còn mở và thao tác được.
+3. Chạy kiểm tra toàn diện, đọc kết quả Đạt / Không đạt theo từng hạng mục: màn hình / cảm ứng, loa / mic, camera, pin / sạc, kết nối, cảm biến.
+4. Đạt: vẫn tiếp nhận bình thường, không kết luận máy không có lỗi. Không đạt: ghi rõ từng hạng mục không đạt vào hồ sơ, đối chiếu với lỗi khách báo; không tự kết luận được bảo hành hay phải trả phí dựa trên kết quả này.
+5. Không chạy được (máy không lên nguồn, không mở khóa được…): ghi rõ lý do vào hồ sơ, KHÔNG ghi là "Không đạt", vẫn tiếp nhận và chuyển Hãng kiểm tra chuyên sâu.
+6. Lưu kèm ảnh chụp màn hình kết quả hoặc báo cáo app xuất ra (nếu có) vào hồ sơ bảo hành.
+7. Trước khi giao máy, khách xác nhận: tự sao lưu và xóa dữ liệu; gỡ mật khẩu và thoát Apple ID / iCloud cùng các tài khoản cá nhân khác. Shop không chịu trách nhiệm về mất / lộ dữ liệu khi khách không làm các bước này.
+8. Tiếp nhận tại shop: shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường, đóng gói niêm phong, và chuyển máy lên Trung tâm bảo hành của Hãng trong 1–2 ngày làm việc.
+9. Báo khách: Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra.
+10. Bị từ chối bảo hành: khách có thể chọn sửa chữa dịch vụ — chỉ sửa sau khi shop báo phí, khách đồng ý và đóng phí tại shop.
+11. Nhận lại máy: khách mang theo phiếu biên nhận; mất phiếu hoặc nhờ người lấy hộ phải mang giấy tờ tùy thân. Phiếu có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy.
+12. Tra cứu và liên hệ: tra cứu bảo hành tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+**🚫 Tuyệt đối không được làm:** Không ghi "Phone Doctor Plus" và không dùng bản cá nhân thay cho Phone Doctor Biz; không ghi "Không đạt" khi app không chạy được; không tự kết luận được bảo hành hay phải trả phí dựa trên kết quả Phone Doctor Biz; không cam kết kết quả bảo hành thay Hãng; không cam kết trả máy nguyên trạng nếu máy không đủ điều kiện bảo hành; không sửa chữa dịch vụ khi chưa báo phí, khách chưa đồng ý và chưa đóng phí tại shop.
+
+**💬 Kịch bản tư vấn:** "Dạ em chạy kiểm tra máy bằng phần mềm của cửa hàng trước nha anh/chị, kết quả này chỉ là kiểm tra ban đầu, còn bảo hành hay không là do Hãng kiểm tra và quyết định ạ. Anh/chị giúp em sao lưu, xóa dữ liệu và thoát Apple ID / iCloud trước khi giao máy nhé."
+
+**📦 Lưu ý TTBH:** Phiếu biên nhận có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy. Tra cứu tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+---
+
+### Tiếp nhận iPad bảo hành: chạy Phone Doctor Biz trước, rồi làm theo điều khoản phiếu biên nhận bảo hành
+- **ID:** lib-a246
+- **Thiết bị:** iPad
+- **Chẩn đoán ngắn:** Với iPad, chạy Phone Doctor Biz ngay sau khi ghi nhận ngoại quan, trước khi khách thoát tài khoản / xóa dữ liệu và trước khi lập phiếu; kết quả chỉ là kiểm tra ban đầu tại shop.
+- **Từ khóa:** bảo hành ipad, phone doctor biz, tiếp nhận bảo hành, phiếu biên nhận bảo hành, kiểm tra máy trước khi bảo hành, gửi hãng bảo hành
+
+**🔍 Chẩn đoán:** Kết quả Phone Doctor Biz chỉ là kiểm tra ban đầu tại shop, không thay thế kiểm tra và quyết định của Hãng / Trung tâm bảo hành. Shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường; Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Nghe khách mô tả lỗi, ghi nhận ngoại quan và lỗi bằng mắt thường.
+2. Chạy "Phone Doctor Biz" (bản dành cho shop / doanh nghiệp của iDea Mobile Tech) — TRƯỚC khi hướng dẫn khách thoát tài khoản / xóa dữ liệu và TRƯỚC khi lập phiếu biên nhận bảo hành. Chỉ chạy khi máy còn mở và thao tác được.
+3. Chạy kiểm tra toàn diện, đọc kết quả Đạt / Không đạt theo từng hạng mục: màn hình / cảm ứng, loa / mic, camera, pin / sạc, kết nối, cảm biến.
+4. Đạt: vẫn tiếp nhận bình thường, không kết luận máy không có lỗi. Không đạt: ghi rõ từng hạng mục không đạt vào hồ sơ, đối chiếu với lỗi khách báo; không tự kết luận được bảo hành hay phải trả phí dựa trên kết quả này.
+5. Không chạy được (máy không lên nguồn, không mở khóa được…): ghi rõ lý do vào hồ sơ, KHÔNG ghi là "Không đạt", vẫn tiếp nhận và chuyển Hãng kiểm tra chuyên sâu.
+6. Lưu kèm ảnh chụp màn hình kết quả hoặc báo cáo app xuất ra (nếu có) vào hồ sơ bảo hành.
+7. Trước khi giao máy, khách xác nhận: tự sao lưu và xóa dữ liệu; gỡ mật khẩu và thoát Apple ID / iCloud cùng các tài khoản cá nhân khác. Shop không chịu trách nhiệm về mất / lộ dữ liệu khi khách không làm các bước này.
+8. Tiếp nhận tại shop: shop chỉ ghi nhận ngoại quan và lỗi bằng mắt thường, đóng gói niêm phong, và chuyển máy lên Trung tâm bảo hành của Hãng trong 1–2 ngày làm việc.
+9. Báo khách: Hãng mới quyết định chấp nhận hay từ chối bảo hành sau khi mở máy kiểm tra.
+10. Bị từ chối bảo hành: khách có thể chọn sửa chữa dịch vụ — chỉ sửa sau khi shop báo phí, khách đồng ý và đóng phí tại shop.
+11. Nhận lại máy: khách mang theo phiếu biên nhận; mất phiếu hoặc nhờ người lấy hộ phải mang giấy tờ tùy thân. Phiếu có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy.
+12. Tra cứu và liên hệ: tra cứu bảo hành tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+**🚫 Tuyệt đối không được làm:** Không ghi "Phone Doctor Plus" và không dùng bản cá nhân thay cho Phone Doctor Biz; không ghi "Không đạt" khi app không chạy được; không tự kết luận được bảo hành hay phải trả phí dựa trên kết quả Phone Doctor Biz; không cam kết kết quả bảo hành thay Hãng; không cam kết trả máy nguyên trạng nếu máy không đủ điều kiện bảo hành; không sửa chữa dịch vụ khi chưa báo phí, khách chưa đồng ý và chưa đóng phí tại shop.
+
+**💬 Kịch bản tư vấn:** "Dạ em chạy kiểm tra máy bằng phần mềm của cửa hàng trước nha anh/chị, kết quả này chỉ là kiểm tra ban đầu, còn bảo hành hay không là do Hãng kiểm tra và quyết định ạ. Anh/chị giúp em sao lưu, xóa dữ liệu và thoát Apple ID / iCloud trước khi giao máy nhé."
+
+**📦 Lưu ý TTBH:** Phiếu biên nhận có giá trị 30 ngày kể từ ngày báo nhận máy — quá 30 ngày, máy lên danh sách thanh lý hủy. Tra cứu tại fptshop.com.vn/kiem-tra-bao-hanh; tổng đài Apple 18001127; tổng đài FPTShop 18006616.
+
+---
