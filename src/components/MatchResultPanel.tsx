@@ -167,25 +167,30 @@ export function MatchResultPanel({
   }
 
   const { response, items } = panel;
-  const header = (
+  // Nhãn "Đã duyệt" + dòng "lấy nguyên văn từ thư viện" CHỈ hiện khi thật sự có mục
+  // thư viện được trả về — không có kết quả mà vẫn ghi "Đã duyệt" sẽ làm nhân viên hiểu
+  // nhầm là đã có đáp án được duyệt.
+  const header = (hasResults: boolean) => (
     <div className="space-y-0.5">
       <div className="flex items-center gap-1.5">
         <Library size={14} className="text-emerald-600 dark:text-emerald-500 shrink-0" />
         <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-500">
           AI chọn từ thư viện
         </span>
-        <ReviewBadge source="library" size="sm" />
+        {hasResults && <ReviewBadge source="library" size="sm" />}
       </div>
-      <p className="text-[10px] text-[#6e6e73] dark:text-slate-500">
-        Nội dung xử lý lấy nguyên văn từ thư viện đã duyệt
-      </p>
+      {hasResults && (
+        <p className="text-[10px] text-[#6e6e73] dark:text-slate-500">
+          Nội dung xử lý lấy nguyên văn từ thư viện đã duyệt
+        </p>
+      )}
     </div>
   );
 
   if (response.verdict === 'none' || !items.length) {
     return wrap(
       <>
-        {header}
+        {header(false)}
         <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
           <AlertTriangle size={15} className="text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
@@ -203,7 +208,7 @@ export function MatchResultPanel({
 
   return wrap(
     <>
-      {header}
+      {header(true)}
       {items.map((item, i) => (
         <div key={item.id}>
           <ResultCard
