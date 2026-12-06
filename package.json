@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production tsx server.ts",
+    "check-sync": "python3 scripts/check-sync.py",
+    "prebuild": "python3 scripts/check-sync.py",
     "build": "python3 scripts/create-zip.py && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
