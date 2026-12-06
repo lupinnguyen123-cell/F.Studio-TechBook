@@ -241,7 +241,9 @@ export default function App() {
     // AbortSignal.timeout() chưa có trên Safari/iOS cũ — nhân viên dùng iPhone nên
     // dựng timeout thủ công bằng AbortController + setTimeout.
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    // 25 giây: đo thật 06/12/2026, Gemini trả /api/match mất 1,6–21,3 giây khi quá tải
+    // (15 giây cũ cắt mất 3/7 lượt). Hết giờ vẫn tự hạ về kết quả thư viện bên dưới.
+    const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
       const response = await matchLibrary(bid, errorDescription, controller.signal);
