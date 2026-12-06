@@ -5347,3 +5347,117 @@
 **📦 Lưu ý TTBH:** KHÔNG gửi TTBH.
 
 ---
+
+### iCloud / Apple ID bị khóa đột ngột, khách tạo tài khoản mới rồi đăng nhập lại không được
+- **ID:** lib-a239
+- **Thiết bị:** Dịch vụ & Tài khoản Apple
+- **Chẩn đoán ngắn:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa nên tài khoản mới không vào được; cần khôi phục tài khoản cũ, không tạo tài khoản mới thay thế.
+- **Từ khóa:** icloud bị khóa, apple id bị khóa, tài khoản apple bị vô hiệu hóa, tạo tài khoản mới không đăng nhập được, tổng đài apple
+
+**🔍 Chẩn đoán:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa, nên tài khoản mới khách vừa tạo không vào được. Tạo thêm tài khoản mới không giải quyết được vấn đề — phải xử lý tài khoản cũ trước.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Xác nhận với khách tài khoản nào đang đăng nhập trên máy và tài khoản nào bị khóa.
+2. Ưu tiên khôi phục tài khoản cũ tại iforgot.apple.com, không tạo tài khoản mới để thay thế.
+3. Không khôi phục được tại iforgot.apple.com: hướng khách gọi tổng đài Apple 18001127 — đây là đáp án chuẩn của F.Studio cho mọi vấn đề về Apple Account.
+4. Nhắc khách chuẩn bị hóa đơn mua máy để xác minh Activation Lock khi Apple yêu cầu.
+5. Chỉ sau khi tài khoản cũ đã mở khóa: đăng xuất tài khoản cũ khỏi máy rồi mới đăng nhập tài khoản đúng.
+
+**🚫 Tuyệt đối không được làm:** Không dùng dịch vụ mở khóa ngoài luồng; không xóa trắng máy để thoát tài khoản; không hứa với khách là mở được trong ngày.
+
+**💬 Kịch bản tư vấn:** "Dạ máy mình vẫn đang đăng nhập tài khoản cũ bị khóa nên tài khoản mới chưa vào được ạ. Mình cần khôi phục tài khoản cũ trước tại iforgot.apple.com, nếu không được thì anh/chị gọi tổng đài Apple 18001127 để được hỗ trợ, nhớ chuẩn bị hóa đơn mua máy để xác minh nha anh/chị."
+
+**📦 Lưu ý TTBH:** Lỗi tài khoản, KHÔNG gửi TTBH — trừ khi có lỗi phần cứng kèm theo.
+
+---
+
+### Cập nhật phần mềm iPhone báo lỗi, hoặc báo không đủ dung lượng để cập nhật
+- **ID:** lib-a240
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Quy tắc F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
+- **Từ khóa:** cập nhật ios báo lỗi, không đủ dung lượng cập nhật, update ios không được, đầy bộ nhớ không cập nhật được, cập nhật qua finder
+
+**🔍 Chẩn đoán:** Quy tắc riêng của F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được. Kiểm tra dung lượng trống trước, sau đó mới xét đến mạng và nguồn điện khi cập nhật.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Kiểm tra dung lượng trống của máy và đối chiếu với quy tắc: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
+2. Chưa đủ ngưỡng: hướng dẫn khách dọn dữ liệu cho đủ ngưỡng rồi mới cập nhật.
+3. Cập nhật bằng WiFi mạnh và ổn định, cắm sạc trong suốt quá trình cập nhật.
+4. Vẫn không đủ dung lượng: cập nhật qua máy tính bằng Finder/iTunes.
+
+**🚫 Tuyệt đối không được làm:** Không cập nhật khi máy dưới 25GB trống và WiFi chập chờn; không ngắt mạng hoặc tắt máy giữa lúc đang cập nhật.
+
+**💬 Kịch bản tư vấn:** "Dạ máy mình cần để trống tối thiểu 30% dung lượng, dưới 25GB trống thì thường cập nhật không được ạ. Mình dọn bớt dữ liệu cho đủ rồi cập nhật bằng WiFi ổn định và cắm sạc nha anh/chị, nếu vẫn không đủ thì em hỗ trợ cập nhật qua máy tính ạ."
+
+**📦 Lưu ý TTBH:** Xử lý tại shop. Chỉ gửi TTBH khi đã làm đúng quy trình mà máy vẫn treo táo hoặc có lỗi phần cứng.
+
+---
+
+### Chuyển dữ liệu / Quick Start bị nhảy về màn hình đầu, kẹt màn hình, hoặc khôi phục bản sao lưu báo lỗi
+- **ID:** lib-a241
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Quá trình chuyển dữ liệu sang máy mới bị gián đoạn; quan trọng nhất là không xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
+- **Từ khóa:** quick start bị lỗi, chuyển dữ liệu iphone kẹt, nhảy về màn hình đầu, khôi phục bản sao lưu lỗi, chuyển dữ liệu sang máy mới
+
+**🔍 Chẩn đoán:** Chuyển dữ liệu (Quick Start) hoặc khôi phục bản sao lưu bị gián đoạn. Việc cần xác định đầu tiên: máy cũ còn dữ liệu hay đã bị xóa — cách xử lý khác nhau hoàn toàn.
+
+**🛠️ Hướng dẫn xử lý:**
+1. QUY TẮC QUAN TRỌNG NHẤT: KHÔNG xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
+2. Kiểm tra dung lượng máy mới; đặt hai máy gần nhau và cắm sạc cả hai.
+3. Máy cũ còn dữ liệu: cắm máy mới vào máy tính, chạy lại chuyển dữ liệu / khôi phục.
+4. Máy cũ đã xóa: chỉ còn khôi phục từ bản sao lưu iCloud hoặc máy tính, nếu khách có.
+5. Trước khi bàn giao: kiểm tra kỹ ảnh, danh bạ, Zalo cùng khách.
+
+**🚫 Tuyệt đối không được làm:** Không cài máy mới như máy mới hoàn toàn rồi mới đi tìm dữ liệu cũ; không hứa lấy lại 100% dữ liệu khi khách không có bản sao lưu; không dùng phần mềm khôi phục ngoài luồng chưa được duyệt.
+
+**💬 Kịch bản tư vấn:** "Dạ mình giữ nguyên máy cũ, chưa xóa gì nha anh/chị, em cho hai máy chạy lại quá trình chuyển dữ liệu. Xong em kiểm tra cùng anh/chị ảnh, danh bạ, Zalo đầy đủ rồi mới bàn giao ạ."
+
+**📦 Lưu ý TTBH:** Xử lý tại shop, trừ khi có lỗi phần cứng kèm theo.
+
+---
+
+### Màn hình / mặt kính iPhone lỗi phần cứng (nứt, sọc, đốm, chảy mực, chết cảm ứng) — khi nào gửi hãng thẩm định
+- **ID:** lib-a242
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Lỗi phần cứng màn hình/kính nhận biết bằng mắt thường phải gửi hãng thẩm định; shop không xử lý và không kết luận thay hãng.
+- **Từ khóa:** màn hình bị sọc, kính nứt, màn hình chảy mực, cảm ứng chết điểm, gửi hãng thẩm định màn hình
+
+**🔍 Chẩn đoán:** Chẩn đoán bằng mắt thường: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm. Hỏi khách máy có bị rơi, va đập, vào nước không. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Kiểm tra bằng mắt thường và ghi nhận đúng tình trạng: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm.
+2. Hỏi khách máy có bị rơi, va đập, vào nước không và ghi lại.
+3. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
+4. Lỗi phần cứng rõ ràng: gửi hãng thẩm định, không xử lý tại shop.
+5. Máy còn bảo hành / AppleCare+ và nghi lỗi sản phẩm: gửi hãng xét bảo hành.
+
+**🚫 Tuyệt đối không được làm:** Không tự đưa ra điều kiện để shop tự sửa / ép kính tại shop — chính sách này chưa được duyệt; không hứa hãng sẽ đổi mới hay bảo hành miễn phí — chỉ hãng mới kết luận được; không nhận sửa màn hình còn bảo hành tại shop.
+
+**💬 Kịch bản tư vấn:** "Dạ màn hình máy mình có dấu hiệu lỗi phần cứng, em ghi nhận và chụp ảnh lỗi để gửi hãng thẩm định ạ. Kết quả bảo hành do hãng kiểm tra và quyết định, em sẽ báo anh/chị ngay khi có kết quả nha."
+
+**📦 Lưu ý TTBH:** Lỗi phần cứng màn hình/mặt kính: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Chỉ hãng mới kết luận được bảo hành hay không.
+
+---
+
+### FaceID không nhận khi dán miếng chống nhìn trộm, camera trước mở lên đen thui
+- **ID:** lib-a243
+- **Thiết bị:** iPhone
+- **Chẩn đoán ngắn:** Miếng dán chống nhìn trộm có thể che cảm biến TrueDepth; luôn bóc miếng dán ra test lại trước khi xét nguyên nhân khác.
+- **Từ khóa:** faceid không nhận, dán chống nhìn trộm, camera trước bị đen, truedepth, face id lỗi sau khi dán kính
+
+**🔍 Chẩn đoán:** Miếng dán chống nhìn trộm có thể che vùng cảm biến TrueDepth khiến FaceID không nhận. Bước đầu tiên luôn là bóc miếng dán ra và test lại.
+
+**🛠️ Hướng dẫn xử lý:**
+1. Bóc miếng dán chống nhìn trộm ra và test lại FaceID trước tiên.
+2. Lau sạch vùng cảm biến TrueDepth.
+3. Khởi động lại máy, test lại cả FaceID và camera.
+4. Bóc ra mà hết lỗi: tư vấn khách đổi sang miếng dán trong suốt ghi rõ tương thích FaceID.
+5. Đã bóc miếng dán và khởi động lại mà camera vẫn đen: gửi TTBH / hãng kiểm tra chuyên sâu.
+
+**🚫 Tuyệt đối không được làm:** Không xóa / cài lại FaceID nhiều lần khi chưa bóc miếng dán ra test; không tự tháo máy kiểm tra cụm TrueDepth tại shop; không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+
+**💬 Kịch bản tư vấn:** "Dạ em bóc thử miếng dán chống nhìn trộm ra để test lại FaceID trước nha anh/chị, loại dán này hay che cảm biến. Nếu bóc ra mà chạy bình thường thì mình đổi sang miếng dán trong suốt có ghi tương thích FaceID là ổn ạ."
+
+**📦 Lưu ý TTBH:** Đã bóc miếng dán và khởi động lại mà camera vẫn đen: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra chuyên sâu và có phương án xử lý. Không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+
+---
