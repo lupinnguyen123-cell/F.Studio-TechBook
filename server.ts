@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import compression from "compression";
 import { analyzeWithGemini } from "./src/server/geminiAnalysis";
 import { matchWithGemini } from "./src/server/geminiMatch";
+import { guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,7 +21,6 @@ async function startServer() {
 
   // High-performance optimizations
   app.use(compression()); // Compress all responses for mobile performance
-  app.use(express.json({ limit: "50kb" }));
 
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
@@ -72,17 +72,45 @@ async function startServer() {
     res.json({ status: "ok", time: new Date().toISOString(), aiConfigured: !!geminiApiKey });
   });
 
-  app.post("/api/analyze", async (req, res) => {
+  // Cùng lớp chặn với Netlify Functions (production) — xem src/server/apiGuard.ts.
+  // Thứ tự giống production: chặn (method/Content-Type/rate limit) → đọc JSON → gọi AI.
+  const apiGuard = (route: ApiRoute): express.RequestHandler => (req, res, next) => {
+    const blocked = guardApiRequest({
+      route,
+      method: req.method,
+      contentType: req.headers["content-type"],
+      ip: req.ip || req.socket.remoteAddress,
+    });
+    if (!blocked) return next();
+    if (blocked.retryAfterSec) res.set("Retry-After", String(blocked.retryAfterSec));
+    res.status(blocked.status).json({ error: blocked.error });
+  };
+
+  // Đọc body như req.json() của Netlify: body rỗng hoặc JSON hỏng → 400 cùng câu báo
+  // lỗi (express.json mặc định coi body rỗng là {} và trả trang lỗi HTML khi hỏng).
+  const readJson: express.RequestHandler[] = [
+    express.text({ type: () => true, limit: "50kb" }),
+    (req, res, next) => {
+      try {
+        req.body = JSON.parse(typeof req.body === "string" ? req.body : "");
+        next();
+      } catch {
+        res.status(400).json({ error: "Dữ liệu không hợp lệ." });
+      }
+    },
+  ];
+
+  app.all("/api/analyze", apiGuard("analyze"), ...readJson, async (req, res) => {
     const { brandId, errorDescription } = req.body ?? {};
     const result = await analyzeWithGemini(geminiApiKey, brandId, errorDescription);
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });
     }
-    res.json({ result: result.result });
+    res.json({ result: result.result, source: result.source });
   });
 
-  app.post("/api/match", async (req, res) => {
+  app.all("/api/match", apiGuard("match"), ...readJson, async (req, res) => {
     const { brandId, errorDescription } = req.body ?? {};
     const result = await matchWithGemini(geminiApiKey, brandId, errorDescription);
 

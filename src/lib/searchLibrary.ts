@@ -2,6 +2,11 @@ import { KnowledgeItem } from '../types';
 
 const MIN_SCORE = 2;
 
+/** Số ứng viên lớp 1 của luồng hỏi AI. Dùng CHUNG cho client (quyết định có gọi
+ *  /api/match hay chuyển thẳng /api/analyze) và server (tập ứng viên gửi Gemini) —
+ *  để 2 bên luôn ra cùng một tập. */
+export const MATCH_CANDIDATE_LIMIT = 10;
+
 // Common Vietnamese function words carry no diagnostic signal and would otherwise
 // dilute scoring toward whichever entry happens to reuse them most.
 const STOPWORDS = new Set([

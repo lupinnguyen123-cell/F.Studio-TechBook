@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ChevronLeft, Trash2, History as HistoryIcon, Search, AlertCircle, Sparkles, ExternalLink, X } from 'lucide-react';
+import { ChevronLeft, Trash2, History as HistoryIcon, Search, AlertCircle, Sparkles, ExternalLink, X, Download } from 'lucide-react';
 import { BRANDS } from '../constants';
 import { HistoryItem } from '../hooks/useHistory';
 import { ScrollToTopButton } from './ScrollToTopButton';
@@ -13,6 +13,9 @@ export function HistoryView({
   onClearHistory,
   onRemoveItem,
   onOpenItem,
+  feedbackCount,
+  feedbackBatchCount,
+  onExportFeedback,
 }: {
   history: HistoryItem[];
   filteredHistory: HistoryItem[];
@@ -22,6 +25,9 @@ export function HistoryView({
   onClearHistory: () => void;
   onRemoveItem: (id: string) => void;
   onOpenItem: (item: HistoryItem) => void;
+  feedbackCount: number;
+  feedbackBatchCount: number;
+  onExportFeedback: () => void;
 }) {
   return (
     <motion.div
@@ -57,6 +63,20 @@ export function HistoryView({
           </button>
         )}
       </div>
+
+      {/* Xuất phản hồi "Hết lỗi/Không hết lỗi" ra batch.json cho người duyệt. Chỉ xuất ca
+          cần duyệt (xem needsReview trong lib/feedbackBatch.ts). */}
+      {feedbackCount > 0 && (
+        <button
+          onClick={onExportFeedback}
+          disabled={feedbackBatchCount === 0}
+          className="mt-3 w-full min-h-[40px] flex items-center justify-center gap-2 rounded-xl border border-[#d2d2d7] dark:border-slate-700 text-xs font-bold text-[#1d1d1f] dark:text-slate-200 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
+          title="Tải file batch.json gửi người duyệt thư viện"
+        >
+          <Download size={14} />
+          Xuất batch.json ({feedbackBatchCount} ca cần duyệt / {feedbackCount} phản hồi)
+        </button>
+      )}
 
       {/* Ô tìm kiếm nằm trong header sticky để vẫn thao tác được khi đã cuộn sâu. */}
       {history.length > 0 && (

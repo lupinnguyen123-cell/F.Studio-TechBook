@@ -93,6 +93,13 @@ export interface MatchResponse {
   matches: MatchItem[];   // 0..3, đã xếp hạng
   script: string | null;  // 1–2 câu AI chỉnh, chỉ dành cho matches[0]; null nếu không đạt kiểm tra
   scriptForId: string | null;
+  source: 'library';      // server ghi rõ nguồn: mọi mục trả về đều lấy từ thư viện đã duyệt
+  candidateCount: number; // số ứng viên lớp 1 đã gửi Gemini (0 = không gọi Gemini)
+}
+
+export interface AnalyzeResponse {
+  result: string;
+  source: 'ai'; // nội dung AI tự viết, chưa qua duyệt
 }
 
 // Trạng thái panel kết quả của luồng mới, dùng chung giữa App và DetailView.

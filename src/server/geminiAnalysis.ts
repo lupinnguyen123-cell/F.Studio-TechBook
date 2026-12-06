@@ -9,7 +9,7 @@ import { BRANDS } from '../constants';
 export const GEMINI_MODEL = 'gemini-3.6-flash';
 export const MAX_ERROR_DESCRIPTION_LENGTH = 4000;
 
-export type AnalyzeResult = { ok: true; result: string } | { ok: false; status: number; error: string };
+export type AnalyzeResult = { ok: true; result: string; source: 'ai' } | { ok: false; status: number; error: string };
 
 function buildSystemInstruction(brandName: string): string {
   return `Bạn là chuyên gia kỹ thuật ${brandName}. Hãy hướng dẫn nhân viên cửa hàng TỰ XỬ LÝ TẠI CHỖ cho khách, hạn chế tối đa việc gửi máy về TTBH.
@@ -87,7 +87,7 @@ export async function analyzeWithGemini(apiKey: string, brandId: unknown, errorD
     });
 
     const resultText = response.text || 'Không thể phân tích lỗi vào lúc này.';
-    return { ok: true, result: resultText };
+    return { ok: true, result: resultText, source: 'ai' };
   } catch (error: any) {
     console.error('AI Analysis Error - full detail:', {
       message: error?.message,

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Library, AlertTriangle, Copy, Check, MessageSquareQuote } from 'lucide-react';
 import { KnowledgeItem, MatchConfidence, MatchPanelState } from '../types';
+import { ReviewBadge } from './ResultTrust';
 
 const CONFIDENCE_CHIP: Record<MatchConfidence, { label: string; cls: string }> = {
   high: { label: 'Khớp cao', cls: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-500/30' },
@@ -20,10 +21,10 @@ function UnverifiedAiButton({ onAnalyze, isAnalyzing }: { onAnalyze: () => void;
         className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-dashed border-[#d2d2d7] dark:border-slate-600 text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
       >
         <AlertTriangle size={14} className="shrink-0" />
-        Tra cứu AI (chưa qua duyệt)
+        Tra cứu AI (chưa duyệt)
       </button>
       <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 mt-1 text-center">
-        Câu trả lời do AI tự sinh, chưa qua kiểm duyệt
+        Câu trả lời do AI tự viết, chưa có trong thư viện đã duyệt
       </p>
     </div>
   );
@@ -149,6 +150,7 @@ export function MatchResultPanel({
           <AlertTriangle size={15} className="text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">{message}</p>
         </div>
+        {panel.items.length > 0 && <ReviewBadge source="library" size="sm" />}
         {panel.items.length ? (
           panel.items.map((item, i) => (
             <ResultCard key={item.id} rank={i + 1} item={item} onOpen={() => onOpenItem(item)} />
@@ -172,6 +174,7 @@ export function MatchResultPanel({
         <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-500">
           AI chọn từ thư viện
         </span>
+        <ReviewBadge source="library" size="sm" />
       </div>
       <p className="text-[10px] text-[#6e6e73] dark:text-slate-500">
         Nội dung xử lý lấy nguyên văn từ thư viện đã duyệt

@@ -28,6 +28,8 @@ import { BRANDS } from '../constants';
 import { Brand, BrandDetail, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import { DemoGuideSection } from './DemoGuideSection';
+import { FeedbackButtons, ReviewBadge, UnverifiedWarning } from './ResultTrust';
+import type { FeedbackOutcome } from '../hooks/useFeedback';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { SolutionDisplay } from './SolutionDisplay';
 import { MatchResultPanel } from './MatchResultPanel';
@@ -87,6 +89,7 @@ export function DetailView({
   isResultModalOpen,
   onOpenResultModal,
   onCloseResultModal,
+  onFeedback,
 }: {
   currentBrand: BrandDetail | undefined;
   activeTab: Brand;
@@ -109,6 +112,7 @@ export function DetailView({
   isResultModalOpen: boolean;
   onOpenResultModal: () => void;
   onCloseResultModal: () => void;
+  onFeedback: (outcome: FeedbackOutcome) => void;
 }) {
   const librarySuggestions = useMemo(
     () => findLibraryMatches(errorDescription, currentBrand?.library || [], 5),
@@ -153,7 +157,6 @@ export function DetailView({
   const resultAccent = isLibraryResult ? '#10b981' : '#8b5cf6';
   const ResultIcon = isLibraryResult ? Library : Sparkles;
   const resultTitle = isLibraryResult ? 'Kết quả từ Thư viện' : 'Kết quả từ AI';
-  const resultNote = isLibraryResult ? 'Đã kiểm duyệt' : 'Tham khảo thêm';
 
   return (
     <motion.div
@@ -361,8 +364,11 @@ export function DetailView({
                             <ResultIcon size={16} className="text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <span className="text-xs font-bold uppercase tracking-widest block" style={{ color: resultAccent }}>
-                              {resultTitle}
+                            <span className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-bold uppercase tracking-widest" style={{ color: resultAccent }}>
+                                {resultTitle}
+                              </span>
+                              <ReviewBadge source={resultSource} size="sm" />
                             </span>
                             <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-0.5 line-clamp-1">
                               {analysisResult}
@@ -541,12 +547,10 @@ export function DetailView({
                 <ResultIcon size={16} className="text-white" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-widest block" style={{ color: resultAccent }}>
+                <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: resultAccent }}>
                   {resultTitle}
                 </span>
-                <span className="text-[10px] text-[#6e6e73] dark:text-slate-500 uppercase tracking-widest font-bold">
-                  {resultNote}
-                </span>
+                <ReviewBadge source={resultSource} />
               </div>
               {/* gap-2 (thay vì gap-1) để nút Xóa không nằm sát nút Đóng, giảm nguy cơ
                   bấm nhầm khi thao tác nhanh. */}
@@ -635,8 +639,12 @@ export function DetailView({
                 </button>
               </div>
             </div>
-            <div className="overflow-y-auto p-5">
+            <div className="overflow-y-auto p-5 space-y-4">
+              {!isLibraryResult && <UnverifiedWarning />}
               <SolutionDisplay content={analysisResult} accentColor={currentBrand?.accentColor} device={resultDevice} />
+              <div className="pt-4 border-t border-[#d2d2d7] dark:border-slate-800">
+                <FeedbackButtons onFeedback={onFeedback} resetKey={`${resultSource}|${analysisResult}`} />
+              </div>
             </div>
           </motion.div>
         </div>

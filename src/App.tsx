@@ -10,13 +10,15 @@ import { BRANDS } from './constants';
 import { Brand, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
 import { ApiError, analyzeError, getHealth, matchLibrary } from './api/client';
 import { useHistory, HistoryItem } from './hooks/useHistory';
+import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
+import { buildFeedbackBatch, downloadBatchJson } from './lib/feedbackBatch';
 import { NavItem } from './components/NavItem';
 import { HomeView } from './components/HomeView';
 import { DetailView } from './components/DetailView';
 import { LibraryView } from './components/LibraryView';
 import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
-import { findLibraryMatches, normalize } from './lib/searchLibrary';
+import { MATCH_CANDIDATE_LIMIT, findLibraryMatches, normalize } from './lib/searchLibrary';
 
 export default function App() {
   const [currentBrandId, setCurrentBrandId] = useState<Brand | null>(null);
@@ -40,6 +42,8 @@ export default function App() {
   // viện (LibraryEntry/KnowledgeItem có sẵn field device). Kết quả AI/Lịch sử không có
   // thiết bị xác định trước nên để undefined, SolutionDisplay sẽ không hiện badge.
   const [resultDevices, setResultDevices] = useState<Record<string, string | undefined>>({});
+  // id mục thư viện của kết quả đang xem — để phản hồi "Hết lỗi/Không hết lỗi" ghi đúng mục.
+  const [resultLibraryIds, setResultLibraryIds] = useState<Record<string, string | undefined>>({});
   // Panel kết quả của luồng "AI chọn mục thư viện" (/api/match), tách khỏi
   // analysisResults của luồng AI tự do (/api/analyze) để 2 luồng không đè nhau.
   const [matchPanels, setMatchPanels] = useState<Record<string, MatchPanelState | null>>({});
@@ -60,6 +64,8 @@ export default function App() {
   });
 
   const { history, addHistoryItem, removeHistoryItem, clearHistory } = useHistory();
+  const { feedback, addFeedback } = useFeedback();
+  const feedbackBatch = useMemo(() => buildFeedbackBatch(feedback), [feedback]);
 
   // Một lần gọi /api/health phục vụ cả 2 mục đích: biết máy chủ đã cấu hình
   // GEMINI_API_KEY chưa, và làm nguồn cho badge kết nối ở trang chủ.
@@ -154,6 +160,7 @@ export default function App() {
   const isAnalyzing = isAnalyzingMap[currentBrand?.id || ''] || false;
   const resultSource = resultSources[currentBrand?.id || ''] || 'ai';
   const resultDevice = resultDevices[currentBrand?.id || ''];
+  const resultLibraryId = resultLibraryIds[currentBrand?.id || ''];
 
   const dynamicWarnings = useMemo(() => {
     if (!currentBrand || !currentBrand.dynamicWarnings || !errorDescription) return [];
@@ -184,6 +191,7 @@ export default function App() {
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
     setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
+    setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
     setIsResultModalOpen(false);
   };
@@ -193,6 +201,7 @@ export default function App() {
     setAnalysisResults((prev) => ({ ...prev, [bid]: null }));
     setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
+    setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setIsResultModalOpen(false);
   };
 
@@ -204,6 +213,14 @@ export default function App() {
 
     const bid = currentBrand.id;
     const library = currentBrand.library || [];
+
+    // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
+    // không gọi /api/match, chuyển thẳng /api/analyze (kết quả gắn nhãn "Chưa duyệt").
+    if (!findLibraryMatches(errorDescription, library, MATCH_CANDIDATE_LIMIT).length) {
+      setMatchPanels((prev) => ({ ...prev, [bid]: null }));
+      await handleAnalyze();
+      return;
+    }
 
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
@@ -247,26 +264,53 @@ export default function App() {
     if (!errorDescription.trim() || !currentBrand) return;
 
     const bid = currentBrand.id;
+    const library = currentBrand.library || [];
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
     setAnalysisResults((prev) => ({ ...prev, [bid]: null }));
     // Kết quả AI không có thiết bị xác định trước — xóa badge thiết bị cũ (nếu trước đó
     // đang xem 1 mục thư viện) để không gắn nhầm thiết bị cũ vào câu trả lời AI.
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
+    setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
+
+    // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Đo thật:
+    // analyze mất 8–10 giây — 25 giây đủ rộng. Dựng tay vì AbortSignal.timeout() chưa
+    // có trên Safari/iOS cũ.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const resultText = await analyzeError(bid, errorDescription);
-      setAnalysisResults((prev) => ({ ...prev, [bid]: resultText }));
-      setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
+      const response = await analyzeError(bid, errorDescription, controller.signal);
+      setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
+      setResultSources((prev) => ({ ...prev, [bid]: response.source }));
       setIsResultModalOpen(true);
-      addHistoryItem({ brandId: bid, description: errorDescription, result: resultText });
+      addHistoryItem({ brandId: bid, description: errorDescription, result: response.result });
     } catch (error: any) {
-      console.error('AI Analysis Error:', error);
-      setAnalysisResults((prev) => ({ ...prev, [bid]: error?.message || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.' }));
-      setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
-      setIsResultModalOpen(true);
+      // Lỗi/hết lượt/quá giờ: KHÔNG mở modal "kết quả AI" chứa câu báo lỗi — hạ về tìm
+      // kiếm thư viện như luồng /api/match, nhân viên vẫn tra cứu được.
+      const reason: 'rate_limit' | 'unavailable' =
+        error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+      setMatchPanels((prev) => ({
+        ...prev,
+        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(errorDescription, library, 3) },
+      }));
     } finally {
+      clearTimeout(timer);
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
     }
+  };
+
+  const handleFeedback = (outcome: FeedbackOutcome) => {
+    if (!currentBrand || !analysisResult) return;
+    const bid = currentBrand.id;
+    addFeedback({
+      brandId: bid,
+      description: errorDescription,
+      source: resultSource,
+      libraryId: resultSource === 'library' ? resultLibraryId : undefined,
+      device: resultSource === 'library' ? resultDevice : undefined,
+      result: analysisResult,
+      outcome,
+    });
   };
 
   const handleQuickAccess = (item: LibraryEntry) => {
@@ -275,6 +319,7 @@ export default function App() {
     setAnalysisResults((prev) => ({ ...prev, [item.brandId]: item.solution }));
     setResultSources((prev) => ({ ...prev, [item.brandId]: 'library' }));
     setResultDevices((prev) => ({ ...prev, [item.brandId]: item.device }));
+    setResultLibraryIds((prev) => ({ ...prev, [item.brandId]: item.id }));
     setErrorDescriptions((prev) => ({ ...prev, [item.brandId]: item.symptom }));
     setView('docs');
     setIsResultModalOpen(true);
@@ -287,8 +332,9 @@ export default function App() {
     setErrorDescriptions((prev) => ({ ...prev, [item.brandId]: item.symptom }));
   };
 
-  const handleUseLibrarySolution = (item: { solution: string; device?: string }) => {
+  const handleUseLibrarySolution = (item: { id?: string; solution: string; device?: string }) => {
     if (!currentBrand) return;
+    setResultLibraryIds((prev) => ({ ...prev, [currentBrand.id]: item.id }));
     setAnalysisResults((prev) => ({ ...prev, [currentBrand.id]: item.solution }));
     setResultSources((prev) => ({ ...prev, [currentBrand.id]: 'library' }));
     setResultDevices((prev) => ({ ...prev, [currentBrand.id]: item.device }));
@@ -308,6 +354,7 @@ export default function App() {
     // Lịch sử chỉ lưu kết quả AI (chỉ handleAnalyze mới gọi addHistoryItem).
     setResultSources((prev) => ({ ...prev, [item.brandId]: 'ai' }));
     setResultDevices((prev) => ({ ...prev, [item.brandId]: undefined }));
+    setResultLibraryIds((prev) => ({ ...prev, [item.brandId]: undefined }));
     setErrorDescriptions((prev) => ({ ...prev, [item.brandId]: item.description }));
     setView('docs');
     setIsResultModalOpen(true);
@@ -381,6 +428,7 @@ export default function App() {
                   isResultModalOpen={isResultModalOpen}
                   onOpenResultModal={() => setIsResultModalOpen(true)}
                   onCloseResultModal={() => setIsResultModalOpen(false)}
+                  onFeedback={handleFeedback}
                 />
               )
             ) : view === 'library' ? (
@@ -402,6 +450,9 @@ export default function App() {
                 onClearHistory={clearHistory}
                 onRemoveItem={removeHistoryItem}
                 onOpenItem={handleOpenHistoryItem}
+                feedbackCount={feedback.length}
+                feedbackBatchCount={feedbackBatch.length}
+                onExportFeedback={() => downloadBatchJson(feedbackBatch)}
               />
             )}
           </AnimatePresence>

@@ -1,38 +1,44 @@
 import type { Context, Config } from '@netlify/functions';
 import { matchWithGemini } from '../../src/server/geminiMatch';
+import { guardApiRequest } from '../../src/server/apiGuard';
+
+const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...extra },
+  });
 
 export default async (req: Request, context: Context) => {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  // Cùng lớp chặn với server.ts (local) — xem src/server/apiGuard.ts.
+  const blocked = guardApiRequest({
+    route: 'match',
+    method: req.method,
+    contentType: req.headers.get('content-type'),
+    ip: context.ip,
+  });
+  if (blocked) {
+    return json(
+      { error: blocked.error },
+      blocked.status,
+      blocked.retryAfterSec ? { 'Retry-After': String(blocked.retryAfterSec) } : {}
+    );
   }
 
   let body: any;
   try {
     body = await req.json();
   } catch {
-    return new Response(JSON.stringify({ error: 'Dữ liệu không hợp lệ.' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return json({ error: 'Dữ liệu không hợp lệ.' }, 400);
   }
 
   const apiKey = Netlify.env.get('GEMINI_API_KEY') || '';
   const result = await matchWithGemini(apiKey, body?.brandId, body?.errorDescription);
 
   if (!result.ok) {
-    return new Response(JSON.stringify({ error: result.error }), {
-      status: result.status,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return json({ error: result.error }, result.status);
   }
 
-  return new Response(JSON.stringify(result.data), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  });
+  return json(result.data, 200);
 };
 
 export const config: Config = {
