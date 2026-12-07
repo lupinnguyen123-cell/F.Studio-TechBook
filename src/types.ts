@@ -102,6 +102,7 @@ export interface Clarification {
 }
 
 export type AnalyzeResponse =
+  | { kind: 'library'; libraryId: string; source: 'library' } // thư viện có mục khớp chắc — không gọi AI
   | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
   | { kind: 'answer'; result: string; source: 'ai' };
 
@@ -117,4 +118,4 @@ export interface ClarifyState {
 // 'fallback' = AI lỗi/hết lượt, items lấy từ findLibraryMatches chạy trên máy.
 export type MatchPanelState =
   | { kind: 'ai'; response: MatchResponse; items: KnowledgeItem[] }      // items theo đúng thứ tự response.matches
-  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable'; items: KnowledgeItem[] };
+  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable' | 'locked'; items: KnowledgeItem[] };

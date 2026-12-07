@@ -8,7 +8,8 @@ import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'l
 import { AnimatePresence } from 'motion/react';
 import { BRANDS } from './constants';
 import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
-import { ApiError, analyzeError, describeImage, getHealth, matchLibrary } from './api/client';
+import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, matchLibrary, setAccessCode } from './api/client';
+import { AccessCodeDialog } from './components/AccessCodeDialog';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
 import { buildFeedbackBatch, downloadBatchJson } from './lib/feedbackBatch';
@@ -75,6 +76,18 @@ export default function App() {
       return 'light';
     }
   });
+
+  // Hộp nhập mã truy cập AI — mở khi server trả 401 ACCESS_CODE (null = đang đóng).
+  const [accessPrompt, setAccessPrompt] = useState<string | null>(null);
+
+  /** Lý do hạ về kết quả thư viện; lỗi mã truy cập thì mở luôn hộp nhập mã. */
+  const fallbackReason = (error: unknown): 'rate_limit' | 'unavailable' | 'locked' => {
+    if (error instanceof ApiError && error.accessDenied) {
+      setAccessPrompt(error.message);
+      return 'locked';
+    }
+    return error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+  };
 
   const { history, addHistoryItem, removeHistoryItem, clearHistory } = useHistory();
   const { feedback, addFeedback } = useFeedback();
@@ -278,12 +291,15 @@ export default function App() {
       if (res.matches[0]?.confidence === 'high' && items[0]) handleUseLibrarySolution(items[0]);
     };
 
+    // Các mục Gemini đã đối chiếu (top ứng viên, cùng hàm/giới hạn với server) — nếu Gemini
+    // kết luận không khớp thì /api/analyze không được trả lại các mục này.
+    const checkedIds = findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).map((i) => i.id);
     const cacheKey = `${bid}|${normalize(description.trim())}`;
     const cached = matchCacheRef.current.get(cacheKey);
     if (cached) {
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
       if (!hasLibraryResult(cached)) {
-        await handleAnalyze(description);
+        await handleAnalyze(description, undefined, checkedIds);
         return;
       }
       showLibrary(cached);
@@ -307,8 +323,7 @@ export default function App() {
         notInLibrary = true;
       }
     } catch (error: any) {
-      const reason: 'rate_limit' | 'unavailable' =
-        error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+      const reason = fallbackReason(error);
       setMatchPanels((prev) => ({
         ...prev,
         [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
@@ -319,12 +334,16 @@ export default function App() {
     }
 
     // Gọi sau finally để nhãn "Đang hỏi AI..." và timer của bước đối chiếu đã được dọn.
-    if (notInLibrary) await handleAnalyze(description);
+    if (notInLibrary) await handleAnalyze(description, undefined, checkedIds);
   };
 
   /** Nhánh 2 — AI (Gemini Flash), nhãn "Chưa duyệt". Thiếu bối cảnh thì AI hỏi lại 2–3
    *  câu (hiện ô trả lời ngay dưới nút Hỏi AI); đủ rồi mới trả lời theo khuôn SOP. */
-  const handleAnalyze = async (descOverride?: string, clarify?: { clarifications: Clarification[]; round: number }) => {
+  const handleAnalyze = async (
+    descOverride?: string,
+    clarify?: { clarifications: Clarification[]; round: number },
+    libraryChecked?: string[]
+  ) => {
     const description = descOverride ?? errorDescription;
     if (!description.trim() || !currentBrand) return;
 
@@ -344,8 +363,15 @@ export default function App() {
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64, clarify);
-      if (response.kind === 'clarify') {
+      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64, clarify, libraryChecked);
+      const libraryHit = response.kind === 'library' ? library.find((item) => item.id === response.libraryId) : undefined;
+      if (libraryHit) {
+        // Server tra thư viện trước và thấy mục khớp chắc → nhánh 1, nguyên văn "Đã duyệt".
+        handleUseLibrarySolution(libraryHit);
+      } else if (response.kind === 'library') {
+        // id không có trong thư viện của bản app này (lệch phiên bản) — không hiện gì sai.
+        throw new Error('library id not found');
+      } else if (response.kind === 'clarify') {
         setClarifyStates((prev) => ({
           ...prev,
           [bid]: { description, questions: response.questions, round: response.round, previous: clarify?.clarifications ?? [] },
@@ -364,8 +390,7 @@ export default function App() {
     } catch (error: any) {
       // Lỗi/hết lượt/quá giờ: KHÔNG mở modal "kết quả AI" chứa câu báo lỗi — hạ về tìm
       // kiếm thư viện như luồng /api/match, nhân viên vẫn tra cứu được.
-      const reason: 'rate_limit' | 'unavailable' =
-        error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+      const reason = fallbackReason(error);
       setMatchPanels((prev) => ({
         ...prev,
         [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
@@ -417,6 +442,7 @@ export default function App() {
         description = await describeImage(bid, image.base64, note, controller.signal);
         describeCacheRef.current.set(cacheKey, description);
       } catch (error: any) {
+        if (error instanceof ApiError && error.accessDenied) setAccessPrompt(error.message);
         const message =
           error instanceof ApiError
             ? error.message
@@ -583,7 +609,14 @@ export default function App() {
                     setClarifyStates((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                   }}
                   // Bọc lại: onClick truyền SyntheticEvent, không được lọt vào descOverride.
-                  onAnalyze={() => handleAnalyze()}
+                  // "Không đúng lỗi này — hỏi AI": nhân viên đã xem gợi ý thư viện và loại.
+                  onAnalyze={() =>
+                    handleAnalyze(
+                      undefined,
+                      undefined,
+                      findLibraryMatches(errorDescription, currentBrand?.library || [], MATCH_CANDIDATE_LIMIT).map((i) => i.id)
+                    )
+                  }
                   onMatch={handleAskWithOptionalImage}
                   attachedImagePreview={attachedImage?.previewUrl ?? null}
                   isReadingImage={isReadingImage}
@@ -631,6 +664,18 @@ export default function App() {
             )}
           </AnimatePresence>
         </main>
+
+        {accessPrompt !== null && (
+          <AccessCodeDialog
+            message={accessPrompt}
+            initialCode={getAccessCode()}
+            onSave={(code) => {
+              setAccessCode(code);
+              setAccessPrompt(null);
+            }}
+            onClose={() => setAccessPrompt(null)}
+          />
+        )}
 
         {/* Bottom Navigation */}
         <nav className="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto z-50 bg-white/90 dark:bg-[#101922]/90 backdrop-blur-xl border-t border-[#d2d2d7] dark:border-slate-800 pb-6 pt-2 px-4 flex justify-around items-center">

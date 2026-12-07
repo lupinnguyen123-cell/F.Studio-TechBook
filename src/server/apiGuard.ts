@@ -1,4 +1,6 @@
-/** Lớp chặn dùng CHUNG cho /api/match và /api/analyze ở cả 2 đường chạy:
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+/** Lớp chặn dùng CHUNG cho /api/match, /api/analyze, /api/describe-image ở cả 2 đường chạy:
  *  server.ts (local) và netlify/functions/*.mts (production) — để hành vi giống hệt.
  *
  *  Rate limit: cửa sổ trượt 60 giây, đếm theo IP, lưu trong BỘ NHỚ của tiến trình.
@@ -8,7 +10,12 @@
  *  - Instance bị thu hồi (cold start) thì bộ đếm về 0.
  *  - match và analyze là 2 function riêng → 2 bộ đếm riêng.
  *  Tức là đây là lớp chặn "giảm gọi ké / spam", KHÔNG phải hạn mức tuyệt đối. Trần
- *  chi tiêu thật phải đặt ở Google Cloud. */
+ *  chi tiêu thật phải đặt ở Google Cloud.
+ *
+ *  KHÓA API (12/2026): mọi endpoint AI bắt buộc header X-Shop-Code khớp 1 mã trong biến
+ *  môi trường SHOP_ACCESS_CODES (nhiều mã cách nhau dấu phẩy — mỗi shop 1 mã để thu hồi
+ *  riêng). Chưa cấu hình biến này thì KHÓA HẲN (503), không mở công khai. Nhập sai liên
+ *  tục bị chặn theo IP để chống dò mã. Thư viện tra cứu chạy trên máy, không cần mã. */
 
 export type ApiRoute = 'match' | 'analyze' | 'describe';
 
@@ -25,13 +32,68 @@ export const RATE_LIMIT_PER_MINUTE: Record<ApiRoute, number> = {
 const MAX_TRACKED_KEYS = 5000;
 const hits = new Map<string, number[]>();
 
-export type GuardError = { status: number; error: string; retryAfterSec?: number };
+export type GuardError = { status: number; error: string; retryAfterSec?: number; code?: 'ACCESS_CODE' };
 
-function checkRateLimit(route: ApiRoute, ip: string, now: number): GuardError | null {
-  const key = `${route}|${ip || 'unknown'}`;
+export const ACCESS_CODE_HEADER = 'x-shop-code';
+const MIN_CODE_LENGTH = 6;
+
+// Theo mã: 1 mã có thể dùng chung nhiều máy/nhiều IP — chặn 1 mã bị lộ gọi dồn dập.
+export const RATE_LIMIT_PER_CODE_PER_MINUTE: Record<ApiRoute, number> = {
+  match: 30,
+  analyze: 15,
+  describe: 15,
+};
+
+// Chống dò mã: quá 10 lần sai trong 10 phút từ 1 IP → chặn tới hết cửa sổ.
+const FAIL_WINDOW_MS = 10 * 60_000;
+const MAX_FAILS = 10;
+const fails = new Map<string, number[]>();
+
+const digest = (v: string) => createHash('sha256').update(v).digest();
+
+export function parseAccessCodes(raw: string | null | undefined): string[] {
+  return (raw || '')
+    .split(',')
+    .map((c) => c.trim())
+    .filter((c) => c.length >= MIN_CODE_LENGTH);
+}
+
+/** So mã theo thời gian hằng (so băm cùng độ dài), không lộ mã đúng qua thời gian phản hồi. */
+function codeMatches(given: string, allowed: string[]): boolean {
+  const g = digest(given);
+  let ok = false;
+  for (const code of allowed) ok = timingSafeEqual(g, digest(code)) || ok;
+  return ok;
+}
+
+function checkAccess(code: string, allowedRaw: string | null | undefined, ip: string, now: number): GuardError | null {
+  const allowed = parseAccessCodes(allowedRaw);
+  if (!allowed.length) {
+    return { status: 503, error: 'Máy chủ chưa cấu hình mã truy cập AI. Báo quản trị viên. Thư viện vẫn tra cứu được bình thường.' };
+  }
+  const key = ip || 'unknown';
+  const recentFails = (fails.get(key) || []).filter((t) => now - t < FAIL_WINDOW_MS);
+  if (recentFails.length >= MAX_FAILS) {
+    const retryAfterSec = Math.max(1, Math.ceil((recentFails[0] + FAIL_WINDOW_MS - now) / 1000));
+    return { status: 429, error: `Nhập sai mã truy cập quá nhiều lần. Vui lòng đợi khoảng ${Math.ceil(retryAfterSec / 60)} phút.`, retryAfterSec };
+  }
+  if (code && codeMatches(code, allowed)) return null;
+  recentFails.push(now);
+  fails.set(key, recentFails);
+  if (fails.size > MAX_TRACKED_KEYS) {
+    for (const [k, ts] of fails) if (!ts.length || now - ts[ts.length - 1] >= FAIL_WINDOW_MS) fails.delete(k);
+  }
+  return {
+    status: 401,
+    code: 'ACCESS_CODE',
+    error: code ? 'Mã truy cập AI không đúng. Vui lòng nhập lại mã của shop.' : 'Cần nhập mã truy cập AI của shop.',
+  };
+}
+
+function checkRateLimit(key: string, limit: number, now: number): GuardError | null {
   const recent = (hits.get(key) || []).filter((t) => now - t < WINDOW_MS);
 
-  if (recent.length >= RATE_LIMIT_PER_MINUTE[route]) {
+  if (recent.length >= limit) {
     hits.set(key, recent);
     const retryAfterSec = Math.max(1, Math.ceil((recent[0] + WINDOW_MS - now) / 1000));
     return {
@@ -61,6 +123,8 @@ export function guardApiRequest(opts: {
   method: string;
   contentType: string | null | undefined;
   ip: string | null | undefined;
+  accessCode: string | null | undefined;
+  allowedCodes: string | null | undefined;
   now?: number;
 }): GuardError | null {
   if (opts.method !== 'POST') {
@@ -69,10 +133,19 @@ export function guardApiRequest(opts: {
   if (!(opts.contentType || '').toLowerCase().includes('application/json')) {
     return { status: 415, error: 'Dữ liệu gửi lên phải ở dạng JSON.' };
   }
-  return checkRateLimit(opts.route, opts.ip || '', opts.now ?? Date.now());
+  const now = opts.now ?? Date.now();
+  const ip = opts.ip || 'unknown';
+  const code = (opts.accessCode || '').trim().slice(0, 200);
+  const denied = checkAccess(code, opts.allowedCodes, ip, now);
+  if (denied) return denied;
+  return (
+    checkRateLimit(`${opts.route}|${ip}`, RATE_LIMIT_PER_MINUTE[opts.route], now) ||
+    checkRateLimit(`${opts.route}|code|${digest(code).toString('hex')}`, RATE_LIMIT_PER_CODE_PER_MINUTE[opts.route], now)
+  );
 }
 
 /** Chỉ dùng cho kiểm thử: xóa bộ đếm. */
 export function resetRateLimitForTests(): void {
   hits.clear();
+  fails.clear();
 }

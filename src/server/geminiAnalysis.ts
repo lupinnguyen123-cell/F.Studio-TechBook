@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { BRANDS } from '../constants';
 import { parseImageInput } from './imageInput';
-import { findLibraryMatches } from '../lib/searchLibrary';
+import { findLibraryMatches, findStrongLibraryMatch } from '../lib/searchLibrary';
 import { buildSopSolution } from '../lib/solutionText';
 
 // Model ổn định hiện hành (thay cho bản preview cũ) — kiểm tra lại tại
@@ -22,6 +22,7 @@ export interface Clarification {
 }
 
 export type AnalyzeData =
+  | { kind: 'library'; libraryId: string; source: 'library' }
   | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
   | { kind: 'answer'; result: string; source: 'ai' };
 
@@ -151,7 +152,14 @@ export function mapGeminiError(error: any): { ok: false; status: number; error: 
 
 export async function analyzeWithGemini(
   apiKey: string,
-  body: { brandId?: unknown; errorDescription?: unknown; image?: unknown; clarifications?: unknown; round?: unknown }
+  body: {
+    brandId?: unknown;
+    errorDescription?: unknown;
+    image?: unknown;
+    clarifications?: unknown;
+    round?: unknown;
+    libraryChecked?: unknown;
+  }
 ): Promise<AnalyzeResult> {
   const { brandId, errorDescription, image } = body ?? {};
   if (typeof errorDescription !== 'string' || !errorDescription.trim()) {
@@ -172,6 +180,23 @@ export async function analyzeWithGemini(
     .map((c: any) => ({ question: clean(c?.question, 200), answer: clean(c?.answer, MAX_ANSWER_LENGTH) }))
     .filter((c: Clarification) => c.question && c.answer);
   const round = Math.min(MAX_CLARIFY_ROUNDS, Math.max(0, Number(body?.round) || 0));
+
+  // THƯ VIỆN TRƯỚC (nhánh 1): lượt hỏi đầu tiên mà thư viện có mục khớp chắc → trả id mục
+  // đã duyệt, KHÔNG gọi AI viết tự do. libraryChecked = các id đã được đối chiếu ở bước
+  // trước (Gemini chọn trong top ứng viên và kết luận không khớp, hoặc nhân viên đã xem
+  // gợi ý và bấm "Không đúng lỗi này") — không trả lại các mục đó.
+  if (!clarifications.length && round === 0) {
+    const checked = new Set(
+      (Array.isArray(body?.libraryChecked) ? body.libraryChecked : [])
+        .slice(0, 20)
+        .filter((x: unknown): x is string => typeof x === 'string')
+    );
+    const strong = findStrongLibraryMatch(errorDescription, brand.library || [], checked);
+    if (strong) {
+      console.log('[analyze]', JSON.stringify({ brand: brand.id, kind: 'library', skippedGemini: true }));
+      return { ok: true, data: { kind: 'library', libraryId: strong.id, source: 'library' } };
+    }
+  }
 
   // image undefined/null/'' = không có ảnh (hành vi cũ). Có ảnh thì phải hợp lệ.
   let imagePart: { inlineData: { mimeType: string; data: string } } | null = null;

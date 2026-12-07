@@ -1,6 +1,6 @@
 import type { Context, Config } from '@netlify/functions';
 import { analyzeWithGemini } from '../../src/server/geminiAnalysis';
-import { guardApiRequest } from '../../src/server/apiGuard';
+import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
@@ -15,10 +15,12 @@ export default async (req: Request, context: Context) => {
     method: req.method,
     contentType: req.headers.get('content-type'),
     ip: context.ip,
+    accessCode: req.headers.get(ACCESS_CODE_HEADER),
+    allowedCodes: Netlify.env.get('SHOP_ACCESS_CODES'),
   });
   if (blocked) {
     return json(
-      { error: blocked.error },
+      { error: blocked.error, ...(blocked.code ? { code: blocked.code } : {}) },
       blocked.status,
       blocked.retryAfterSec ? { 'Retry-After': String(blocked.retryAfterSec) } : {}
     );

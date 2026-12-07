@@ -66,3 +66,26 @@ test('buildSopSolution không kèm nguồn vẫn đọc được bằng parseSop
   assert.ok(parseSop(s));
   assert.deepEqual(extractSources(s), []);
 });
+
+test('analyze tra thư viện trước: khớp chắc → trả id mục, không gọi AI (key rỗng vẫn trả)', async () => {
+  const { analyzeWithGemini } = await import('../src/server/geminiAnalysis');
+  const r = await analyzeWithGemini('', { brandId: 'Apple', errorDescription: 'iphone báo sos mất sóng' });
+  assert.ok(r.ok && r.data.kind === 'library');
+  assert.equal(r.data.libraryId, 'lib-a24');
+});
+
+test('analyze: mục đã được đối chiếu và loại (libraryChecked) thì không trả lại', async () => {
+  const { analyzeWithGemini } = await import('../src/server/geminiAnalysis');
+  const r = await analyzeWithGemini('', { brandId: 'Apple', errorDescription: 'iphone báo sos mất sóng', libraryChecked: ['lib-a24'] });
+  // Không còn mục khớp chắc → sang nhánh AI; key rỗng nên báo chưa cấu hình.
+  assert.ok(!r.ok && r.status === 503);
+});
+
+test('analyze: câu mơ hồ không bị ép vào mục thư viện', async () => {
+  const { findStrongLibraryMatch } = await import('../src/lib/searchLibrary');
+  const { BRANDS } = await import('../src/constants');
+  const lib = BRANDS[0].library ?? [];
+  for (const q of ['máy bị lỗi', 'khách hỏi giá iphone 17', 'iphone nóng', 'app ngân hàng bị văng']) {
+    assert.equal(findStrongLibraryMatch(q, lib), null, q);
+  }
+});

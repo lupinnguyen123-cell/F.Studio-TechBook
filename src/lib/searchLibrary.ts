@@ -180,3 +180,29 @@ export function filterLibrary<T extends KnowledgeItem>(query: string, items: T[]
   if (strict.length > 0) return strict;
   return scored.filter(({ score }) => score >= MIN_SCORE).map(({ item }) => item);
 }
+
+/** Điểm + "đủ từ" của các mục tốt nhất — dùng để xét khớp chắc ở server (/api/analyze). */
+export function rankLibrary<T extends KnowledgeItem>(query: string, items: T[], limit = 3): { item: T; score: number; coversAll: boolean }[] {
+  const parsed = parseQuery(query);
+  if (parsed.tokens.length === 0 && parsed.pairs.length === 0) return [];
+  return items
+    .map((item) => ({ item, score: scoreItem(parsed, item), coversAll: coversAll(parsed, item) }))
+    .filter(({ score }) => score >= MIN_SCORE)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+// Ngưỡng "khớp chắc" chỉ bằng tìm trên máy (không AI). Đo 07/12/2026 trên thư viện Apple:
+// câu mơ hồ ("máy bị lỗi", "khách hỏi giá iphone 17") cũng đạt 7–12 điểm nên phải đòi cả
+// đủ từ + cách biệt với mục thứ 2. Cố tình chặt: lọt ít ca, nhưng ca lọt thì chắc đúng.
+export const STRONG_MATCH_MIN_SCORE = 10;
+export const STRONG_MATCH_MIN_MARGIN = 3;
+
+/** Mục thư viện khớp chắc (bỏ qua các id đã được đối chiếu/loại ở bước trước), hoặc null. */
+export function findStrongLibraryMatch<T extends KnowledgeItem>(query: string, items: T[], exclude: Set<string> = new Set()): T | null {
+  const ranked = rankLibrary(query, items.filter((i) => !exclude.has(i.id)), 2);
+  const [top, second] = ranked;
+  if (!top || !top.coversAll || top.score < STRONG_MATCH_MIN_SCORE) return null;
+  if (second && top.score - second.score < STRONG_MATCH_MIN_MARGIN) return null;
+  return top.item;
+}

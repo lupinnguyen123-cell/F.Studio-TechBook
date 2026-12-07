@@ -11,7 +11,7 @@ import { analyzeWithGemini } from "./src/server/geminiAnalysis";
 import { IMAGE_TOO_LARGE_MESSAGE } from "./src/server/imageInput";
 import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
-import { guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
+import { ACCESS_CODE_HEADER, guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +72,7 @@ async function startServer() {
   // API routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", time: new Date().toISOString(), aiConfigured: !!geminiApiKey });
+    // Không trả thông tin nào về mã truy cập ở đây — /api/health để công khai.
   });
 
   // Cùng lớp chặn với Netlify Functions (production) — xem src/server/apiGuard.ts.
@@ -82,10 +83,12 @@ async function startServer() {
       method: req.method,
       contentType: req.headers["content-type"],
       ip: req.ip || req.socket.remoteAddress,
+      accessCode: req.get(ACCESS_CODE_HEADER),
+      allowedCodes: process.env.SHOP_ACCESS_CODES,
     });
     if (!blocked) return next();
     if (blocked.retryAfterSec) res.set("Retry-After", String(blocked.retryAfterSec));
-    res.status(blocked.status).json({ error: blocked.error });
+    res.status(blocked.status).json({ error: blocked.error, ...(blocked.code ? { code: blocked.code } : {}) });
   };
 
   // Đọc body như req.json() của Netlify: body rỗng hoặc JSON hỏng → 400 cùng câu báo

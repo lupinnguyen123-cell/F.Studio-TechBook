@@ -1,11 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guardApiRequest, resetRateLimitForTests, RATE_LIMIT_PER_MINUTE } from '../src/server/apiGuard';
+import {
+  guardApiRequest,
+  resetRateLimitForTests,
+  RATE_LIMIT_PER_MINUTE,
+  RATE_LIMIT_PER_CODE_PER_MINUTE,
+  parseAccessCodes,
+} from '../src/server/apiGuard';
 
-const req = (ip: string, now: number) =>
-  guardApiRequest({ route: 'describe', method: 'POST', contentType: 'application/json', ip, now });
+const CODES = 'shop-q1-abc123, shop-hn-xyz789';
+const req = (ip: string, now: number, accessCode: string | null = 'shop-q1-abc123', allowedCodes: string | undefined = CODES) =>
+  guardApiRequest({ route: 'describe', method: 'POST', contentType: 'application/json', ip, now, accessCode, allowedCodes });
 
-test('describe limit is 5/min', () => {
+test('describe limit is 5/min per IP', () => {
   resetRateLimitForTests();
   assert.equal(RATE_LIMIT_PER_MINUTE.describe, 5);
   const now = 1_000_000;
@@ -14,4 +21,39 @@ test('describe limit is 5/min', () => {
   assert.equal(blocked?.status, 429);
   assert.ok(typeof blocked?.retryAfterSec === 'number' && blocked.retryAfterSec > 0);
   assert.equal(req('2.2.2.2', now + 10), null);
+});
+
+test('khóa: chưa cấu hình SHOP_ACCESS_CODES thì chặn hẳn (503), không mở công khai', () => {
+  resetRateLimitForTests();
+  assert.equal(req('1.1.1.1', 0, 'shop-q1-abc123', '')?.status, 503);
+  assert.equal(req('1.1.1.1', 0, 'shop-q1-abc123', 'ngan')?.status, 503); // mã dưới 6 ký tự bị bỏ
+});
+
+test('khóa: thiếu mã / sai mã → 401 kèm code ACCESS_CODE; đúng mã (bất kỳ shop) → qua', () => {
+  resetRateLimitForTests();
+  const missing = req('1.1.1.1', 0, null);
+  assert.equal(missing?.status, 401);
+  assert.equal(missing?.code, 'ACCESS_CODE');
+  assert.equal(req('1.1.1.1', 1, 'sai-ma-123')?.status, 401);
+  assert.equal(req('1.1.1.1', 2, 'shop-hn-xyz789'), null);
+  assert.equal(req('1.1.1.1', 3, ' shop-q1-abc123 '), null);
+});
+
+test('khóa: sai quá 10 lần trong 10 phút → chặn cả mã đúng từ IP đó', () => {
+  resetRateLimitForTests();
+  for (let i = 0; i < 10; i++) assert.equal(req('9.9.9.9', i, 'doan-ma-' + i)?.status, 401);
+  assert.equal(req('9.9.9.9', 20, 'shop-q1-abc123')?.status, 429);
+  assert.equal(req('8.8.8.8', 20, 'shop-q1-abc123'), null);
+  assert.equal(req('9.9.9.9', 10 * 60_000 + 1000, 'shop-q1-abc123'), null);
+});
+
+test('giới hạn theo mã: 1 mã dùng từ nhiều IP vẫn bị chặn khi vượt mức', () => {
+  resetRateLimitForTests();
+  const limit = RATE_LIMIT_PER_CODE_PER_MINUTE.describe;
+  for (let i = 0; i < limit; i++) assert.equal(req(`10.0.0.${i}`, i), null);
+  assert.equal(req('10.0.1.1', limit + 1)?.status, 429);
+});
+
+test('parseAccessCodes tách dấu phẩy, bỏ mã quá ngắn', () => {
+  assert.deepEqual(parseAccessCodes(' abcdef ,x, 1234567 '), ['abcdef', '1234567']);
 });
