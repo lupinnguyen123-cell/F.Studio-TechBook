@@ -18,3 +18,6 @@ test('strip', () => {
   assert.equal(stripImageLine('ghi chú\n📷 Ảnh: cũ'), 'ghi chú');
   assert.equal(stripImageLine('📷 Ảnh: cũ'), '');
 });
+test('collapses multi-line description', () => {
+  assert.equal(mergeImageDescription('ghi chú', 'dòng 1\n dòng 2'), 'ghi chú\n📷 Ảnh: dòng 1 dòng 2');
+});

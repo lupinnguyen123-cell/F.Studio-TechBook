@@ -12,6 +12,6 @@ export function stripImageLine(text: string): string {
 /** Thay dòng mô tả ảnh cũ (nếu có) bằng dòng mới ở cuối ô nhập. */
 export function mergeImageDescription(current: string, description: string): string {
   const base = stripImageLine(current);
-  const line = IMAGE_LINE_PREFIX + description.trim();
+  const line = IMAGE_LINE_PREFIX + description.replace(/\s+/g, ' ').trim();
   return base ? `${base}\n${line}` : line;
 }

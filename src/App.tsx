@@ -8,7 +8,7 @@ import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'l
 import { AnimatePresence } from 'motion/react';
 import { BRANDS } from './constants';
 import { Brand, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
-import { ApiError, analyzeError, getHealth, matchLibrary } from './api/client';
+import { ApiError, analyzeError, describeImage, getHealth, matchLibrary } from './api/client';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
 import { buildFeedbackBatch, downloadBatchJson } from './lib/feedbackBatch';
@@ -18,6 +18,8 @@ import { DetailView } from './components/DetailView';
 import { LibraryView } from './components/LibraryView';
 import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
+import { resizeImageToJpeg } from './lib/imageResize';
+import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
 import { MATCH_CANDIDATE_LIMIT, findLibraryMatches, normalize } from './lib/searchLibrary';
 
 export default function App() {
@@ -50,6 +52,13 @@ export default function App() {
   // Cache trong phiên: hỏi lại đúng mô tả cũ thì không tốn thêm lượt gọi AI — quan
   // trọng vì gói miễn phí giới hạn số lượt/phút cho toàn dự án (dùng chung mọi shop).
   const matchCacheRef = useRef(new Map<string, MatchResponse>());
+  // Ảnh đính kèm theo từng hãng (giống ô mô tả) — chỉ nằm trong bộ nhớ phiên, KHÔNG
+  // đưa vào Lịch sử/localStorage. Lịch sử chỉ lưu chữ.
+  const [attachedImages, setAttachedImages] = useState<Record<string, { base64: string; previewUrl: string } | null>>({});
+  const [imagePhase, setImagePhase] = useState<Record<string, 'idle' | 'reading'>>({});
+  const [imageErrors, setImageErrors] = useState<Record<string, string | null>>({});
+  // Cache đọc ảnh: bấm lại cùng ảnh + cùng ghi chú thì không tốn thêm lượt AI.
+  const describeCacheRef = useRef(new Map<string, string>());
   // Modal kết quả để ở App (không phải signal + state trong DetailView) vì kết quả có
   // thể được mở từ 4 nơi, 3 trong số đó nằm ngoài DetailView. Xem ghi chú ở
   // handleQuickAccess về lý do chọn state điều khiển thay vì tín hiệu tăng dần.
@@ -161,6 +170,9 @@ export default function App() {
   const resultSource = resultSources[currentBrand?.id || ''] || 'ai';
   const resultDevice = resultDevices[currentBrand?.id || ''];
   const resultLibraryId = resultLibraryIds[currentBrand?.id || ''];
+  const attachedImage = attachedImages[currentBrand?.id || ''] ?? null;
+  const isReadingImage = imagePhase[currentBrand?.id || ''] === 'reading';
+  const imageError = imageErrors[currentBrand?.id || ''] ?? null;
 
   const dynamicWarnings = useMemo(() => {
     if (!currentBrand || !currentBrand.dynamicWarnings || !errorDescription) return [];
@@ -193,6 +205,8 @@ export default function App() {
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
+    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setIsResultModalOpen(false);
   };
 
@@ -208,17 +222,19 @@ export default function App() {
   /** Luồng mới: AI CHỌN mục trong thư viện đã duyệt (không tự viết nội dung xử lý).
    *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để
    *  trống màn hình, kể cả khi hết hạn mức AI. Không ghi lịch sử, không tự mở modal. */
-  const handleMatch = async () => {
-    if (!currentBrand || !errorDescription.trim() || isAnalyzing) return;
+  const handleMatch = async (descOverride?: string) => {
+    // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
+    const description = descOverride ?? errorDescription;
+    if (!currentBrand || !description.trim() || isAnalyzing) return;
 
     const bid = currentBrand.id;
     const library = currentBrand.library || [];
 
     // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
     // không gọi /api/match, chuyển thẳng /api/analyze (kết quả gắn nhãn "Chưa duyệt").
-    if (!findLibraryMatches(errorDescription, library, MATCH_CANDIDATE_LIMIT).length) {
+    if (!findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).length) {
       setMatchPanels((prev) => ({ ...prev, [bid]: null }));
-      await handleAnalyze();
+      await handleAnalyze(description);
       return;
     }
 
@@ -230,7 +246,7 @@ export default function App() {
         .map((m) => library.find((item) => item.id === m.id))
         .filter((item): item is KnowledgeItem => Boolean(item));
 
-    const cacheKey = `${bid}|${normalize(errorDescription.trim())}`;
+    const cacheKey = `${bid}|${normalize(description.trim())}`;
     const cached = matchCacheRef.current.get(cacheKey);
     if (cached) {
       setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: cached, items: buildItems(cached) } }));
@@ -246,7 +262,7 @@ export default function App() {
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await matchLibrary(bid, errorDescription, controller.signal);
+      const response = await matchLibrary(bid, description, controller.signal);
       matchCacheRef.current.set(cacheKey, response);
       setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: buildItems(response) } }));
     } catch (error: any) {
@@ -254,7 +270,7 @@ export default function App() {
         error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
       setMatchPanels((prev) => ({
         ...prev,
-        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(errorDescription, library, 3) },
+        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
       }));
     } finally {
       clearTimeout(timer);
@@ -262,8 +278,9 @@ export default function App() {
     }
   };
 
-  const handleAnalyze = async () => {
-    if (!errorDescription.trim() || !currentBrand) return;
+  const handleAnalyze = async (descOverride?: string) => {
+    const description = descOverride ?? errorDescription;
+    if (!description.trim() || !currentBrand) return;
 
     const bid = currentBrand.id;
     const library = currentBrand.library || [];
@@ -281,11 +298,11 @@ export default function App() {
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await analyzeError(bid, errorDescription, controller.signal);
+      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64);
       setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
       setResultSources((prev) => ({ ...prev, [bid]: response.source }));
       setIsResultModalOpen(true);
-      addHistoryItem({ brandId: bid, description: errorDescription, result: response.result });
+      addHistoryItem({ brandId: bid, description, result: response.result });
     } catch (error: any) {
       // Lỗi/hết lượt/quá giờ: KHÔNG mở modal "kết quả AI" chứa câu báo lỗi — hạ về tìm
       // kiếm thư viện như luồng /api/match, nhân viên vẫn tra cứu được.
@@ -293,12 +310,85 @@ export default function App() {
         error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
       setMatchPanels((prev) => ({
         ...prev,
-        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(errorDescription, library, 3) },
+        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
       }));
     } finally {
       clearTimeout(timer);
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
     }
+  };
+
+  /** Nút Hỏi AI ở trang chi tiết: có ảnh thì AI đọc ảnh thành chữ trước (dòng "📷 Ảnh: …"
+   *  ghép vào ô nhập), rồi chạy luồng thư viện như thường. (handleAskAI là của Thư viện.) */
+  const handleAskWithOptionalImage = async () => {
+    if (!currentBrand) return;
+    const bid = currentBrand.id;
+    const image = attachedImages[bid];
+    // Không có ảnh, hoặc ô nhập đã có dòng ảnh (đã đọc rồi) → chạy luồng cũ, không đọc lại.
+    if (!image || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
+      await handleMatch();
+      return;
+    }
+
+    const note = stripImageLine(errorDescription);
+    const cacheKey = `${image.base64.length}|${image.base64.slice(-64)}|${note}`;
+    let description = describeCacheRef.current.get(cacheKey);
+
+    if (description === undefined) {
+      setImagePhase((prev) => ({ ...prev, [bid]: 'reading' }));
+      setImageErrors((prev) => ({ ...prev, [bid]: null }));
+      // Dựng timeout bằng AbortController (AbortSignal.timeout chưa có trên Safari/iOS cũ).
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        description = await describeImage(bid, image.base64, note, controller.signal);
+        describeCacheRef.current.set(cacheKey, description);
+      } catch (error: any) {
+        const message =
+          error instanceof ApiError
+            ? error.message
+            : error?.name === 'AbortError'
+              ? 'Đọc ảnh quá lâu. Vui lòng thử lại.'
+              : 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.';
+        setImageErrors((prev) => ({ ...prev, [bid]: message }));
+        // Giữ ảnh. Nếu nhân viên đã gõ chữ thì vẫn tra bằng chữ đó.
+        if (note.trim()) await handleMatch();
+        return;
+      } finally {
+        clearTimeout(timer);
+        setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
+      }
+    }
+
+    const merged = mergeImageDescription(errorDescription, description);
+    setErrorDescriptions((prev) => ({ ...prev, [bid]: merged }));
+    await handleMatch(merged);
+  };
+
+  const handlePickImage = async (file: File) => {
+    if (!currentBrand) return;
+    const bid = currentBrand.id;
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    try {
+      const image = await resizeImageToJpeg(file);
+      setAttachedImages((prev) => ({ ...prev, [bid]: image }));
+      // Ảnh mới thì phải đọc lại: bỏ dòng ảnh cũ để lần Hỏi AI sau không dùng lại chữ cũ.
+      setErrorDescriptions((prev) => {
+        const current = prev[bid] || '';
+        const stripped = stripImageLine(current);
+        return stripped === current.trim() ? prev : { ...prev, [bid]: stripped };
+      });
+      setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
+    } catch (error: any) {
+      setImageErrors((prev) => ({ ...prev, [bid]: error?.message || 'Không đọc được ảnh. Vui lòng chọn ảnh khác.' }));
+    }
+  };
+
+  const handleRemoveImage = () => {
+    if (!currentBrand) return;
+    const bid = currentBrand.id;
+    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
   };
 
   const handleFeedback = (outcome: FeedbackOutcome) => {
@@ -418,8 +508,14 @@ export default function App() {
                     setAnalysisResults((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                     setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                   }}
-                  onAnalyze={handleAnalyze}
-                  onMatch={handleMatch}
+                  // Bọc lại: onClick truyền SyntheticEvent, không được lọt vào descOverride.
+                  onAnalyze={() => handleAnalyze()}
+                  onMatch={handleAskWithOptionalImage}
+                  attachedImagePreview={attachedImage?.previewUrl ?? null}
+                  isReadingImage={isReadingImage}
+                  imageError={imageError}
+                  onPickImage={handlePickImage}
+                  onRemoveImage={handleRemoveImage}
                   matchPanel={matchPanels[currentBrand?.id || ''] ?? null}
                   onResetAnalysis={resetAnalysis}
                   onClearResult={handleClearResult}
