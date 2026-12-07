@@ -8,6 +8,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import compression from "compression";
 import { analyzeWithGemini } from "./src/server/geminiAnalysis";
+import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
 import { guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
 
@@ -88,8 +89,8 @@ async function startServer() {
 
   // Đọc body như req.json() của Netlify: body rỗng hoặc JSON hỏng → 400 cùng câu báo
   // lỗi (express.json mặc định coi body rỗng là {} và trả trang lỗi HTML khi hỏng).
-  const readJson: express.RequestHandler[] = [
-    express.text({ type: () => true, limit: "50kb" }),
+  const readJson = (limit: string): express.RequestHandler[] => [
+    express.text({ type: () => true, limit }),
     (req, res, next) => {
       try {
         req.body = JSON.parse(typeof req.body === "string" ? req.body : "");
@@ -100,9 +101,9 @@ async function startServer() {
     },
   ];
 
-  app.all("/api/analyze", apiGuard("analyze"), ...readJson, async (req, res) => {
-    const { brandId, errorDescription } = req.body ?? {};
-    const result = await analyzeWithGemini(geminiApiKey, brandId, errorDescription);
+  app.all("/api/analyze", apiGuard("analyze"), ...readJson("2mb"), async (req, res) => {
+    const { brandId, errorDescription, image } = req.body ?? {};
+    const result = await analyzeWithGemini(geminiApiKey, brandId, errorDescription, image);
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });
@@ -110,7 +111,17 @@ async function startServer() {
     res.json({ result: result.result, source: result.source });
   });
 
-  app.all("/api/match", apiGuard("match"), ...readJson, async (req, res) => {
+  app.all("/api/describe-image", apiGuard("describe"), ...readJson("2mb"), async (req, res) => {
+    const { brandId, image, note } = req.body ?? {};
+    const result = await describeImageWithGemini(geminiApiKey, brandId, image, note);
+
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    res.json({ description: result.description });
+  });
+
+  app.all("/api/match", apiGuard("match"), ...readJson("50kb"), async (req, res) => {
     const { brandId, errorDescription } = req.body ?? {};
     const result = await matchWithGemini(geminiApiKey, brandId, errorDescription);
 

@@ -1,5 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { BRANDS } from '../constants';
+import { parseImageInput } from './imageInput';
 
 // Model ổn định hiện hành (thay cho bản preview cũ) — kiểm tra lại tại
 // ai.google.dev/gemini-api/docs/models nếu sau này lại gặp lỗi model không tồn tại.
@@ -48,7 +49,7 @@ export function mapGeminiError(error: any): { ok: false; status: number; error: 
   return { ok: false, status: 500, error: 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.' };
 }
 
-export async function analyzeWithGemini(apiKey: string, brandId: unknown, errorDescription: unknown): Promise<AnalyzeResult> {
+export async function analyzeWithGemini(apiKey: string, brandId: unknown, errorDescription: unknown, image?: unknown): Promise<AnalyzeResult> {
   if (typeof errorDescription !== 'string' || !errorDescription.trim()) {
     return { ok: false, status: 400, error: 'Vui lòng nhập mô tả lỗi.' };
   }
@@ -59,6 +60,14 @@ export async function analyzeWithGemini(apiKey: string, brandId: unknown, errorD
   const brand = BRANDS.find((b) => b.id === brandId);
   if (!brand) {
     return { ok: false, status: 400, error: 'Thương hiệu không hợp lệ.' };
+  }
+
+  // image undefined/null/'' = không có ảnh (hành vi cũ). Có ảnh thì phải hợp lệ.
+  let imagePart: { inlineData: { mimeType: string; data: string } } | null = null;
+  if (image !== undefined && image !== null && image !== '') {
+    const parsed = parseImageInput(image);
+    if (!parsed.ok) return { ok: false, status: parsed.status, error: parsed.error };
+    imagePart = { inlineData: { mimeType: parsed.mimeType, data: parsed.data } };
   }
 
   if (!apiKey) {
@@ -72,7 +81,7 @@ export async function analyzeWithGemini(apiKey: string, brandId: unknown, errorD
       // API hiện bắt buộc phải có `role` dù kiểu khai báo của SDK ghi là optional —
       // thiếu role gây lỗi 400 "Please use a valid role: user, model" (đã xác nhận
       // qua Netlify Function logs, đây chính là nguyên nhân gốc gây lỗi "Hỏi AI").
-      contents: { role: 'user', parts: [{ text: errorDescription }] },
+      contents: { role: 'user', parts: imagePart ? [imagePart, { text: errorDescription }] : [{ text: errorDescription }] },
       config: {
         systemInstruction: buildSystemInstruction(brand.name),
         // Giảm mức "thinking" xuống MINIMAL (mặc định model tự quyết định thời gian

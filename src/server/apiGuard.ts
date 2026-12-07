@@ -10,7 +10,7 @@
  *  Tức là đây là lớp chặn "giảm gọi ké / spam", KHÔNG phải hạn mức tuyệt đối. Trần
  *  chi tiêu thật phải đặt ở Google Cloud. */
 
-export type ApiRoute = 'match' | 'analyze';
+export type ApiRoute = 'match' | 'analyze' | 'describe';
 
 const WINDOW_MS = 60_000;
 
@@ -19,6 +19,7 @@ const WINDOW_MS = 60_000;
 export const RATE_LIMIT_PER_MINUTE: Record<ApiRoute, number> = {
   match: 10,
   analyze: 5,
+  describe: 5,
 };
 
 const MAX_TRACKED_KEYS = 5000;
