@@ -302,7 +302,7 @@ export function SolutionDisplay({
           </div>
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
+            className="min-h-[44px] -my-3 -mr-2 px-2 flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
             title="Copy câu tư vấn"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}

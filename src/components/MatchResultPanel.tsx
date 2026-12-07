@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Library, AlertTriangle, Copy, Check, MessageSquareQuote } from 'lucide-react';
+import { Library, AlertTriangle, Copy, Check, MessageSquareQuote, Sparkles } from 'lucide-react';
 import { KnowledgeItem, MatchConfidence, MatchPanelState } from '../types';
 import { ReviewBadge } from './ResultTrust';
 
@@ -10,22 +10,18 @@ const CONFIDENCE_CHIP: Record<MatchConfidence, { label: string; cls: string }> =
   low: { label: 'Cần đối chiếu', cls: 'bg-slate-500/10 text-[#6e6e73] dark:text-slate-400 border-[#d2d2d7] dark:border-slate-700' },
 };
 
-/** Nút phụ chạy luồng AI tự do cũ (/api/analyze) — kết quả KHÔNG qua kiểm duyệt nên
- *  cố tình làm nhỏ hơn, viền nét đứt, có cảnh báo rõ. */
-function UnverifiedAiButton({ onAnalyze, isAnalyzing }: { onAnalyze: () => void; isAnalyzing: boolean }) {
+/** Nút phụ cho AI tự xử lý (/api/analyze) khi mục thư viện AI chọn chưa chắc khớp. */
+function AskAiButton({ onAnalyze, isAnalyzing }: { onAnalyze: () => void; isAnalyzing: boolean }) {
   return (
     <div className="pt-1">
       <button
         onClick={onAnalyze}
         disabled={isAnalyzing}
-        className="w-full min-h-[40px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-dashed border-[#d2d2d7] dark:border-slate-600 text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
+        className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#d2d2d7] dark:border-slate-600 text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
       >
-        <AlertTriangle size={14} className="shrink-0" />
-        Tra cứu AI (chưa duyệt)
+        <Sparkles size={14} className="shrink-0" />
+        Hỏi thêm AI
       </button>
-      <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 mt-1 text-center">
-        Câu trả lời do AI tự viết, chưa có trong thư viện đã duyệt
-      </p>
     </div>
   );
 }
@@ -55,7 +51,7 @@ function ScriptBox({ script }: { script: string }) {
         <button
           onClick={handleCopy}
           title="Copy câu tư vấn"
-          className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
+          className="min-h-[44px] -my-3 -mr-2 px-2 flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
         >
           {copied ? <Check size={13} /> : <Copy size={13} />}
           {copied ? 'Đã copy' : 'Copy'}
@@ -95,11 +91,11 @@ function ResultCard({
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[#6e6e73] dark:text-slate-500">
               {item.device}
             </span>
             {chip && (
-              <span className={`text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${CONFIDENCE_CHIP[chip].cls}`}>
+              <span className={`text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border ${CONFIDENCE_CHIP[chip].cls}`}>
                 {CONFIDENCE_CHIP[chip].label}
               </span>
             )}
@@ -187,20 +183,8 @@ export function MatchResultPanel({
     </div>
   );
 
-  if (response.verdict === 'none' || !items.length) {
-    return wrap(
-      <>
-        {header(false)}
-        <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
-          <AlertTriangle size={15} className="text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
-          <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-            Chưa có trong thư viện — chuyển ASP hoặc hỏi Trainer.
-          </p>
-        </div>
-        <UnverifiedAiButton onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
-      </>
-    );
-  }
+  // Không có mục thư viện: App đã chuyển thẳng cho AI xử lý nên không có gì để hiện ở đây.
+  if (response.verdict === 'none' || !items.length) return null;
 
   const metaById = new Map(response.matches.map((m) => [m.id, m]));
   const topIsLow = metaById.get(items[0].id)?.confidence === 'low';
@@ -229,7 +213,7 @@ export function MatchResultPanel({
               AI chưa chắc — hãy đối chiếu kỹ với triệu chứng của khách
             </p>
           </div>
-          <UnverifiedAiButton onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
+          <AskAiButton onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
         </>
       )}
     </>

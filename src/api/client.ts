@@ -19,7 +19,7 @@ export async function analyzeError(
     throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status);
   }
 
-  // Server luôn trả source: 'ai' cho luồng này — vẫn ép lại để nhãn "Chưa duyệt"
+  // Server luôn trả source: 'ai' cho luồng này — vẫn ép lại để kết quả AI
   // không bao giờ bị mất nếu response thiếu trường.
   return { result: String(data.result ?? ''), source: 'ai' };
 }
