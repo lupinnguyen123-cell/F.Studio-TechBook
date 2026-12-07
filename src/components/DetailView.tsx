@@ -266,11 +266,12 @@ export function DetailView({
                       ref={textareaRef}
                       value={errorDescription}
                       onChange={(e) => onErrorDescriptionChange(e.target.value)}
+                      disabled={isReadingImage}
                       placeholder={
                         (currentBrand && BRAND_ERROR_PLACEHOLDER[currentBrand.id]) ||
                         'Mô tả tình trạng lỗi của thiết bị...'
                       }
-                      className="w-full bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg p-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[120px]"
+                      className="w-full bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg p-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[120px] disabled:opacity-60 disabled:cursor-not-allowed"
                       style={{ '--tw-ring-color': `${currentBrand?.accentColor}80` } as React.CSSProperties}
                     />
                     <p className="text-[11px] text-[#6e6e73] dark:text-slate-500">

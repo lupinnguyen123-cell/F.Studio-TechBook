@@ -55,9 +55,12 @@ export function ImageAttach({
             aria-label="Bỏ ảnh"
             disabled={disabled}
             onClick={onRemove}
-            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#1d1d1f] dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shadow disabled:opacity-50"
+            className="absolute -top-[18px] -right-[18px] w-11 h-11 flex items-center justify-center disabled:opacity-50"
           >
-            <X size={14} />
+            {/* Vòng tròn nhỏ để nhìn, vùng bấm 44x44 để chạm trên điện thoại. */}
+            <span className="w-7 h-7 rounded-full bg-[#1d1d1f] dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shadow">
+              <X size={14} />
+            </span>
           </button>
         </div>
       )}
