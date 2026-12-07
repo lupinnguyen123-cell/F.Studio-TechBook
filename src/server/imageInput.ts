@@ -7,7 +7,8 @@ export type ParsedImage =
   | { ok: false; status: 400 | 413; error: string };
 
 const INVALID: ParsedImage = { ok: false, status: 400, error: 'Ảnh không hợp lệ. Vui lòng chụp hoặc chọn lại ảnh.' };
-const TOO_LARGE: ParsedImage = { ok: false, status: 413, error: 'Ảnh quá lớn. Vui lòng chọn ảnh khác.' };
+export const IMAGE_TOO_LARGE_MESSAGE = 'Ảnh quá lớn. Vui lòng chọn ảnh khác.';
+const TOO_LARGE: ParsedImage = { ok: false, status: 413, error: IMAGE_TOO_LARGE_MESSAGE };
 
 function detectMime(buf: Buffer): ImageMime | null {
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
