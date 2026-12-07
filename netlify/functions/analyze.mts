@@ -32,7 +32,7 @@ export default async (req: Request, context: Context) => {
   }
 
   const apiKey = Netlify.env.get('GEMINI_API_KEY') || '';
-  const result = await analyzeWithGemini(apiKey, body?.brandId, body?.errorDescription);
+  const result = await analyzeWithGemini(apiKey, body?.brandId, body?.errorDescription, body?.image);
 
   if (!result.ok) {
     return json({ error: result.error }, result.status);

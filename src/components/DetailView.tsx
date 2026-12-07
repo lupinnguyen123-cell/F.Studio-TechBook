@@ -33,6 +33,7 @@ import type { FeedbackOutcome } from '../hooks/useFeedback';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { SolutionDisplay } from './SolutionDisplay';
 import { MatchResultPanel } from './MatchResultPanel';
+import { ImageAttach } from './ImageAttach';
 
 const IconMap: Record<string, any> = {
   Camera,
@@ -90,6 +91,11 @@ export function DetailView({
   onOpenResultModal,
   onCloseResultModal,
   onFeedback,
+  attachedImagePreview,
+  isReadingImage,
+  imageError,
+  onPickImage,
+  onRemoveImage,
 }: {
   currentBrand: BrandDetail | undefined;
   activeTab: Brand;
@@ -113,6 +119,11 @@ export function DetailView({
   onOpenResultModal: () => void;
   onCloseResultModal: () => void;
   onFeedback: (outcome: FeedbackOutcome) => void;
+  attachedImagePreview: string | null;
+  isReadingImage: boolean;
+  imageError: string | null;
+  onPickImage: (file: File) => void;
+  onRemoveImage: () => void;
 }) {
   const librarySuggestions = useMemo(
     () => findLibraryMatches(errorDescription, currentBrand?.library || [], 5),
@@ -255,16 +266,25 @@ export function DetailView({
                       ref={textareaRef}
                       value={errorDescription}
                       onChange={(e) => onErrorDescriptionChange(e.target.value)}
+                      disabled={isReadingImage}
                       placeholder={
                         (currentBrand && BRAND_ERROR_PLACEHOLDER[currentBrand.id]) ||
                         'Mô tả tình trạng lỗi của thiết bị...'
                       }
-                      className="w-full bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg p-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[120px]"
+                      className="w-full bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg p-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[120px] disabled:opacity-60 disabled:cursor-not-allowed"
                       style={{ '--tw-ring-color': `${currentBrand?.accentColor}80` } as React.CSSProperties}
                     />
                     <p className="text-[11px] text-[#6e6e73] dark:text-slate-500">
-                      Đừng nhập tên, số điện thoại, email của khách.
+                      Đừng nhập tên, số điện thoại, email của khách. Ảnh chỉ dùng để hỏi AI, không được lưu.
                     </p>
+                    <ImageAttach
+                      previewUrl={attachedImagePreview}
+                      disabled={isAnalyzing || isReadingImage}
+                      accentColor={currentBrand?.accentColor}
+                      onPick={onPickImage}
+                      onRemove={onRemoveImage}
+                    />
+                    {imageError && <p className="text-xs text-red-500">{imageError}</p>}
                   </div>
 
                   {/* opacity-only, không animate height: 'auto' — animation đó cần JS đo
@@ -303,14 +323,19 @@ export function DetailView({
                   <div className="flex gap-3">
                     <button
                       onClick={onMatch}
-                      disabled={isAnalyzing || !errorDescription.trim()}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreview)}
                       className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.98]"
                       style={{
                         background: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
                         boxShadow: '0 10px 20px -8px #8b5cf699',
                       }}
                     >
-                      {isAnalyzing ? (
+                      {isReadingImage ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" />
+                          Đang đọc ảnh...
+                        </>
+                      ) : isAnalyzing ? (
                         <>
                           <Loader2 size={18} className="animate-spin" />
                           Đang hỏi AI...
@@ -325,7 +350,7 @@ export function DetailView({
 
                     <button
                       onClick={onResetAnalysis}
-                      disabled={isAnalyzing || (!errorDescription.trim() && !analysisResult)}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreview)}
                       className="px-5 bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 disabled:opacity-50 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 rounded-xl transition-all border border-[#d2d2d7] dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
                       title="Làm mới nội dung"
                     >

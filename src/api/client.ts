@@ -3,12 +3,13 @@ import { AnalyzeResponse, Brand, MatchResponse } from '../types';
 export async function analyzeError(
   brandId: Brand,
   errorDescription: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  image?: string
 ): Promise<AnalyzeResponse> {
   const res = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brandId, errorDescription }),
+    body: JSON.stringify(image ? { brandId, errorDescription, image } : { brandId, errorDescription }),
     signal,
   });
 
@@ -56,4 +57,26 @@ export async function matchLibrary(
   }
 
   return data as MatchResponse;
+}
+
+export async function describeImage(
+  brandId: Brand,
+  image: string,
+  note: string,
+  signal?: AbortSignal
+): Promise<string> {
+  const res = await fetch('/api/describe-image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ brandId, image, note }),
+    signal,
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new ApiError(data?.error || 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.', res.status);
+  }
+
+  return String(data.description ?? '');
 }
