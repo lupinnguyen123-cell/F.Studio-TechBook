@@ -16,8 +16,10 @@ import {
   Bike,
   Smartphone,
   KeyRound,
+  Timer,
+  RotateCcw,
 } from 'lucide-react';
-import { SCRIPT_NOTE_MARKER, TTBH_NOTE_MARKER } from '../lib/solutionText';
+import { SCRIPT_NOTE_MARKER, TTBH_NOTE_MARKER, parseSop, type SopSolution } from '../lib/solutionText';
 
 interface ParsedSolution {
   chanDoan: string;
@@ -173,6 +175,171 @@ function CollapsibleNote({ label, text }: { label: string; text: string }) {
   );
 }
 
+function DeviceBadge({ device }: { device?: string }) {
+  if (!device) return null;
+  const DeviceIcon = getDeviceIcon(device);
+  return (
+    <div className="flex items-center gap-1.5 min-w-0">
+      <span className="flex items-center justify-center size-6 rounded-full bg-[#f5f5f7] dark:bg-slate-800 text-[#6e6e73] dark:text-slate-400 shrink-0">
+        {DeviceIcon && <DeviceIcon size={13} />}
+      </span>
+      <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 truncate">
+        {device}
+      </span>
+    </div>
+  );
+}
+
+function SafetyBanner() {
+  return (
+    <div className="flex items-start gap-3 p-4 rounded-xl border-2 border-red-500 bg-red-500/10 shadow-lg shadow-red-500/10">
+      <ShieldAlert size={22} className="text-red-500 shrink-0 mt-0.5" />
+      <div>
+        <p className="text-sm font-black text-red-500 uppercase tracking-wide">Cảnh báo an toàn</p>
+        <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
+          Đọc kỹ mục "Không được làm" bên dưới trước khi thao tác.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: string; keyPrefix: string }) {
+  return (
+    <ol className="space-y-2.5">
+      {steps.map((step, i) => (
+        <li key={i} className="flex items-start gap-3">
+          <span
+            className="size-5 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 mt-0.5"
+            style={{ backgroundColor: color }}
+          >
+            {i + 1}
+          </span>
+          <span className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+            {renderHighlighted(step, `${keyPrefix}-${i}`)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Khuôn SOP 6 phần: Kiểm tra nhanh 30 giây → Các bước làm → Nếu vẫn lỗi → Dừng và gửi
+// hãng → Không được làm → Câu nói với khách. Hiển thị đúng thứ tự nhân viên thao tác.
+function SopDisplay({
+  sop,
+  content,
+  accentColor,
+  device,
+}: {
+  sop: SopSolution;
+  content: string;
+  accentColor: string;
+  device?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const { main: sayMain, note: sayNote } = splitNote(sop.say, SCRIPT_NOTE_MARKER);
+  const { main: escMain, note: escNote } = splitNote(sop.escalate, TTBH_NOTE_MARKER);
+  const tone = ttbhTone(escMain);
+  const toneClasses =
+    tone === 'resolved'
+      ? { border: 'border-emerald-500/30', bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-500' }
+      : { border: 'border-amber-500/30', bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-500' };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(sayNote ? `${sayMain} ${sayNote}` : sayMain);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Trình duyệt chặn clipboard — bỏ qua.
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <DeviceBadge device={device} />
+      {isSafetyCritical(content) && <SafetyBanner />}
+
+      <div className="p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
+        <div className="flex items-center gap-2 mb-2">
+          <Timer size={16} className="text-sky-600 dark:text-sky-500 shrink-0" />
+          <span className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-500">
+            1 · Kiểm tra nhanh 30 giây
+          </span>
+        </div>
+        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+          {renderHighlighted(sop.quickCheck, 'quick')}
+        </p>
+      </div>
+
+      <div className="p-4 rounded-xl border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
+        <div className="flex items-center gap-2 mb-3">
+          <Wrench size={16} style={{ color: accentColor }} className="shrink-0" />
+          <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>
+            2 · Các bước làm
+          </span>
+        </div>
+        <NumberedSteps steps={sop.steps} color={accentColor} keyPrefix="step" />
+      </div>
+
+      <div className="p-4 rounded-xl border border-[#d2d2d7] dark:border-slate-700 bg-[#f5f5f7] dark:bg-slate-800/50">
+        <div className="flex items-center gap-2 mb-3">
+          <RotateCcw size={16} className="text-[#6e6e73] dark:text-slate-400 shrink-0" />
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400">
+            3 · Nếu vẫn lỗi
+          </span>
+        </div>
+        <NumberedSteps steps={sop.ifStill} color="#6e6e73" keyPrefix="still" />
+      </div>
+
+      <div className={`p-4 rounded-xl border ${toneClasses.border} ${toneClasses.bg}`}>
+        <div className="flex items-center gap-2 mb-2">
+          <Package size={16} className={`${toneClasses.text} shrink-0`} />
+          <span className={`text-[11px] font-bold uppercase tracking-widest ${toneClasses.text}`}>
+            4 · Dừng và gửi hãng
+          </span>
+        </div>
+        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">{renderHighlighted(escMain, 'esc')}</p>
+        {escNote && <CollapsibleNote label="Quy trình bàn giao TTBH chuẩn (bấm để xem)" text={escNote} />}
+      </div>
+
+      <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10">
+        <div className="flex items-center gap-2 mb-2">
+          <Ban size={16} className="text-red-500 shrink-0" />
+          <span className="text-[11px] font-bold uppercase tracking-widest text-red-500">5 · Không được làm</span>
+        </div>
+        <p className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed">
+          {renderHighlighted(sop.doNot, 'donot')}
+        </p>
+      </div>
+
+      <div className="p-4 rounded-xl border border-violet-500/20 bg-violet-500/5">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <MessageSquareQuote size={16} className="text-violet-600 dark:text-violet-500 shrink-0" />
+            <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500">
+              6 · Câu nói với khách
+            </span>
+          </div>
+          <button
+            onClick={handleCopy}
+            className="min-h-[44px] -my-3 -mr-2 px-2 flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
+            title="Copy câu nói với khách"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? 'Đã copy' : 'Copy'}
+          </button>
+        </div>
+        <p className="text-sm italic text-[#1d1d1f] dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-3">
+          "{renderHighlighted(sayMain, 'say')}"
+        </p>
+        {sayNote && <CollapsibleNote label="Câu nhắc khách trước khi gửi máy (bấm để xem)" text={sayNote} />}
+      </div>
+    </div>
+  );
+}
+
 export function SolutionDisplay({
   content,
   accentColor = '#137fec',
@@ -182,8 +349,13 @@ export function SolutionDisplay({
   accentColor?: string;
   device?: string;
 }) {
-  const parsed = useMemo(() => parseSolution(content), [content]);
+  const sop = useMemo(() => parseSop(content), [content]);
+  const parsed = useMemo(() => (sop ? null : parseSolution(content)), [content, sop]);
   const [copied, setCopied] = useState(false);
+
+  if (sop) {
+    return <SopDisplay sop={sop} content={content} accentColor={accentColor} device={device} />;
+  }
 
   if (!parsed) {
     // Fallback: nội dung không khớp khuôn 5 phần (thường là câu trả lời tự do của AI) —

@@ -14,9 +14,64 @@ App hiển thị Thư viện theo dạng danh mục: **Hãng → Thiết bị**,
 
 Bạn chỉnh sửa nội dung sai, thêm mục mới ngay trong các file này — không cần đụng vào code. Khi xong (hoặc xong từng phần), báo Claude để đồng bộ vào app.
 
-## Cách thêm 1 mục lỗi mới
+## Khuôn SOP 6 phần (chuẩn từ 12/2026)
 
-Copy đúng khối này, dán vào cuối file `.md` tương ứng, rồi điền nội dung:
+Mỗi mục thư viện là một **SOP từng bước**: nhân viên đọc xong phải biết bấm vào đâu, làm bước nào trước, tới đâu thì dừng. Mục nào **không đủ 6 phần dưới đây, đúng thứ tự** thì coi là **chưa đạt** (`npm run check-sync` báo số mục đạt / chưa đạt).
+
+1. **⏱️ Kiểm tra nhanh 30 giây** — nhìn/hỏi gì trong 30 giây đầu để biết đúng lỗi, và khi nào chuyển sang mục khác.
+2. **🛠️ Các bước làm** — đánh số theo đúng thứ tự, ghi rõ đường bấm trong máy (ví dụ: `Cài đặt > Cài đặt chung > Giới thiệu`).
+3. **🔁 Nếu vẫn lỗi** — làm gì tiếp, đánh số.
+4. **📦 Dừng và gửi hãng** — điều kiện dừng cụ thể; câu chuẩn gửi TTBH; với máy gửi bảo hành: **chạy Phone Doctor Biz trước khi lập phiếu**.
+5. **🚫 Không được làm** — thao tác/lời hứa cấm.
+6. **💬 Câu nói với khách** — câu nhân viên nói thẳng với khách, trong ngoặc kép.
+
+Quy tắc đã chốt — không được làm mất hoặc viết khác đi khi viết lại mục:
+- Hotline Apple: **18001127**.
+- Cập nhật iOS: **giữ tối thiểu 30% dung lượng trống, dưới 25GB trống thường cập nhật lỗi**.
+- **Không ép kính riêng tại shop.**
+- **Không hứa khôi phục dữ liệu 100%.**
+- **Chạy Phone Doctor Biz trước khi lập phiếu bảo hành.**
+
+Không viết lại cả thư viện một lúc: viết lại trước nhóm lỗi hay gặp nhất (chuyển dữ liệu, iCloud / Activation Lock, cập nhật iOS, màn hình, Face ID, sạc không vào, không lên nguồn, mất sóng); mục ít gặp chỉ áp khuôn SOP khi sửa tới. Mục chưa viết lại vẫn giữ khuôn cũ 5 phần và app vẫn hiển thị bình thường.
+
+### Khối mẫu SOP
+
+```markdown
+### <Tên triệu chứng — khách/nhân viên mô tả thế nào thì viết vậy>
+- **ID:** <để trống nếu là mục mới — Claude sẽ tự sinh khi đồng bộ; sửa mục cũ thì giữ nguyên ID>
+- **Thiết bị:** <chọn đúng 1 tên trong danh sách chuẩn ở trên>
+- **Chẩn đoán ngắn:** <nguyên nhân cốt lõi, 1 câu>
+- **Từ khóa:** <3-5 từ khóa cách nhau bằng dấu phẩy, dùng để tìm kiếm>
+
+**⏱️ Kiểm tra nhanh 30 giây:** <nhìn/hỏi gì trong 30 giây đầu>
+
+**🛠️ Các bước làm:**
+1. <bước 1 — ghi rõ đường bấm: Cài đặt > ... > ...>
+2. <bước 2>
+
+**🔁 Nếu vẫn lỗi:**
+1. <làm gì tiếp>
+
+**📦 Dừng và gửi hãng:** <dừng khi nào>: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Trước khi lập phiếu bảo hành: chạy Phone Doctor Biz trước. (Lỗi xử lý được tại shop thì ghi rõ "Xử lý tại shop, không gửi TTBH" và điều kiện ngoại lệ.)
+
+**🚫 Không được làm:** <thao tác/lời hứa cấm>
+
+**💬 Câu nói với khách:** "<câu nói tự nhiên>"
+
+---
+```
+
+Đồng bộ mục đã sửa sang app (không sửa tay `src/constants.ts`):
+
+```bash
+python3 scripts/library_sync.py sync-md lib-a24 lib-a25
+npm run check-sync
+```
+
+## Khuôn cũ 5 phần (mục chưa đạt SOP)
+
+Các mục chưa viết lại dùng khuôn cũ dưới đây. Không dùng khuôn này cho mục mới.
+
 
 ```markdown
 ### <Tên triệu chứng — khách/nhân viên mô tả thế nào thì viết vậy>
@@ -59,4 +114,4 @@ Copy đúng khối này, dán vào cuối file `.md` tương ứng, rồi điề
 
 1. Bạn sửa/thêm nội dung trong `apple.md` / `garmin.md` / `android.md`.
 2. Báo Claude: "đã cập nhật file, đồng bộ vào app giúp tôi".
-3. Claude đọc lại 3 file, cập nhật `src/constants.ts`, test lại trên app, rồi báo kết quả (mục nào mới, mục nào sửa, có gì cần bạn rà lại không).
+3. Claude đọc lại 3 file, cập nhật `src/constants.ts` bằng script (`library_sync.py insert` cho mục mới, `library_sync.py sync-md <ID>` cho mục đã sửa — không sửa tay), chạy `npm run check-sync`, test lại trên app, rồi báo kết quả (mục nào mới, mục nào sửa, có gì cần bạn rà lại không).
