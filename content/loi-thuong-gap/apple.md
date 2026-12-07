@@ -100,20 +100,43 @@ Bước 3 — Test sạc và pin
 - **Chẩn đoán ngắn:** Cổng sạc bám bụi/oxi hóa, cáp sạc lỗi, hoặc IC nguồn có vấn đề.
 - **Từ khóa:** sạc, không lên nguồn, cổng sạc, không sạc được
 
-**🔍 Chẩn đoán:** Thử cáp/củ sạc khác, soi đèn pin kiểm tra cổng sạc có bụi/xơ vải không.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Hỏi khách: sạc không vào hoàn toàn, sạc chập chờn, hay sạc rất chậm? Bắt đầu từ khi nào, máy có rơi / vào nước không?
+2. Nhìn phụ kiện khách mang theo: cáp có đứt / gãy đầu không, củ sạc có phải hàng rõ nguồn gốc không?
+3. Soi đèn vào cổng sạc của máy: có bụi / xơ vải đóng bên trong không?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Thử cắm bằng cáp và củ sạc chính hãng khác để loại trừ lỗi phụ kiện.
-2. Soi đèn pin vào cổng sạc Lightning/USB-C, kiểm tra có bụi, xơ vải hay dị vật không.
-3. Vệ sinh cổng sạc bằng tăm tre khô hoặc que nhựa mềm, thao tác nhẹ nhàng, không chọc sâu.
-4. Cắm lại sạc, quan sát biểu tượng pin có hiện sạc không (chờ 1-2 phút vì máy có thể cần thời gian nhận diện).
-5. Kiểm tra chỉ báo tiếp xúc chất lỏng (LCI) trong khay SIM bằng đèn pin — nếu đổi màu đỏ/hồng là dấu hiệu từng vào nước.
+**🛠️ Các bước làm:**
+Bước 1 — Loại trừ phụ kiện trước
+1. Lấy cáp và củ sạc chính hãng khác của shop cắm thử vào máy khách, chờ 1–2 phút xem máy có hiện biểu tượng đang sạc không.
+2. Lấy chính cáp + củ sạc của khách cắm thử sang 1 máy khác của shop: máy khác sạc được thì phụ kiện khách không lỗi, máy khác cũng không sạc được thì lỗi ở phụ kiện.
+3. Nếu có sạc không dây MagSafe / Qi tại shop, đặt máy lên sạc thử: sạc không dây vào mà sạc có dây không vào thì lỗi tập trung ở cổng sạc / cáp.
+Bước 2 — Vệ sinh cổng sạc đúng cách
+1. Tắt nguồn máy.
+2. Dùng tăm tre khô hoặc que nhựa mềm khều nhẹ bụi / xơ vải trong cổng sạc ra ngoài, soi đèn kiểm tra lại. Làm nhẹ, không chọc sâu, không ngoáy mạnh.
+3. Cắm lại cáp của shop, chờ 1–2 phút và kiểm tra biểu tượng sạc.
+Bước 3 — Kiểm tra phần mềm và tình trạng pin
+1. Khởi động lại máy, cắm sạc lại.
+2. Vào Cài đặt > Pin > Tình trạng pin & Sạc, xem dung lượng tối đa và có báo bảo trì / linh kiện không.
+3. Cắm sạc để yên 30 phút, kiểm tra % pin có tăng không. Nếu cắm vào máy tính được, kiểm tra máy tính có nhận máy không để loại trừ thêm.
+Bước 4 — Kiểm tra dấu hiệu vào nước
+1. Nhìn khay SIM: kiểm tra chỉ thị tiếp xúc chất lỏng (LCI) ở khay SIM — bình thường màu trắng / bạc, chuyển đỏ / hồng là máy đã vào nước.
+2. Nếu LCI đỏ / hồng: dừng vệ sinh và sạc thử, chuyển sang mục gửi hãng, nói rõ tình trạng với khách.
 
-**🚫 Tuyệt đối không được làm:** Không dùng vật kim loại/sắc nhọn để cạy/chọc vào cổng sạc; không khẳng định với khách là "chắc chắn sửa được tại chỗ" trước khi xác định rõ nguyên nhân.
+**🔁 Nếu vẫn lỗi:**
+1. Đã đổi phụ kiện tốt, vệ sinh cổng, khởi động lại mà vẫn không sạc, và sạc không dây cũng không vào: nghi lỗi phần cứng (cổng sạc, IC sạc, pin). Dừng test tại shop.
+2. Máy sạc được nhưng % pin không tăng hoặc tụt khi đang sạc: ghi rõ hiện tượng, gửi TTBH kiểm tra pin.
 
-**💬 Kịch bản tư vấn:** "Dạ em đã vệ sinh và kiểm tra cổng sạc cho mình rồi ạ, nếu vẫn chưa sạc được thì khả năng cao lỗi bên trong, em cần kiểm tra sâu hơn. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- LCI đỏ / hồng, cổng sạc lỏng / cong / có dấu hiệu cháy, máy nóng bất thường khi cắm sạc, hoặc cả sạc có dây và không dây đều không vào.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri, ghi rõ đã test bằng phụ kiện nào và kết quả từng bước. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Vệ sinh xong vẫn không lên nguồn, khả năng lỗi IC nguồn: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không dùng vật kim loại (kim, nhíp, tăm sắt) chọc vào cổng sạc.
+- Không xịt khí nén / chất lỏng vệ sinh vào cổng sạc, không sấy nóng máy.
+- Không hứa "chắc chắn sửa được ngay tại shop" khi chưa loại trừ xong phụ kiện và cổng sạc.
+- Không vừa sạc vừa test tiếp khi máy nóng bất thường — rút sạc ngay.
+
+**💬 Câu nói với khách:** "Em test theo thứ tự cho chắc ạ: đổi cáp và củ sạc tốt trước, rồi kiểm tra bụi trong cổng sạc, sau đó mới tính tới lỗi trong máy. Nếu do bụi hay phụ kiện thì xử lý được ngay tại shop. Nếu đã đổi phụ kiện, vệ sinh cổng mà vẫn không vào, hoặc máy có dấu hiệu vào nước, em sẽ gửi hãng kiểm tra phần cứng chứ không tự tháo máy ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -5483,20 +5506,47 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 - **Chẩn đoán ngắn:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa nên tài khoản mới không vào được; cần khôi phục tài khoản cũ, không tạo tài khoản mới thay thế.
 - **Từ khóa:** icloud bị khóa, apple id bị khóa, tài khoản apple bị vô hiệu hóa, tạo tài khoản mới không đăng nhập được, tổng đài apple
 
-**🔍 Chẩn đoán:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa, nên tài khoản mới khách vừa tạo không vào được. Tạo thêm tài khoản mới không giải quyết được vấn đề — phải xử lý tài khoản cũ trước.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Nhìn màn hình máy đang báo gì: "Khóa kích hoạt / Activation Lock", "Tài khoản bị khóa vì lý do bảo mật", hay chỉ sai mật khẩu?
+- Hỏi khách: đây là máy của khách từ đầu hay mua lại / được cho? Apple ID đang khóa trên máy có phải của khách không?
+- Hỏi khách có hóa đơn mua hàng của máy không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Xác nhận với khách tài khoản nào đang đăng nhập trên máy và tài khoản nào bị khóa.
-2. Ưu tiên khôi phục tài khoản cũ tại iforgot.apple.com, không tạo tài khoản mới để thay thế.
-3. Không khôi phục được tại iforgot.apple.com: hướng khách gọi tổng đài Apple 18001127 — đây là đáp án chuẩn của F.Studio cho mọi vấn đề về Apple Account.
-4. Nhắc khách chuẩn bị hóa đơn mua máy để xác minh Activation Lock khi Apple yêu cầu.
-5. Chỉ sau khi tài khoản cũ đã mở khóa: đăng xuất tài khoản cũ khỏi máy rồi mới đăng nhập tài khoản đúng.
+Phân biệt 2 trường hợp, xử lý khác nhau:
+| Màn hình báo | Bản chất |
+|---|---|
+| Khóa kích hoạt, yêu cầu Apple ID cũ | Máy gắn với tài khoản cũ, tài khoản mới không vào thay được |
+| Tài khoản bị khóa / bị vô hiệu hóa | Chính tài khoản của khách bị Apple khóa bảo mật |
 
-**🚫 Tuyệt đối không được làm:** Không dùng dịch vụ mở khóa ngoài luồng; không xóa trắng máy để thoát tài khoản; không hứa với khách là mở được trong ngày.
+**🛠️ Các bước làm:**
+Bước 1 — Nếu là Khóa kích hoạt bằng tài khoản cũ
+1. Giải thích: máy vẫn gắn với Apple ID cũ, đăng nhập tài khoản mới bao nhiêu lần cũng không qua được bước này.
+2. Nếu khách biết tài khoản cũ: khách tự nhập Apple ID và mật khẩu cũ trên máy. Shop không nhập thay, không giữ mật khẩu của khách.
+3. Nếu khách quên mật khẩu cũ: khách tự làm trên điện thoại khác hoặc máy tính tại iforgot.apple.com, dùng số điện thoại / email tin cậy của chính tài khoản đó để đặt lại.
+4. Nhập đúng tài khoản cũ xong máy mới cho thiết lập tiếp và đăng nhập tài khoản mới.
+Bước 2 — Nếu tài khoản của khách bị khóa vì bảo mật
+1. Khách tự vào iforgot.apple.com, nhập Apple ID của mình và làm theo hướng dẫn mở khóa / đặt lại mật khẩu.
+2. Nếu Apple báo đang chờ khôi phục tài khoản: ghi lại thời gian Apple hẹn, báo khách chờ đúng hẹn. Thời gian chờ có thể là vài ngày, shop không rút ngắn được.
+3. Trong lúc chờ, không xóa máy, không cố đăng nhập lặp lại nhiều lần vì sẽ kéo dài thời gian khóa.
+Bước 3 — Nếu khách không còn truy cập được tài khoản cũ
+1. Chuẩn bị hóa đơn mua hàng hợp lệ của đúng máy này (đúng số seri / IMEI).
+2. Khách tự gọi Apple qua hotline 18001127 để yêu cầu hỗ trợ gỡ Khóa kích hoạt, làm theo hướng dẫn gửi hóa đơn của Apple.
+3. Shop chỉ hướng dẫn và để khách tự làm việc với Apple, không gửi hóa đơn thay khách qua kênh khác.
 
-**💬 Kịch bản tư vấn:** "Dạ máy mình vẫn đang đăng nhập tài khoản cũ bị khóa nên tài khoản mới chưa vào được ạ. Mình cần khôi phục tài khoản cũ trước tại iforgot.apple.com, nếu không được thì anh/chị gọi tổng đài Apple 18001127 để được hỗ trợ, nhớ chuẩn bị hóa đơn mua máy để xác minh nha anh/chị."
+**🔁 Nếu vẫn lỗi:**
+1. Đặt lại mật khẩu thành công nhưng máy vẫn yêu cầu tài khoản khác: tài khoản đang khóa trên máy không phải tài khoản khách vừa đặt lại. Quay lại Bước 1, xác định đúng chủ tài khoản cũ.
+2. Không có hóa đơn, không nhớ tài khoản cũ, không còn số điện thoại tin cậy: dừng ở đây, shop không có cách mở.
 
-**📦 Lưu ý TTBH:** Lỗi tài khoản, KHÔNG gửi TTBH — trừ khi có lỗi phần cứng kèm theo.
+**📦 Dừng và gửi hãng:**
+- Mọi trường hợp gỡ Khóa kích hoạt đều do Apple quyết định. Shop không gửi TTBH để "mở iCloud" — TTBH không làm việc này.
+- Chỉ gửi TTBH khi máy có lỗi phần cứng riêng, không liên quan tới khóa tài khoản.
+
+**🚫 Không được làm:**
+- Không xóa máy với hy vọng xóa xong sẽ hết khóa — xóa xong máy vẫn yêu cầu tài khoản cũ.
+- Không giới thiệu, không dùng dịch vụ mở khóa iCloud bên ngoài.
+- Không hứa mở được trong ngày, không thu tiền mở khóa.
+- Không yêu cầu khách đọc mật khẩu cho nhân viên nhập thay.
+
+**💬 Câu nói với khách:** "Máy đang khóa bằng tài khoản cũ nên tài khoản mới không đăng nhập thay vào được ạ, đây là tính năng chống trộm của Apple. Chỉ chủ tài khoản cũ đăng nhập, hoặc chủ máy có hóa đơn gọi Apple qua 18001127 mới gỡ được. Bên em không mở khóa iCloud và cũng không có dịch vụ nào mở thay được, em hướng dẫn anh/chị tự làm các bước với Apple ạ."
 
 ---
 
@@ -5506,19 +5556,49 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 - **Chẩn đoán ngắn:** Quy tắc F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
 - **Từ khóa:** cập nhật ios báo lỗi, không đủ dung lượng cập nhật, update ios không được, đầy bộ nhớ không cập nhật được, cập nhật qua finder
 
-**🔍 Chẩn đoán:** Quy tắc riêng của F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được. Kiểm tra dung lượng trống trước, sau đó mới xét đến mạng và nguồn điện khi cập nhật.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Vào Cài đặt > Cài đặt chung > Dung lượng iPhone, xem còn trống bao nhiêu GB.
+2. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm, xem máy có hỗ trợ bản iOS mới không và máy báo lỗi gì.
+3. Kiểm tra pin còn trên 50% hoặc đã cắm sạc chưa, Wi-Fi có ổn định không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Kiểm tra dung lượng trống của máy và đối chiếu với quy tắc: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
-2. Chưa đủ ngưỡng: hướng dẫn khách dọn dữ liệu cho đủ ngưỡng rồi mới cập nhật.
-3. Cập nhật bằng WiFi mạnh và ổn định, cắm sạc trong suốt quá trình cập nhật.
-4. Vẫn không đủ dung lượng: cập nhật qua máy tính bằng Finder/iTunes.
+Áp quy tắc nội bộ: luôn giữ tối thiểu 30% dung lượng trống. Dung lượng trống dưới 25GB thường cập nhật lỗi — gặp trường hợp này dọn dung lượng trước, đừng bấm cập nhật lại.
 
-**🚫 Tuyệt đối không được làm:** Không cập nhật khi máy dưới 25GB trống và WiFi chập chờn; không ngắt mạng hoặc tắt máy giữa lúc đang cập nhật.
+**🛠️ Các bước làm:**
+Bước 1 — Sao lưu trước khi cập nhật
+1. Vào Cài đặt > [Tên khách] > iCloud > Sao lưu iCloud, bấm Sao lưu bây giờ, chờ sao lưu xong và ghi lại giờ sao lưu.
+2. Nếu iCloud không đủ dung lượng sao lưu, cắm máy vào máy tính và sao lưu bằng Finder / iTunes / Apple Devices.
+3. Chưa sao lưu xong thì chưa cập nhật.
+Bước 2 — Dọn dung lượng theo đúng thứ tự này
+Làm trong Cài đặt > Cài đặt chung > Dung lượng iPhone, từ trên xuống:
+1. Xem mục Đề xuất ở đầu màn hình, bật "Gỡ bỏ ứng dụng không dùng" nếu khách đồng ý — cách này xóa app nhưng giữ lại dữ liệu app.
+2. Mở từng app chiếm dung lượng lớn nhất: với app nhắn tin / mạng xã hội, xóa bộ nhớ đệm và video đã tải trong chính app đó.
+3. Mở Ảnh: xóa video dài và ảnh chụp liên tục thừa trong album Đã xóa gần đây (Ảnh > Album > Đã xóa gần đây > Xóa tất cả) — chỉ xóa khi khách đã xác nhận ảnh đã có trên iCloud / máy tính.
+4. Với app ít dùng nhưng còn cần dữ liệu: bấm vào app > Gỡ bỏ ứng dụng. Không bấm Xóa ứng dụng khi khách chưa xác nhận mất dữ liệu cũng được.
+5. Kiểm tra lại dung lượng trống sau mỗi nhóm, dừng dọn khi đã đạt tối thiểu 30% trống và trên 25GB trống nếu máy cho phép.
+Bước 3 — Cập nhật lại đúng cách
+1. Kết nối Wi-Fi ổn định của shop, cắm sạc.
+2. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm > Tải về và Cài đặt.
+3. Để máy yên trong lúc cập nhật, không dùng máy, không chuyển Wi-Fi.
+Bước 4 — Nếu cập nhật trên máy vẫn lỗi, cập nhật qua máy tính
+1. Cắm máy vào máy tính bằng cáp tốt, mở Finder (Mac) hoặc iTunes / Apple Devices (Windows).
+2. Chọn iPhone > Kiểm tra bản cập nhật > Tải về và Cập nhật. Chọn Cập nhật, không chọn Khôi phục.
+3. Nếu máy treo logo Apple: giữ tổ hợp phím ép khởi động lại theo đúng dòng máy, sau đó cắm máy tính và chọn Cập nhật lại.
 
-**💬 Kịch bản tư vấn:** "Dạ máy mình cần để trống tối thiểu 30% dung lượng, dưới 25GB trống thì thường cập nhật không được ạ. Mình dọn bớt dữ liệu cho đủ rồi cập nhật bằng WiFi ổn định và cắm sạc nha anh/chị, nếu vẫn không đủ thì em hỗ trợ cập nhật qua máy tính ạ."
+**🔁 Nếu vẫn lỗi:**
+1. Vẫn báo lỗi sau khi đã đủ dung lượng, Wi-Fi ổn định và cập nhật qua máy tính 1 lần: ghi lại nguyên văn mã lỗi / dòng báo lỗi trên màn hình, chụp ảnh màn hình lỗi.
+2. Máy không hỗ trợ bản iOS mới: dừng ở bản iOS cao nhất máy hỗ trợ, giải thích cho khách, không tìm cách cài bản không hỗ trợ.
 
-**📦 Lưu ý TTBH:** Xử lý tại shop. Chỉ gửi TTBH khi đã làm đúng quy trình mà máy vẫn treo táo hoặc có lỗi phần cứng.
+**📦 Dừng và gửi hãng:**
+- Máy treo logo, tự khởi động lại liên tục, hoặc máy tính không nhận máy sau khi đã đổi cáp và đổi cổng: lập phiếu gửi TTBH kèm ảnh / mã lỗi đã ghi.
+- Máy báo lỗi phần cứng trong lúc cập nhật qua máy tính: dừng cập nhật, gửi TTBH, không bấm Khôi phục.
+
+**🚫 Không được làm:**
+- Không bấm Khôi phục / Restore khi khách chưa sao lưu — khôi phục sẽ xóa máy.
+- Không xóa ảnh, video, app của khách khi khách chưa đồng ý từng nhóm.
+- Không cập nhật khi pin yếu và không cắm sạc, không cập nhật bằng 4G/5G chập chờn.
+- Không hứa cập nhật xong dữ liệu vẫn nguyên vẹn 100% khi chưa sao lưu.
+
+**💬 Câu nói với khách:** "Máy báo lỗi chủ yếu do dung lượng trống còn ít ạ, dưới 25GB là hay lỗi cập nhật. Em sao lưu cho anh/chị trước, rồi dọn dung lượng tới mức an toàn mới cập nhật, để tránh mất dữ liệu. Em sẽ hỏi ý anh/chị trước khi xóa bất cứ mục nào."
 
 ---
 
@@ -5528,43 +5608,101 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 - **Chẩn đoán ngắn:** Quá trình chuyển dữ liệu sang máy mới bị gián đoạn; quan trọng nhất là không xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
 - **Từ khóa:** quick start bị lỗi, chuyển dữ liệu iphone kẹt, nhảy về màn hình đầu, khôi phục bản sao lưu lỗi, chuyển dữ liệu sang máy mới
 
-**🔍 Chẩn đoán:** Chuyển dữ liệu (Quick Start) hoặc khôi phục bản sao lưu bị gián đoạn. Việc cần xác định đầu tiên: máy cũ còn dữ liệu hay đã bị xóa — cách xử lý khác nhau hoàn toàn.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách ngay 2 câu: máy cũ còn giữ không, đã xóa / đặt lại máy cũ chưa?
+- Hỏi khách có sao lưu iCloud hoặc sao lưu trên máy tính không, và sao lưu gần nhất là ngày nào.
+- Nhìn máy mới: đang ở màn hình Hello / chọn quốc gia, hay đã vào màn hình chính?
 
-**🛠️ Hướng dẫn xử lý:**
-1. QUY TẮC QUAN TRỌNG NHẤT: KHÔNG xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
-2. Kiểm tra dung lượng máy mới; đặt hai máy gần nhau và cắm sạc cả hai.
-3. Máy cũ còn dữ liệu: cắm máy mới vào máy tính, chạy lại chuyển dữ liệu / khôi phục.
-4. Máy cũ đã xóa: chỉ còn khôi phục từ bản sao lưu iCloud hoặc máy tính, nếu khách có.
-5. Trước khi bàn giao: kiểm tra kỹ ảnh, danh bạ, Zalo cùng khách.
+Chốt ngay trường hợp trước khi làm tiếp:
+| Tình trạng máy cũ | Hướng xử lý |
+|---|---|
+| Chưa xóa | Làm lại Quick Start từ đầu |
+| Đã xóa, còn sao lưu | Khôi phục từ sao lưu |
+| Đã xóa, không có sao lưu | Dữ liệu đã mất, xem mục Dừng |
 
-**🚫 Tuyệt đối không được làm:** Không cài máy mới như máy mới hoàn toàn rồi mới đi tìm dữ liệu cũ; không hứa lấy lại 100% dữ liệu khi khách không có bản sao lưu; không dùng phần mềm khôi phục ngoài luồng chưa được duyệt.
+**🛠️ Các bước làm:**
+Bước 1 — Nếu máy cũ chưa xóa, làm lại Quick Start đúng cách
+1. Đặt 2 máy cạnh nhau, cắm sạc cả 2 máy.
+2. Bật Wi-Fi và Bluetooth trên cả 2 máy: Cài đặt > Wi-Fi, Cài đặt > Bluetooth.
+3. Trên máy mới, đi tới màn hình Quick Start, đưa máy cũ lại gần để hiện thông báo thiết lập máy mới.
+4. Quét hình động trên máy mới bằng camera máy cũ, nhập mật mã máy cũ trên máy mới.
+5. Chờ chuyển xong, không cầm máy di chuyển xa, không tắt màn hình, không chuyển Wi-Fi giữa chừng.
+Bước 2 — Kiểm tra dung lượng máy mới trước khi chuyển lại
+1. Nếu máy mới đã vào được màn hình chính: Cài đặt > Cài đặt chung > Dung lượng iPhone.
+2. Dung lượng trống phải lớn hơn dung lượng dữ liệu máy cũ. Nếu không đủ, dừng lại và báo khách chọn lọc dữ liệu hoặc đổi máy dung lượng cao hơn, không cố chuyển tiếp.
+Bước 3 — Nếu máy cũ đã xóa, kiểm tra sao lưu trước khi khôi phục
+1. Trên máy mới ở bước thiết lập, chọn Khôi phục từ bản sao lưu iCloud.
+2. Đăng nhập đúng Apple ID của khách, xem ngày và dung lượng của bản sao lưu gần nhất hiện trên màn hình.
+3. Chỉ bấm khôi phục khi ngày sao lưu đó đúng là trước lúc xóa máy cũ. Nếu không có bản sao lưu nào, không bấm thử các tài khoản khác.
+4. Nếu khách từng sao lưu bằng máy tính, cắm máy mới vào đúng máy tính đó, mở Finder (Mac) hoặc iTunes / Apple Devices (Windows) và chọn bản sao lưu để khôi phục.
+Bước 4 — Sau khi khôi phục xong, kiểm tra trước khi giao máy
+1. Mở Ảnh, Danh bạ, Tin nhắn và kiểm tra số lượng có khớp với lời khách nói không.
+2. Mở Zalo và các app ngân hàng, nhắc khách tự đăng nhập lại và kiểm tra, shop không nhập mật khẩu thay khách.
+3. Chỉ giao máy khi khách đã tự kiểm tra và xác nhận.
 
-**💬 Kịch bản tư vấn:** "Dạ mình giữ nguyên máy cũ, chưa xóa gì nha anh/chị, em cho hai máy chạy lại quá trình chuyển dữ liệu. Xong em kiểm tra cùng anh/chị ảnh, danh bạ, Zalo đầy đủ rồi mới bàn giao ạ."
+**🔁 Nếu vẫn lỗi:**
+1. Quick Start nhảy về đầu 2 lần liên tiếp dù đã cắm sạc, để gần nhau và Wi-Fi ổn định: không thử lại lần thứ 3. Chuyển sang khôi phục bằng sao lưu iCloud hoặc bằng máy tính.
+2. Không có sao lưu trên iCloud và trên máy tính: dừng ở đây, không còn nguồn dữ liệu để khôi phục.
 
-**📦 Lưu ý TTBH:** Xử lý tại shop, trừ khi có lỗi phần cứng kèm theo.
+**📦 Dừng và gửi hãng:**
+- Máy cũ đã xóa và không có sao lưu: nói thẳng dữ liệu đã mất. Đây không phải lỗi phần cứng, không gửi Trung tâm bảo hành (TTBH) để khôi phục dữ liệu.
+- Máy mới không nhận Wi-Fi, không quét được Quick Start dù máy khác quét được: kiểm tra thêm 1 máy khác để loại trừ, nếu vẫn lỗi thì lập phiếu gửi TTBH kiểm tra phần cứng.
+
+**🚫 Không được làm:**
+- Không xóa / đặt lại máy mới rồi thử lại nhiều lần khi chưa rõ còn sao lưu hay không.
+- Không xóa máy cũ khi chưa kiểm tra ngày sao lưu trên máy mới.
+- Không hứa khôi phục được 100% dữ liệu, không hứa lấy lại được ảnh / Zalo khi không có sao lưu.
+- Không dùng phần mềm khôi phục dữ liệu không rõ nguồn gốc, không nhận khôi phục dữ liệu qua dịch vụ bên ngoài.
+
+**💬 Câu nói với khách:** "Trường hợp này em kiểm tra sao lưu trước ạ. Nếu máy cũ đã xóa mà không có bản sao lưu iCloud hay trên máy tính thì dữ liệu không còn nguồn để lấy lại, em nói thẳng từ đầu để anh/chị không chờ ạ. Nếu còn sao lưu, em khôi phục từ bản sao lưu gần nhất và anh/chị kiểm tra lại ảnh, danh bạ cùng em trước khi nhận máy."
 
 ---
 
-### Màn hình / mặt kính iPhone lỗi phần cứng (nứt, sọc, đốm, chảy mực, chết cảm ứng) — khi nào gửi hãng thẩm định
+### Màn hình iPhone vỡ kính, cảm ứng vẫn dùng được — shop làm hay gửi hãng
 - **ID:** lib-a242
 - **Thiết bị:** iPhone
-- **Chẩn đoán ngắn:** Lỗi phần cứng màn hình/kính nhận biết bằng mắt thường phải gửi hãng thẩm định; shop không xử lý và không kết luận thay hãng.
-- **Từ khóa:** màn hình bị sọc, kính nứt, màn hình chảy mực, cảm ứng chết điểm, gửi hãng thẩm định màn hình
+- **Chẩn đoán ngắn:** Chỉ vỡ kính ngoài, cảm ứng và hiển thị bình thường thì kiểm tra bảo hành rồi shop thay cụm màn hình; có sọc, đốm đen, chảy mực, liệt cảm ứng, mất Face ID hoặc True Tone thì gửi TTBH.
+- **Từ khóa:** màn hình bị sọc, kính nứt, màn hình chảy mực, cảm ứng chết điểm, gửi hãng thẩm định màn hình, vỡ kính, thay màn hình
 
-**🔍 Chẩn đoán:** Chẩn đoán bằng mắt thường: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm. Hỏi khách máy có bị rơi, va đập, vào nước không. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Nhìn vết vỡ: chỉ nứt kính ngoài, hay có sọc / đốm đen / chảy mực trên phần hiển thị?
+2. Vuốt thử: mở app Ghi chú, vẽ nguệch ngoạc phủ kín 4 góc và giữa màn hình, xem có đoạn nào đứt nét không.
+3. Kiểm tra Face ID (mở khóa bằng khuôn mặt) và True Tone (Cài đặt > Màn hình & Độ sáng > True Tone) còn hoạt động không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Kiểm tra bằng mắt thường và ghi nhận đúng tình trạng: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm.
-2. Hỏi khách máy có bị rơi, va đập, vào nước không và ghi lại.
-3. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
-4. Lỗi phần cứng rõ ràng: gửi hãng thẩm định, không xử lý tại shop.
-5. Máy còn bảo hành / AppleCare+ và nghi lỗi sản phẩm: gửi hãng xét bảo hành.
+Quyết định trong 1 bảng:
+| Kết quả kiểm tra | Hướng xử lý |
+|---|---|
+| Chỉ vỡ kính ngoài, cảm ứng mượt toàn màn, hiển thị không sọc / không đốm, Face ID và True Tone bình thường | Kiểm tra bảo hành ở Bước 1, sau đó shop thay cụm màn hình theo Bước 2 |
+| Có sọc, đốm đen, chảy mực, liệt cảm ứng 1 vùng, Face ID mất, True Tone mất | Gửi TTBH |
+| Máy còn bảo hành / còn AppleCare+ và lỗi không do rơi vỡ | Gửi TTBH để xét bảo hành |
+| Máy rơi vỡ, hết bảo hành, khách đồng ý thay có phí tại shop | Shop thay cụm màn hình có phí |
 
-**🚫 Tuyệt đối không được làm:** Không tự đưa ra điều kiện để shop tự sửa / ép kính tại shop — chính sách này chưa được duyệt; không hứa hãng sẽ đổi mới hay bảo hành miễn phí — chỉ hãng mới kết luận được; không nhận sửa màn hình còn bảo hành tại shop.
+**🛠️ Các bước làm:**
+Bước 1 — Kiểm tra bảo hành / AppleCare+ trước khi báo khách
+1. Vào Cài đặt > Cài đặt chung > Giới thiệu, ghi lại số seri.
+2. Kiểm tra tình trạng bảo hành và AppleCare+ của máy, báo khách rõ: còn bảo hành hay không, trường hợp rơi vỡ này có được bảo hành miễn phí hay không.
+3. Chỉ khi đã rõ bảo hành mới tư vấn phương án và chi phí. Không báo giá thay thế trước bước này.
+Bước 2 — Nếu shop thay cụm màn hình
+1. Nói rõ với khách: shop thay cả cụm màn hình chính hãng, thay cụm giúp giữ True Tone. Shop không ép kính riêng.
+2. Sao lưu / nhắc khách sao lưu dữ liệu trước khi tháo máy.
+3. Sau khi thay: test lại cảm ứng toàn màn bằng cách vẽ trong Ghi chú như lúc kiểm tra, test Face ID, True Tone, độ sáng và loa thoại trước khi giao.
+Bước 3 — Nếu gửi TTBH
+1. Ghi rõ tình trạng lúc nhận: vỡ ở đâu, cảm ứng / hiển thị / Face ID / True Tone đang thế nào, kèm ảnh chụp máy.
+2. Nhắc khách sao lưu và tắt Tìm iPhone theo hướng dẫn tiếp nhận, lập phiếu gửi TTBH.
 
-**💬 Kịch bản tư vấn:** "Dạ màn hình máy mình có dấu hiệu lỗi phần cứng, em ghi nhận và chụp ảnh lỗi để gửi hãng thẩm định ạ. Kết quả bảo hành do hãng kiểm tra và quyết định, em sẽ báo anh/chị ngay khi có kết quả nha."
+**🔁 Nếu vẫn lỗi:**
+1. Sau khi thay cụm tại shop mà cảm ứng vẫn liệt / True Tone vẫn mất: không thay thêm cụm khác để thử, lập phiếu gửi TTBH kiểm tra bo mạch và cụm cảm biến.
 
-**📦 Lưu ý TTBH:** Lỗi phần cứng màn hình/mặt kính: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Chỉ hãng mới kết luận được bảo hành hay không.
+**📦 Dừng và gửi hãng:**
+Dừng xử lý tại shop và gửi TTBH ngay khi có bất kỳ dấu hiệu nào sau đây: sọc / đốm / chảy mực, liệt cảm ứng, mất Face ID hoặc True Tone, máy cong khung, vỡ kính kèm vào nước, hoặc máy còn bảo hành mà lỗi không do tác động của khách.
+
+**🚫 Không được làm:**
+- Không ép kính riêng tại shop trong mọi trường hợp.
+- Không hứa bảo hành miễn phí cho trường hợp rơi vỡ khi chưa kiểm tra điều kiện bảo hành.
+- Không tháo máy kiểm tra khi khách chưa đồng ý phương án xử lý.
+- Không báo thay màn hình là xong khi chưa test Face ID và True Tone sau thay.
+
+**💬 Câu nói với khách:** "Máy của anh/chị vỡ kính ngoài nhưng cảm ứng còn tốt ạ. Em kiểm tra bảo hành trước rồi mới báo phương án. Bên em thay là thay cả cụm màn hình chính hãng để giữ True Tone, bên em không ép kính riêng vì dễ lỗi lại cảm ứng và hiển thị. Nếu máy còn bảo hành hoặc có dấu hiệu lỗi bên trong, em sẽ gửi hãng kiểm tra cho anh/chị thay vì tự làm tại shop."
 
 ---
 
@@ -5574,20 +5712,45 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 - **Chẩn đoán ngắn:** Miếng dán chống nhìn trộm có thể che cảm biến TrueDepth; luôn bóc miếng dán ra test lại trước khi xét nguyên nhân khác.
 - **Từ khóa:** faceid không nhận, dán chống nhìn trộm, camera trước bị đen, truedepth, face id lỗi sau khi dán kính
 
-**🔍 Chẩn đoán:** Miếng dán chống nhìn trộm có thể che vùng cảm biến TrueDepth khiến FaceID không nhận. Bước đầu tiên luôn là bóc miếng dán ra và test lại.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Nhìn miếng dán: có che lên vùng tai thỏ / Dynamic Island và cụm cảm biến TrueDepth ở cạnh trên màn hình không?
+2. Mở app Camera, chuyển sang camera trước: thấy hình, thấy mờ, hay đen hoàn toàn?
+3. Hỏi khách: lỗi xuất hiện ngay sau khi dán kính, hay trước đó đã từng rơi / vào nước / thay màn hình?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Bóc miếng dán chống nhìn trộm ra và test lại FaceID trước tiên.
-2. Lau sạch vùng cảm biến TrueDepth.
-3. Khởi động lại máy, test lại cả FaceID và camera.
-4. Bóc ra mà hết lỗi: tư vấn khách đổi sang miếng dán trong suốt ghi rõ tương thích FaceID.
-5. Đã bóc miếng dán và khởi động lại mà camera vẫn đen: gửi TTBH / hãng kiểm tra chuyên sâu.
+**🛠️ Các bước làm:**
+Bước 1 — Lau sạch vùng cảm biến trước
+1. Lau sạch vùng cảm biến TrueDepth ở cạnh trên màn hình bằng khăn mềm khô, gỡ ốp nếu ốp che lên cảm biến.
+2. Thử mở khóa bằng Face ID lại 1 lần. Nếu nhận: xong, hướng dẫn khách giữ vùng cảm biến sạch và không để ốp / dán che.
+Bước 2 — Bóc miếng dán chống nhìn trộm ra test lại
+1. Xin phép khách bóc miếng dán ra — nói trước miếng dán bóc ra thường không dán lại dùng tốt được.
+2. Bóc dán, lau lại vùng cảm biến, thử Face ID và camera trước.
+3. Nếu Face ID nhận lại và camera trước có hình: nguyên nhân là miếng dán. Tư vấn khách dùng kính cường lực thường, trong suốt, không che cụm cảm biến. Không dán lại miếng chống nhìn trộm cũ.
+Bước 3 — Nếu bóc dán rồi vẫn lỗi, đặt lại Face ID
+1. Vào Cài đặt > Face ID & Mật mã > Đặt lại Face ID.
+2. Chọn Thiết lập Face ID và cho khách tự quét lại khuôn mặt trong điều kiện đủ sáng, không đeo kính râm / khẩu trang.
+3. Nếu máy báo không thiết lập được Face ID, hoặc camera trước vẫn đen: dừng ở đây, chuyển sang mục gửi hãng.
+Bước 4 — Kiểm tra camera trước lần cuối trước khi kết luận
+1. Mở Camera > camera trước, thử chụp 1 tấm và quay 1 đoạn ngắn.
+2. Thử gọi video bằng FaceTime xem camera trước có lên hình không.
+3. Cả 2 cách đều đen: kết luận nghi lỗi phần cứng cụm TrueDepth / camera trước.
 
-**🚫 Tuyệt đối không được làm:** Không xóa / cài lại FaceID nhiều lần khi chưa bóc miếng dán ra test; không tự tháo máy kiểm tra cụm TrueDepth tại shop; không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+**🔁 Nếu vẫn lỗi:**
+1. Face ID lúc nhận lúc không sau khi đã bóc dán và đặt lại: ghi rõ tình trạng lúc nhận, kiểm tra bảo hành rồi gửi TTBH, không cố đặt lại nhiều lần.
 
-**💬 Kịch bản tư vấn:** "Dạ em bóc thử miếng dán chống nhìn trộm ra để test lại FaceID trước nha anh/chị, loại dán này hay che cảm biến. Nếu bóc ra mà chạy bình thường thì mình đổi sang miếng dán trong suốt có ghi tương thích FaceID là ổn ạ."
+**📦 Dừng và gửi hãng:**
+- Camera trước vẫn đen sau khi bóc dán và lau cảm biến.
+- Máy báo lỗi Face ID / TrueDepth, không thiết lập lại được Face ID.
+- Máy từng rơi mạnh, vào nước hoặc từng thay màn hình ngoài trước khi mất Face ID.
 
-**📦 Lưu ý TTBH:** Đã bóc miếng dán và khởi động lại mà camera vẫn đen: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra chuyên sâu và có phương án xử lý. Không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+Kiểm tra bảo hành / AppleCare+ (Cài đặt > Cài đặt chung > Giới thiệu, ghi số seri) rồi lập phiếu gửi TTBH.
+
+**🚫 Không được làm:**
+- Không tháo máy tại shop để kiểm tra cụm TrueDepth / camera trước.
+- Không hứa sửa Face ID tại shop, không hứa thay linh kiện ngoài sẽ có lại Face ID.
+- Không kết luận lỗi phần cứng khi chưa bóc miếng dán ra test.
+- Không dán lại miếng dán che cảm biến rồi giao máy khi Face ID chưa nhận ổn định.
+
+**💬 Câu nói với khách:** "Kính chống nhìn trộm thường che đúng cụm cảm biến Face ID nên máy không nhận mặt ạ. Em lau cảm biến và bóc miếng dán ra test trước — miếng dán bóc ra sẽ không dùng lại tốt được, em báo trước ạ. Nếu bóc ra mà camera trước vẫn đen thì là lỗi phần cứng cụm Face ID, trường hợp này phải gửi hãng, bên em không tháo máy sửa tại shop."
 
 ---
 

@@ -106,12 +106,36 @@ export function buildSopSolution(p: {
   return parts.join('\n\n');
 }
 
-/** Tách đoạn có gạch đầu dòng ("- a\n- b") thành danh sách; không có gạch đầu dòng → null. */
-export function splitBullets(text: string): { lead: string; items: string[] } | null {
-  const lines = text.split('\n');
-  if (!lines.some((l) => l.startsWith('- '))) return null;
-  const lead = lines[0].startsWith('- ') ? '' : lines.shift()!.trim();
-  return { lead, items: lines.map((l) => l.replace(/^- /, '').trim()).filter(Boolean) };
+export type TextBlock =
+  | { type: 'p'; text: string }
+  | { type: 'ul' | 'ol'; items: string[] }
+  | { type: 'table'; header: string[]; rows: string[][] };
+
+const tableCells = (line: string) =>
+  line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
+/** Tách 1 phần không đánh số thành các khối: đoạn văn, gạch đầu dòng ("- "), danh sách số
+ *  ("1. "), bảng ("| a | b |", dòng "|---|" là đường kẻ). Mỗi dòng là 1 khối/1 ý. */
+export function parseBlocks(text: string): TextBlock[] {
+  const blocks: TextBlock[] = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const last = blocks[blocks.length - 1];
+    if (line.startsWith('|')) {
+      if (/^\|[\s|:-]+\|?$/.test(line)) continue;
+      if (last?.type === 'table') last.rows.push(tableCells(line));
+      else blocks.push({ type: 'table', header: tableCells(line), rows: [] });
+    } else if (line.startsWith('- ') || /^\d+\.\s/.test(line)) {
+      const type = line.startsWith('- ') ? 'ul' : 'ol';
+      const item = line.replace(/^(- |\d+\.\s+)/, '').trim();
+      if (last?.type === type) last.items.push(item);
+      else blocks.push({ type, items: [item] });
+    } else {
+      blocks.push({ type: 'p', text: line });
+    }
+  }
+  return blocks;
 }
 
 export function isSopSolution(solution: string): boolean {

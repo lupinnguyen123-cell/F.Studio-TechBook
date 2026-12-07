@@ -26,7 +26,7 @@ import {
   STEP_GROUP_REGEX,
   extractSources,
   parseSop,
-  splitBullets,
+  parseBlocks,
   type SopSolution,
 } from '../lib/solutionText';
 
@@ -220,10 +220,17 @@ function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: st
     <ol className="space-y-2.5">
       {steps.map((step, i) => {
         if (STEP_GROUP_REGEX.test(step)) {
+          // Tiêu đề nhóm, có thể kèm dòng dẫn ngay dưới (ví dụ "Làm trong Cài đặt > …, từ trên xuống:").
           n = 0;
+          const [title, ...lead] = step.split('\n');
           return (
-            <li key={i} className={`text-sm font-bold text-[#1d1d1f] dark:text-slate-100 ${i > 0 ? 'pt-2' : ''}`}>
-              {step}
+            <li key={i} className={`space-y-1 ${i > 0 ? 'pt-2' : ''}`}>
+              <p className="text-sm font-bold text-[#1d1d1f] dark:text-slate-100">{title}</p>
+              {lead.length > 0 && (
+                <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+                  {renderHighlighted(lead.join(' '), `${keyPrefix}-${i}-lead`)}
+                </p>
+              )}
             </li>
           );
         }
@@ -246,18 +253,47 @@ function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: st
   );
 }
 
-/** Đoạn văn, hoặc danh sách gạch đầu dòng nếu nội dung có dòng "- …". */
-function ParagraphOrList({ text, keyPrefix, className }: { text: string; keyPrefix: string; className: string }) {
-  const bullets = splitBullets(text);
-  if (!bullets) return <p className={className}>{renderHighlighted(text, keyPrefix)}</p>;
+/** Đoạn văn / gạch đầu dòng / danh sách số / bảng — theo đúng cách viết trong thư viện. */
+function RichText({ text, keyPrefix, className }: { text: string; keyPrefix: string; className: string }) {
+  const blocks = parseBlocks(text);
   return (
-    <div className="space-y-1">
-      {bullets.lead && <p className={className}>{renderHighlighted(bullets.lead, `${keyPrefix}-lead`)}</p>}
-      <ul className={`list-disc pl-5 space-y-1 ${className}`}>
-        {bullets.items.map((item, i) => (
-          <li key={i}>{renderHighlighted(item, `${keyPrefix}-${i}`)}</li>
-        ))}
-      </ul>
+    <div className="space-y-2">
+      {blocks.map((b, i) => {
+        const key = `${keyPrefix}-${i}`;
+        if (b.type === 'p') return <p key={key} className={className}>{renderHighlighted(b.text, key)}</p>;
+        if (b.type === 'table') {
+          return (
+            <div key={key} className="overflow-x-auto rounded-lg border border-[#d2d2d7] dark:border-slate-700">
+              <table className="w-full text-left text-[13px] leading-snug text-[#1d1d1f] dark:text-slate-300">
+                <thead className="bg-black/5 dark:bg-white/5">
+                  <tr>
+                    {b.header.map((h, j) => (
+                      <th key={j} className="px-2.5 py-2 font-bold align-top">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((row, r) => (
+                    <tr key={r} className="border-t border-[#d2d2d7] dark:border-slate-700">
+                      {row.map((c, j) => (
+                        <td key={j} className="px-2.5 py-2 align-top">{renderHighlighted(c, `${key}-${r}-${j}`)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        const List = b.type === 'ol' ? 'ol' : 'ul';
+        return (
+          <List key={key} className={`${b.type === 'ol' ? 'list-decimal' : 'list-disc'} pl-5 space-y-1 ${className}`}>
+            {b.items.map((item, j) => (
+              <li key={j}>{renderHighlighted(item, `${key}-${j}`)}</li>
+            ))}
+          </List>
+        );
+      })}
     </div>
   );
 }
@@ -323,7 +359,7 @@ function SopDisplay({
             1 · Kiểm tra nhanh 30 giây
           </span>
         </div>
-        <ParagraphOrList text={sop.quickCheck} keyPrefix="quick" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
+        <RichText text={sop.quickCheck} keyPrefix="quick" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
       </div>
 
       <div className="p-4 rounded-xl border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
@@ -353,7 +389,7 @@ function SopDisplay({
             4 · Dừng và gửi hãng
           </span>
         </div>
-        <ParagraphOrList text={escMain} keyPrefix="esc" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
+        <RichText text={escMain} keyPrefix="esc" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
         {escNote && <CollapsibleNote label="Quy trình bàn giao TTBH chuẩn (bấm để xem)" text={escNote} />}
       </div>
 
@@ -362,7 +398,7 @@ function SopDisplay({
           <Ban size={16} className="text-red-500 shrink-0" />
           <span className="text-[11px] font-bold uppercase tracking-widest text-red-500">5 · Không được làm</span>
         </div>
-        <ParagraphOrList text={sop.doNot} keyPrefix="donot" className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed" />
+        <RichText text={sop.doNot} keyPrefix="donot" className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed" />
       </div>
 
       <div className="p-4 rounded-xl border border-violet-500/20 bg-violet-500/5">

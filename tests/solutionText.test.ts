@@ -34,8 +34,13 @@ test('extractScriptMain cắt câu nhắc backup ở cả 2 khuôn', () => {
 });
 
 test('splitNumbered: dòng "Bước N — …" là phần tử riêng, đánh số lại trong nhóm', async () => {
-  const { splitNumbered, splitBullets } = await import('../src/lib/solutionText');
+  const { splitNumbered, parseBlocks } = await import('../src/lib/solutionText');
   assert.deepEqual(splitNumbered('Bước 1 — A\n1. a1\n2. a2\nBước 2 — B\n1. b1'), ['Bước 1 — A', 'a1', 'a2', 'Bước 2 — B', 'b1']);
-  assert.deepEqual(splitBullets('- x\n- y'), { lead: '', items: ['x', 'y'] });
-  assert.equal(splitBullets('đoạn thường'), null);
+  assert.deepEqual(parseBlocks('- x\n- y'), [{ type: 'ul', items: ['x', 'y'] }]);
+  assert.deepEqual(parseBlocks('đoạn thường'), [{ type: 'p', text: 'đoạn thường' }]);
+  assert.deepEqual(parseBlocks('Chốt:\n| A | B |\n|---|---|\n| 1 | 2 |\n1. m\n2. n'), [
+    { type: 'p', text: 'Chốt:' },
+    { type: 'table', header: ['A', 'B'], rows: [['1', '2']] },
+    { type: 'ol', items: ['m', 'n'] },
+  ]);
 });

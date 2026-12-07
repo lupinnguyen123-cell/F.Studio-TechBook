@@ -55,11 +55,17 @@ def solution_ok(sol):
 
 def join_paragraph(text):
     """Phần không đánh số (Kiểm tra nhanh, Dừng và gửi hãng, Không được làm, Câu nói): xuống dòng
-    thường gộp thành dấu cách; dòng bắt đầu bằng '- ' giữ xuống dòng (danh sách gạch đầu dòng)."""
-    out = ''
+    thường gộp thành dấu cách. Giữ xuống dòng khi: có dòng trống ở giữa (sang đoạn mới), hoặc dòng
+    bắt đầu bằng '- ' (gạch đầu dòng), '1. ' (danh sách số), '|' (dòng bảng)."""
+    out, brk = '', False
     for line in (l.strip() for l in text.splitlines()):
-        if not line: continue
-        out += line if not out else ('\n' + line if line.startswith('- ') else ' ' + line)
+        if not line:
+            brk = True
+            continue
+        if not out: out = line
+        elif brk or line.startswith(('- ', '|')) or re.match(r'\d+\. ', line): out += '\n' + line
+        else: out += ' ' + line
+        brk = False
     return out
 
 

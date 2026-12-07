@@ -61,10 +61,11 @@ Không viết lại cả thư viện một lúc: viết lại trước nhóm l�
 ---
 ```
 
-Mục dài có thể chia nhóm bước và dùng gạch đầu dòng (dạng batch 2, 07/12/2026):
+Mục dài có thể chia nhóm bước và dùng gạch đầu dòng (dạng batch 1 và batch 2, 07/12/2026):
 
 - Trong **Các bước làm**: dòng `Bước 1 — <tên nhóm>` (đúng dấu gạch dài `—`) là tiêu đề nhóm; các bước bên dưới đánh số lại từ 1. App hiện tiêu đề nhóm chữ đậm.
-- Trong **Kiểm tra nhanh 30 giây**, **Dừng và gửi hãng**, **Không được làm**: xuống dòng rồi viết mỗi ý một dòng `- …`; app hiện thành danh sách gạch đầu dòng. Không có `- ` thì các dòng gộp thành 1 đoạn như cũ.
+- Ngay dưới dòng `Bước N — …` được viết thêm 1 dòng dẫn (ví dụ "Làm trong Cài đặt > …, từ trên xuống:") trước các bước đánh số.
+- Trong **Kiểm tra nhanh 30 giây**, **Dừng và gửi hãng**, **Không được làm**: mỗi ý một dòng `- …` (gạch đầu dòng) hoặc `1. …` (danh sách số); bảng viết kiểu markdown `| cột | cột |` với dòng kẻ `|---|---|`; để 1 dòng trống để sang đoạn mới. Dòng thường viết liền nhau (không có dấu đầu dòng, không cách dòng trống) thì gộp thành 1 đoạn như cũ.
 
 Đồng bộ mục đã sửa sang app (không sửa tay `src/constants.ts`):
 
