@@ -53,6 +53,16 @@ def solution_ok(sol):
     return bool(SOP_REGEX.match(sol) or SOLUTION_REGEX.match(sol))
 
 
+def join_paragraph(text):
+    """Phần không đánh số (Kiểm tra nhanh, Dừng và gửi hãng, Không được làm, Câu nói): xuống dòng
+    thường gộp thành dấu cách; dòng bắt đầu bằng '- ' giữ xuống dòng (danh sách gạch đầu dòng)."""
+    out = ''
+    for line in (l.strip() for l in text.splitlines()):
+        if not line: continue
+        out += line if not out else ('\n' + line if line.startswith('- ') else ' ' + line)
+    return out
+
+
 def md_block_to_item(block):
     """Đọc 1 khối .md (từ '### ' tới trước '---') -> item {id, device, symptom, diagnosis, solution, keywords}."""
     lines = block.strip('\n').splitlines()
@@ -71,7 +81,7 @@ def md_block_to_item(block):
     for k, (lb, (_, marker, numbered)) in enumerate(zip(labels, parts)):
         end = pos[k + 1] if k + 1 < len(pos) else len(body)
         text = body[pos[k] + len(lb):end].strip()
-        text = re.sub(r'\n{2,}', '\n', text) if numbered else re.sub(r'\s*\n\s*', ' ', text)
+        text = re.sub(r'\n{2,}', '\n', text) if numbered else join_paragraph(text)
         chunks.append(marker + ('\n' if numbered else ' ') + text)
     return dict(
         id=field('ID'), device=field('Thiết bị'), symptom=lines[0][4:].strip(),

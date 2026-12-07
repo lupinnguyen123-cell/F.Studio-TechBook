@@ -20,7 +20,15 @@ import {
   RotateCcw,
   BookOpen,
 } from 'lucide-react';
-import { SCRIPT_NOTE_MARKER, TTBH_NOTE_MARKER, extractSources, parseSop, type SopSolution } from '../lib/solutionText';
+import {
+  SCRIPT_NOTE_MARKER,
+  TTBH_NOTE_MARKER,
+  STEP_GROUP_REGEX,
+  extractSources,
+  parseSop,
+  splitBullets,
+  type SopSolution,
+} from '../lib/solutionText';
 
 interface ParsedSolution {
   chanDoan: string;
@@ -206,22 +214,51 @@ function SafetyBanner() {
 }
 
 function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: string; keyPrefix: string }) {
+  // Dòng "Bước N — …" là tiêu đề nhóm: hiện chữ đậm, số thứ tự đếm lại từ 1 trong nhóm.
+  let n = 0;
   return (
     <ol className="space-y-2.5">
-      {steps.map((step, i) => (
+      {steps.map((step, i) => {
+        if (STEP_GROUP_REGEX.test(step)) {
+          n = 0;
+          return (
+            <li key={i} className={`text-sm font-bold text-[#1d1d1f] dark:text-slate-100 ${i > 0 ? 'pt-2' : ''}`}>
+              {step}
+            </li>
+          );
+        }
+        n += 1;
+        return (
         <li key={i} className="flex items-start gap-3">
           <span
             className="size-5 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 mt-0.5"
             style={{ backgroundColor: color }}
           >
-            {i + 1}
+            {n}
           </span>
           <span className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
             {renderHighlighted(step, `${keyPrefix}-${i}`)}
           </span>
         </li>
-      ))}
+        );
+      })}
     </ol>
+  );
+}
+
+/** Đoạn văn, hoặc danh sách gạch đầu dòng nếu nội dung có dòng "- …". */
+function ParagraphOrList({ text, keyPrefix, className }: { text: string; keyPrefix: string; className: string }) {
+  const bullets = splitBullets(text);
+  if (!bullets) return <p className={className}>{renderHighlighted(text, keyPrefix)}</p>;
+  return (
+    <div className="space-y-1">
+      {bullets.lead && <p className={className}>{renderHighlighted(bullets.lead, `${keyPrefix}-lead`)}</p>}
+      <ul className={`list-disc pl-5 space-y-1 ${className}`}>
+        {bullets.items.map((item, i) => (
+          <li key={i}>{renderHighlighted(item, `${keyPrefix}-${i}`)}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -286,9 +323,7 @@ function SopDisplay({
             1 · Kiểm tra nhanh 30 giây
           </span>
         </div>
-        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
-          {renderHighlighted(sop.quickCheck, 'quick')}
-        </p>
+        <ParagraphOrList text={sop.quickCheck} keyPrefix="quick" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
       </div>
 
       <div className="p-4 rounded-xl border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
@@ -318,7 +353,7 @@ function SopDisplay({
             4 · Dừng và gửi hãng
           </span>
         </div>
-        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">{renderHighlighted(escMain, 'esc')}</p>
+        <ParagraphOrList text={escMain} keyPrefix="esc" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
         {escNote && <CollapsibleNote label="Quy trình bàn giao TTBH chuẩn (bấm để xem)" text={escNote} />}
       </div>
 
@@ -327,9 +362,7 @@ function SopDisplay({
           <Ban size={16} className="text-red-500 shrink-0" />
           <span className="text-[11px] font-bold uppercase tracking-widest text-red-500">5 · Không được làm</span>
         </div>
-        <p className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed">
-          {renderHighlighted(sop.doNot, 'donot')}
-        </p>
+        <ParagraphOrList text={sop.doNot} keyPrefix="donot" className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed" />
       </div>
 
       <div className="p-4 rounded-xl border border-violet-500/20 bg-violet-500/5">

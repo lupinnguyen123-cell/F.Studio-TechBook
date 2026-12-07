@@ -34,11 +34,16 @@ export interface SopSolution {
   say: string;
 }
 
-/** Tách đoạn có dạng "1. ...\n2. ..." thành mảng bước; đoạn không đánh số → 1 phần tử. */
+// Dòng tiêu đề nhóm bước trong phần "Các bước làm", ví dụ "Bước 1 — Sạc đúng cách trước".
+// Giữ là 1 phần tử riêng trong mảng bước; giao diện hiện thành tiêu đề, đánh số lại từ 1.
+export const STEP_GROUP_REGEX = /^Bước \d+ — /;
+
+/** Tách đoạn có dạng "1. ...\n2. ..." thành mảng bước; đoạn không đánh số → 1 phần tử.
+ *  Dòng "Bước N — …" tách thành phần tử riêng (tiêu đề nhóm). */
 export function splitNumbered(raw: string): string[] {
   return raw
     .trim()
-    .split(/\n(?=\d+\.\s)/)
+    .split(/\n(?=\d+\.\s|Bước \d+ — )/)
     .map((s) => s.replace(/^\d+\.\s*/, '').trim())
     .filter(Boolean);
 }
@@ -99,6 +104,14 @@ export function buildSopSolution(p: {
   ];
   if (p.sources?.length) parts.unshift(`${SOURCES_MARKER}\n${p.sources.map((s) => `- ${s.trim()}`).join('\n')}`);
   return parts.join('\n\n');
+}
+
+/** Tách đoạn có gạch đầu dòng ("- a\n- b") thành danh sách; không có gạch đầu dòng → null. */
+export function splitBullets(text: string): { lead: string; items: string[] } | null {
+  const lines = text.split('\n');
+  if (!lines.some((l) => l.startsWith('- '))) return null;
+  const lead = lines[0].startsWith('- ') ? '' : lines.shift()!.trim();
+  return { lead, items: lines.map((l) => l.replace(/^- /, '').trim()).filter(Boolean) };
 }
 
 export function isSopSolution(solution: string): boolean {

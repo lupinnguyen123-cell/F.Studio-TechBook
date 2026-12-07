@@ -13,12 +13,11 @@ const byId = (id: string) => {
 test('mục SOP tách đủ 6 phần, bước đánh số tách thành mảng', () => {
   const sop = parseSop(byId('lib-a25').solution);
   assert.ok(sop);
-  assert.match(sop.quickCheck, /30 giây/);
+  assert.match(sop.quickCheck, /sao lưu/);
   assert.ok(sop.steps.length >= 3);
   assert.ok(sop.ifStill.length >= 1);
-  assert.match(sop.escalate, /Phone Doctor Biz/);
-  assert.match(sop.escalate, /18001127/);
-  assert.match(sop.doNot, /không hứa khôi phục dữ liệu 100%/);
+  assert.match(sop.escalate, /Phone Doctor Biz trước khi lập phiếu bảo hành/);
+  assert.match(sop.doNot, /Không bấm Khôi phục \/ Restore/);
   assert.ok(!sop.say.startsWith('"'));
 });
 
@@ -32,4 +31,11 @@ test('extractScriptMain cắt câu nhắc backup ở cả 2 khuôn', () => {
     assert.ok(main);
     assert.ok(!main.includes('Anh/chị nhớ giúp em backup dữ liệu'), id);
   }
+});
+
+test('splitNumbered: dòng "Bước N — …" là phần tử riêng, đánh số lại trong nhóm', async () => {
+  const { splitNumbered, splitBullets } = await import('../src/lib/solutionText');
+  assert.deepEqual(splitNumbered('Bước 1 — A\n1. a1\n2. a2\nBước 2 — B\n1. b1'), ['Bước 1 — A', 'a1', 'a2', 'Bước 2 — B', 'b1']);
+  assert.deepEqual(splitBullets('- x\n- y'), { lead: '', items: ['x', 'y'] });
+  assert.equal(splitBullets('đoạn thường'), null);
 });

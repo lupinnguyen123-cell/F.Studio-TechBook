@@ -150,11 +150,14 @@ def parse_md(path: Path, brand: str) -> dict[str, dict]:
             name: (f"**{marker}:**" in body) for name, marker in sections.items()
         }
         entry["block"] = "### " + block.split("\n---")[0]
-        # Số bước trong "Hướng dẫn xử lý"/"Các bước làm": đếm dòng "1. ", "2. "...
+        # Số bước trong "Hướng dẫn xử lý"/"Các bước làm": đếm dòng "1. ", "2. "... (dòng tiêu đề
+        # nhóm "Bước N — …" được phép xen giữa nhưng không tính là bước).
         steps_m = re.search(
-            r"🛠️ (?:Hướng dẫn xử lý|Các bước làm):\*?\*?\s*\n((?:\d+\. .*(?:\n|$))+)", body
+            r"🛠️ (?:Hướng dẫn xử lý|Các bước làm):\*?\*?\s*\n((?:(?:\d+\. |Bước \d+ — ).*(?:\n|$))+)", body
         )
-        entry["steps"] = len(steps_m.group(1).strip().splitlines()) if steps_m else 0
+        entry["steps"] = (
+            sum(1 for l in steps_m.group(1).strip().splitlines() if re.match(r"\d+\. ", l)) if steps_m else 0
+        )
         entry["refs"] = sorted(set(REF_RE.findall(body)) - {entry["id"]})
         entries[entry["id"]] = entry
     return entries, errors
