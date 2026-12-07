@@ -185,12 +185,25 @@ export default function App() {
     setActiveTab(brandId);
   };
 
-  const handleBack = () => setCurrentBrandId(null);
+  // Xoá ảnh đính kèm + lỗi/phase đọc ảnh của 1 hãng (tránh ảnh cũ đi kèm nội dung không liên quan,
+  // và không để ảnh của khách này còn lại cho khách sau).
+  const clearImageFor = (bid: string | null | undefined) => {
+    if (!bid) return;
+    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
+  };
+
+  const handleBack = () => {
+    clearImageFor(currentBrandId);
+    setCurrentBrandId(null);
+  };
 
   // Nút "Trang chủ" ở thanh dưới: phải reset cả currentBrandId, không chỉ view —
   // nếu đang xem chi tiết 1 hãng thì view đã là 'docs' rồi, chỉ setView sẽ không
   // làm gì cả và người dùng kẹt lại ở trang chi tiết.
   const handleGoHome = () => {
+    clearImageFor(currentBrandId);
     setView('docs');
     setCurrentBrandId(null);
   };
@@ -323,6 +336,8 @@ export default function App() {
   const handleAskWithOptionalImage = async () => {
     if (!currentBrand) return;
     const bid = currentBrand.id;
+    // Chặn bấm đúp nhanh khi đang phân tích hoặc đang đọc ảnh
+    if (isAnalyzingMap[bid] || imagePhase[bid] === 'reading') return;
     const image = attachedImages[bid];
     // Không có ảnh, hoặc ô nhập đã có dòng ảnh (đã đọc rồi) → chạy luồng cũ, không đọc lại.
     if (!image || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
@@ -331,8 +346,9 @@ export default function App() {
     }
 
     const note = stripImageLine(errorDescription);
-    const cacheKey = `${image.base64.length}|${image.base64.slice(-64)}|${note}`;
+    const cacheKey = `${bid}|${image.base64.length}|${image.base64.slice(-64)}|${note}`;
     let description = describeCacheRef.current.get(cacheKey);
+    let fallbackToText = false;
 
     if (description === undefined) {
       setImagePhase((prev) => ({ ...prev, [bid]: 'reading' }));
@@ -351,15 +367,20 @@ export default function App() {
               ? 'Đọc ảnh quá lâu. Vui lòng thử lại.'
               : 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.';
         setImageErrors((prev) => ({ ...prev, [bid]: message }));
-        // Giữ ảnh. Nếu nhân viên đã gõ chữ thì vẫn tra bằng chữ đó.
-        if (note.trim()) await handleMatch();
-        return;
+        // Giữ ảnh. Nếu nhân viên đã gõ chữ thì tra bằng chữ đó — chạy SAU finally,
+        // để nút/ô nhập/timer không còn ở trạng thái "đang đọc ảnh" trong lúc tra.
+        fallbackToText = true;
       } finally {
         clearTimeout(timer);
         setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
       }
+      if (fallbackToText) {
+        if (note.trim()) await handleMatch();
+        return;
+      }
     }
 
+    if (description === undefined) return; // đã xử lý ở nhánh lỗi phía trên
     const merged = mergeImageDescription(errorDescription, description);
     setErrorDescriptions((prev) => ({ ...prev, [bid]: merged }));
     await handleMatch(merged);
@@ -406,6 +427,7 @@ export default function App() {
   };
 
   const handleQuickAccess = (item: LibraryEntry) => {
+    clearImageFor(item.brandId);
     setCurrentBrandId(item.brandId);
     setActiveTab(item.brandId);
     setAnalysisResults((prev) => ({ ...prev, [item.brandId]: item.solution }));
@@ -418,6 +440,7 @@ export default function App() {
   };
 
   const handleOpenLibraryEntry = (item: LibraryEntry) => {
+    clearImageFor(item.brandId);
     setCurrentBrandId(item.brandId);
     setActiveTab(item.brandId);
     setView('docs');
@@ -440,6 +463,7 @@ export default function App() {
   };
 
   const handleOpenHistoryItem = (item: HistoryItem) => {
+    clearImageFor(item.brandId);
     setCurrentBrandId(item.brandId);
     setActiveTab(item.brandId);
     setAnalysisResults((prev) => ({ ...prev, [item.brandId]: item.result }));
