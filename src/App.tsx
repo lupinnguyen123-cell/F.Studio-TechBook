@@ -20,7 +20,7 @@ import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
 import { resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
-import { MATCH_CANDIDATE_LIMIT, findLibraryMatches, normalize } from './lib/searchLibrary';
+import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
 
 export default function App() {
   const [currentBrandId, setCurrentBrandId] = useState<Brand | null>(null);
@@ -152,14 +152,11 @@ export default function App() {
     const matchedBrand = BRANDS.find((b) => normalize(b.name) === normalizedTerm);
     if (matchedBrand) return allItems.filter((item) => item.brandId === matchedBrand.id);
 
-    // Dùng lại đúng cơ chế relevance-scoring đang chạy tốt ở khung "Gợi ý tức thì"
-    // (findLibraryMatches) để trang Thư viện nhất quán với khung gợi ý. Cách lọc cũ
-    // dùng .includes() thô trên cả `solution` — vốn là đoạn text dài 5 phần — nên gõ
-    // "pin" khớp cả những mục chỉ tình cờ nhắc tới chữ "pin" trong hướng dẫn xử lý
-    // (F2 trong audit 30/08/2026). findLibraryMatches có ngưỡng MIN_SCORE lọc nhiễu.
-    // limit = allItems.length vì đây là trang danh mục đầy đủ, không giới hạn 5 như
-    // khung gợi ý.
-    return findLibraryMatches(term, allItems, allItems.length);
+    // Trang Thư viện chỉ giữ mục chứa đủ mọi từ đã gõ (filterLibrary), không dùng thẳng
+    // findLibraryMatches: hàm đó chỉ cần khớp 1–2 từ nên gõ "iphone mat nguon" ra 155/277
+    // mục. Cách lọc cũ hơn nữa (.includes() thô trên cả `solution`) cũng nhiễu — xem F2
+    // audit 30/08/2026.
+    return filterLibrary(term, allItems);
   }, [librarySearchTerm]);
 
   const currentBrand = useMemo(() => BRANDS.find((b) => b.id === (currentBrandId || activeTab)), [currentBrandId, activeTab]);
