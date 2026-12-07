@@ -10,14 +10,14 @@ export interface BatchDraft {
   solution: string;
   keywords: string[];
   _phan_hoi: 'Hết lỗi' | 'Không hết lỗi';
-  _nguon: 'Đã duyệt (thư viện)' | 'Chưa duyệt (AI tự viết)';
+  _nguon: 'Đã duyệt (thư viện)' | 'AI trả lời';
   _id_thu_vien?: string;
   _hang: string;
   _thoi_gian: string;
 }
 
 /** DANH SÁCH CHỜ DUYỆT (luồng 2 nhánh, 12/2026):
- *  - Nhánh 2 (AI, "Chưa duyệt") + "Hết lỗi": đáp án đã làm được ngoài thực tế nhưng chưa
+ *  - Nhánh 2 (AI) + "Hết lỗi": đáp án đã làm được ngoài thực tế nhưng chưa
  *    có trong thư viện → chờ Trung duyệt rồi mới viết thành mục mới. KHÔNG tự vào thư viện.
  *  - Nhánh 1 (thư viện) + "Không hết lỗi": mục đã duyệt chưa đủ → chờ Trung xem để sửa mục.
  *  Ca AI + "Không hết lỗi" (AI trả lời sai) và ca thư viện + "Hết lỗi" không xuất. */
@@ -36,7 +36,7 @@ export function buildFeedbackBatch(records: FeedbackRecord[]): BatchDraft[] {
     solution: r.source === 'ai' ? r.result : '',
     keywords: [],
     _phan_hoi: r.outcome === 'resolved' ? 'Hết lỗi' : 'Không hết lỗi',
-    _nguon: r.source === 'library' ? 'Đã duyệt (thư viện)' : 'Chưa duyệt (AI tự viết)',
+    _nguon: r.source === 'library' ? 'Đã duyệt (thư viện)' : 'AI trả lời',
     ...(r.libraryId ? { _id_thu_vien: r.libraryId } : {}),
     _hang: r.brandId,
     _thoi_gian: new Date(r.timestamp).toISOString(),

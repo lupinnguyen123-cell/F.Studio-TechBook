@@ -94,7 +94,7 @@ export interface MatchResponse {
   candidateCount: number; // số ứng viên lớp 1 đã gửi Gemini (0 = không gọi Gemini)
 }
 
-// Nhánh 2 (AI, "Chưa duyệt"): AI hỏi lại khi thiếu bối cảnh, đủ rồi mới trả lời theo
+// Nhánh 2 (AI, không gắn nhãn): AI hỏi lại khi thiếu bối cảnh, đủ rồi mới trả lời theo
 // khuôn SOP kèm nguồn tham chiếu.
 export interface Clarification {
   question: string;

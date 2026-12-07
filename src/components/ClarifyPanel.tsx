@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { HelpCircle, Send, Loader2 } from 'lucide-react';
 import type { ClarifyState } from '../types';
-import { ReviewBadge } from './ResultTrust';
 
 /** Nhánh 2: AI thiếu bối cảnh nên hỏi lại 2–3 câu ngắn. Nhân viên trả lời rồi gửi —
  *  AI mới trả lời. Chỉ animate opacity (xem ghi chú ở MatchResultPanel). */
@@ -32,7 +31,6 @@ export function ClarifyPanel({
           <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
             AI cần hỏi thêm trước khi trả lời
           </span>
-          <ReviewBadge source="ai" size="sm" />
         </div>
         <p className="text-xs text-[#6e6e73] dark:text-slate-500">
           Thư viện chưa có mục khớp. Trả lời ngắn các câu dưới đây (không nhập thông tin cá nhân của khách).

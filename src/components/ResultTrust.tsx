@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ShieldAlert, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
+import { ShieldCheck, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 import { ResultSource } from '../types';
 import type { FeedbackOutcome } from '../hooks/useFeedback';
 
-/** Nhãn nguồn của kết quả — 2 nhãn tách bạch, không bao giờ lẫn:
- *  - "Đã duyệt": nhánh 1, nguyên văn mục thư viện.
- *  - "Chưa duyệt": nhánh 2, AI tự trả lời (gắn lại theo yêu cầu luồng 2 nhánh, 12/2026). */
+/** Nhãn "Đã duyệt" chỉ cho kết quả lấy nguyên văn từ thư viện (nhánh 1). Kết quả AI
+ *  (nhánh 2) không gắn nhãn hay cảnh báo nào — quyết định đã chốt 07/12/2026 (PR #2). */
 export function ReviewBadge({ source, size = 'md' }: { source: ResultSource; size?: 'sm' | 'md' }) {
+  if (source !== 'library') return null;
   const pad = size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1 text-xs';
-  const iconSize = size === 'sm' ? 11 : 13;
-  if (source === 'library') {
-    return (
-      <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/40`}>
-        <ShieldCheck size={iconSize} className="shrink-0" />
-        Đã duyệt
-      </span>
-    );
-  }
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/40`}>
-      <ShieldAlert size={iconSize} className="shrink-0" />
-      Chưa duyệt
+    <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/40`}>
+      <ShieldCheck size={size === 'sm' ? 11 : 13} className="shrink-0" />
+      Đã duyệt
     </span>
   );
 }

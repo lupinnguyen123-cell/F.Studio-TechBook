@@ -254,7 +254,7 @@ export default function App() {
    *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt"). Khớp vừa/thấp → hiện gợi ý
    *    kèm nút hỏi AI.
    *  Nhánh 2: không có ứng viên / AI xác nhận không mục nào khớp → handleAnalyze (AI hỏi
-   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, nhãn "Chưa duyệt").
+   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, không gắn nhãn).
    *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để trống. */
   const handleMatch = async (descOverride?: string) => {
     // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
@@ -338,7 +338,7 @@ export default function App() {
     if (notInLibrary) await handleAnalyze(description, undefined, checkedIds);
   };
 
-  /** Nhánh 2 — AI (Gemini Flash), nhãn "Chưa duyệt". Thiếu bối cảnh thì AI hỏi lại 2–3
+  /** Nhánh 2 — AI (Gemini Flash), không gắn nhãn. Thiếu bối cảnh thì AI hỏi lại 2–3
    *  câu (hiện ô trả lời ngay dưới nút Hỏi AI); đủ rồi mới trả lời theo khuôn SOP. */
   const handleAnalyze = async (
     descOverride?: string,

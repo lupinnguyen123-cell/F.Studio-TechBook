@@ -38,7 +38,7 @@ const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ ng
 - Câu chuẩn khi gửi bảo hành: "đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý."`;
 
 function buildSystemInstruction(brandName: string, references: string, mustAnswer: boolean): string {
-  return `Bạn là chuyên gia kỹ thuật ${brandName} hỗ trợ nhân viên cửa hàng F.Studio. Thư viện đã duyệt của shop KHÔNG có mục khớp với ca này, nên bạn hỗ trợ. Câu trả lời của bạn sẽ được gắn nhãn "Chưa duyệt".
+  return `Bạn là chuyên gia kỹ thuật ${brandName} hỗ trợ nhân viên cửa hàng F.Studio. Thư viện đã duyệt của shop KHÔNG có mục khớp với ca này, nên bạn hỗ trợ.
 
 BƯỚC 1 — KIỂM TRA BỐI CẢNH. KHÔNG được đoán, KHÔNG trả lời ngay khi thiếu bối cảnh.
 Bối cảnh cần có (tùy lỗi): máy gì (đời máy), phiên bản hệ điều hành, đã thử bước nào rồi, triệu chứng cụ thể / thông báo lỗi trên màn hình (có ảnh lỗi không).

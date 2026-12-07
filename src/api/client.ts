@@ -56,7 +56,7 @@ export async function analyzeError(
   if (data?.kind === 'library' && typeof data.libraryId === 'string') {
     return { kind: 'library', libraryId: data.libraryId, source: 'library' };
   }
-  // Nhánh 2 luôn là nguồn 'ai' (Chưa duyệt) — ép lại, không tin trường source của response.
+  // Nhánh 2 luôn là nguồn 'ai' (không gắn nhãn Đã duyệt) — ép lại, không tin trường source của response.
   if (data?.kind === 'clarify' && Array.isArray(data.questions) && data.questions.length) {
     return { kind: 'clarify', questions: data.questions.map(String), round: Number(data.round) || 1, source: 'ai' };
   }

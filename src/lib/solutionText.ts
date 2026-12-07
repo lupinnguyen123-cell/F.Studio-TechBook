@@ -61,7 +61,7 @@ export function parseSop(solution: string): SopSolution | null {
   };
 }
 
-// Câu trả lời của AI (nhánh 2, "Chưa duyệt") có thêm khối nguồn tham chiếu ĐỨNG TRƯỚC
+// Câu trả lời của AI (nhánh 2) có thêm khối nguồn tham chiếu ĐỨNG TRƯỚC
 // khuôn SOP. SOP_REGEX không neo đầu chuỗi nên parseSop vẫn đọc được phần còn lại.
 export const SOURCES_MARKER = '📚 NGUỒN THAM CHIẾU:';
 

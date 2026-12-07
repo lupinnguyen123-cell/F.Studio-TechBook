@@ -89,3 +89,12 @@ test('analyze: câu mơ hồ không bị ép vào mục thư viện', async () =
     assert.equal(findStrongLibraryMatch(q, lib), null, q);
   }
 });
+
+test('bỏ hẳn nhãn "Chưa duyệt" (chốt 07/12/2026, PR #2): AI không có nhãn, chỉ thư viện có "Đã duyệt"', async () => {
+  const { ReviewBadge } = await import('../src/components/ResultTrust');
+  assert.equal(ReviewBadge({ source: 'ai' }), null);
+  assert.ok(JSON.stringify(ReviewBadge({ source: 'library' })).includes('Đã duyệt'));
+  const { buildFeedbackBatch } = await import('../src/lib/feedbackBatch');
+  const batch = buildFeedbackBatch([{ id: '1', timestamp: 0, brandId: 'Apple', description: 'x', source: 'ai', result: 'r', outcome: 'resolved' }]);
+  assert.ok(!JSON.stringify(batch).includes('Chưa duyệt'));
+});
