@@ -22,7 +22,7 @@ import {
   ListChecks,
   Trash2,
 } from 'lucide-react';
-import { BRANDS } from '../constants';
+import { VISIBLE_BRANDS } from '../constants';
 import { Brand, BrandDetail, ClarifyState, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import { DemoGuideSection } from './DemoGuideSection';
@@ -177,7 +177,7 @@ export function DetailView({
           <ChevronLeft size={20} />
         </button>
         <div className="flex px-2 gap-2 overflow-x-auto no-scrollbar flex-1">
-          {BRANDS.map((brand) => (
+          {VISIBLE_BRANDS.map((brand) => (
             <button
               key={brand.id}
               onClick={() => onSelectTab(brand.id)}

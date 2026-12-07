@@ -6,7 +6,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { BRANDS } from './constants';
+import { BRANDS, HIDDEN_BRANDS, VISIBLE_BRANDS } from './constants';
 import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
 import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, matchLibrary, setAccessCode } from './api/client';
 import { AccessCodeDialog } from './components/AccessCodeDialog';
@@ -144,9 +144,11 @@ export default function App() {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   const filteredHistory = useMemo(() => {
-    if (!historySearchTerm.trim()) return history;
+    // Ca cũ của hãng đang ẩn (HIDDEN_BRANDS) chỉ ẩn khỏi danh sách, vẫn còn trong lưu trữ.
+    const visible = history.filter((item) => !HIDDEN_BRANDS.includes(item.brandId));
+    if (!historySearchTerm.trim()) return visible;
     const term = historySearchTerm.toLowerCase();
-    return history.filter((item) => {
+    return visible.filter((item) => {
       const brand = BRANDS.find((b) => b.id === item.brandId);
       return (
         item.description.toLowerCase().includes(term) ||
@@ -157,7 +159,7 @@ export default function App() {
   }, [history, historySearchTerm]);
 
   const filteredLibrary = useMemo<LibraryEntry[]>(() => {
-    const allItems: LibraryEntry[] = BRANDS.flatMap((brand) =>
+    const allItems: LibraryEntry[] = VISIBLE_BRANDS.flatMap((brand) =>
       (brand.library || []).map((item) => ({ ...item, brandName: brand.name, brandColor: brand.accentColor, brandId: brand.id }))
     );
     const term = librarySearchTerm.trim();
@@ -167,7 +169,7 @@ export default function App() {
     // findLibraryMatches chỉ chấm điểm trên keywords/symptom/diagnosis+solution,
     // KHÔNG có brandName trong phạm vi chấm điểm.
     const normalizedTerm = normalize(term);
-    const matchedBrand = BRANDS.find((b) => normalize(b.name) === normalizedTerm);
+    const matchedBrand = VISIBLE_BRANDS.find((b) => normalize(b.name) === normalizedTerm);
     if (matchedBrand) return allItems.filter((item) => item.brandId === matchedBrand.id);
 
     // Trang Thư viện chỉ giữ mục chứa đủ mọi từ đã gõ (filterLibrary), không dùng thẳng

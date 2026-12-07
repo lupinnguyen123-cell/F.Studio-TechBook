@@ -1,4 +1,4 @@
-import { BrandDetail } from './types';
+import { Brand, BrandDetail } from './types';
 
 export const BRANDS: BrandDetail[] = [
   {
@@ -2585,3 +2585,11 @@ export const BRANDS: BrandDetail[] = [
     ]
   }
 ];
+
+// Tạm ẩn khỏi giao diện để tập trung cho Apple (Trung chốt 07/12/2026). Dữ liệu
+// Garmin/Android vẫn giữ nguyên trong BRANDS (check-sync, server vẫn đọc được);
+// muốn hiện lại thì xóa hãng khỏi danh sách này.
+export const HIDDEN_BRANDS: Brand[] = ['Garmin', 'Android'];
+
+/** Các hãng hiện trên giao diện (Trang chủ, tab hãng, Thư viện, tìm kiếm). */
+export const VISIBLE_BRANDS: BrandDetail[] = BRANDS.filter((b) => !HIDDEN_BRANDS.includes(b.id));

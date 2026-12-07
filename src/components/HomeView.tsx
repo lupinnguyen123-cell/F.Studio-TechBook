@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Search, Wrench, X, Info } from 'lucide-react';
-import { BRANDS } from '../constants';
+import { VISIBLE_BRANDS } from '../constants';
 import { Brand, LibraryEntry } from '../types';
 import { BrandCard } from './BrandCard';
 import { normalize } from '../lib/searchLibrary';
@@ -11,7 +11,7 @@ const MAX_SEARCH_RESULTS = 9;
 const toSearchKey = (text: string) => normalize(text).replace(/\s+/g, '');
 
 function toLibraryEntries(pickPerBrand: (items: LibraryEntry[]) => LibraryEntry[]): LibraryEntry[] {
-  return BRANDS.flatMap((b) =>
+  return VISIBLE_BRANDS.flatMap((b) =>
     pickPerBrand(
       (b.library || []).map((item) => ({ ...item, brandId: b.id, brandName: b.name, brandColor: b.accentColor }))
     )
@@ -39,7 +39,7 @@ export function HomeView({
   const isSearching = searchTerm.length > 0;
   const matches = (text: string) => toSearchKey(text).includes(searchTerm);
 
-  const filteredBrands = BRANDS.filter((b) => matches(b.name) || matches(b.subtitle));
+  const filteredBrands = VISIBLE_BRANDS.filter((b) => matches(b.name) || matches(b.subtitle));
 
   // Không tìm kiếm: giữ hành vi cũ (3 mục đầu mỗi hãng làm gợi ý nhanh).
   // Đang tìm kiếm: lọc trên TOÀN BỘ thư viện của mọi hãng (khớp symptom/diagnosis/
