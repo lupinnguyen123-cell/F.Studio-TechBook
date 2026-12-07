@@ -1,37 +1,18 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, ShieldCheck, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
+import { ShieldCheck, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 import { ResultSource } from '../types';
 import type { FeedbackOutcome } from '../hooks/useFeedback';
 
-export const UNVERIFIED_WARNING =
-  'Nội dung do AI tự viết, chưa có trong thư viện đã duyệt — kiểm tra lại trước khi làm theo, không làm theo bước rủi ro.';
-
-/** Nhãn độ tin cậy của 1 kết quả, theo đúng nguồn server trả về. */
+/** Nhãn "Đã duyệt" cho kết quả lấy từ thư viện. Kết quả do AI tự xử lý không gắn nhãn
+ *  (Trung yêu cầu bỏ nhãn "Chưa duyệt" 07/12/2026 — tiêu đề "Kết quả từ AI" đã đủ phân biệt). */
 export function ReviewBadge({ source, size = 'md' }: { source: ResultSource; size?: 'sm' | 'md' }) {
-  const pad = size === 'sm' ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]';
-  if (source === 'library') {
-    return (
-      <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/40`}>
-        <ShieldCheck size={size === 'sm' ? 11 : 13} className="shrink-0" />
-        Đã duyệt
-      </span>
-    );
-  }
+  if (source !== 'library') return null;
+  const pad = size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1 text-xs';
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-amber-500 text-white border-amber-600`}>
-      <AlertTriangle size={size === 'sm' ? 11 : 13} className="shrink-0" />
-      Chưa duyệt
+    <span className={`inline-flex items-center gap-1 rounded-md border font-bold uppercase tracking-widest ${pad} bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/40`}>
+      <ShieldCheck size={size === 'sm' ? 11 : 13} className="shrink-0" />
+      Đã duyệt
     </span>
-  );
-}
-
-/** Dòng cảnh báo bắt buộc đi kèm mọi kết quả "Chưa duyệt". */
-export function UnverifiedWarning() {
-  return (
-    <div role="alert" className="flex items-start gap-2 p-3 rounded-lg border-2 border-amber-500/60 bg-amber-500/10">
-      <AlertTriangle size={16} className="text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
-      <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">{UNVERIFIED_WARNING}</p>
-    </div>
   );
 }
 
@@ -62,7 +43,7 @@ export function FeedbackButtons({
 
   return (
     <div className="space-y-2">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-500 text-center">
+      <p className="text-xs font-bold text-[#6e6e73] dark:text-slate-400 text-center">
         Làm theo xong, máy khách thế nào?
       </p>
       <div className="flex gap-2">

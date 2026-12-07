@@ -72,20 +72,16 @@ export function HomeView({
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">Sổ tay kỹ thuật</h2>
-          <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Chọn thương hiệu để xem tài liệu hướng dẫn</p>
+          <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Chọn hãng hoặc tìm lỗi</p>
         </div>
-        {/* Nền/viền cũng phải đổi theo trạng thái: trước đây hardcode emerald nên khi
-            mất kết nối vẫn ra nền xanh kèm chữ đỏ, nhìn mâu thuẫn. */}
-        <div
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${
-            isConnected ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-red-500/10 border-red-500/20'
-          }`}
-        >
-          <div className={`size-1.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
-          <span className={`text-[10px] font-bold uppercase tracking-widest ${isConnected ? 'text-emerald-500' : 'text-red-500'}`}>
-            {isConnected ? 'Đã kết nối máy chủ' : 'Mất kết nối'}
-          </span>
-        </div>
+        {/* Chỉ báo khi MẤT kết nối — lúc bình thường nhân viên không cần biết trạng thái
+            máy chủ (Trung duyệt bỏ huy hiệu "Đã kết nối máy chủ" 07/12/2026). */}
+        {!isConnected && (
+          <div role="status" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border bg-red-500/10 border-red-500/20 shrink-0">
+            <div className="size-1.5 rounded-full bg-red-500" />
+            <span className="text-xs font-bold text-red-500">Mất kết nối</span>
+          </div>
+        )}
       </div>
 
       <div className="space-y-4">
@@ -95,13 +91,14 @@ export function HomeView({
             type="text"
             value={docSearchTerm}
             onChange={(e) => onDocSearchChange(e.target.value)}
-            placeholder="Tìm kiếm thương hiệu hoặc lỗi thường gặp..."
-            className="w-full bg-[#f5f5f7] dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl py-3 pl-10 pr-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#137fec]/50 focus:border-transparent transition-all"
+            placeholder="Tìm lỗi, ví dụ: mất Face ID"
+            className="w-full bg-[#f5f5f7] dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl py-3 pl-10 pr-11 text-base text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#137fec]/50 focus:border-transparent transition-all"
           />
           {docSearchTerm && (
             <button
               onClick={() => onDocSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6e6e73] dark:text-slate-500 hover:text-[#1d1d1f] dark:hover:text-slate-300"
+              aria-label="Xóa từ khóa"
+              className="absolute right-0 top-1/2 size-11 flex items-center justify-center -translate-y-1/2 text-[#6e6e73] dark:text-slate-500 hover:text-[#1d1d1f] dark:hover:text-slate-300"
             >
               <X size={16} />
             </button>
@@ -117,7 +114,7 @@ export function HomeView({
             </div>
             <button
               onClick={onShowLibrary}
-              className="text-[10px] font-bold text-blue-500 uppercase tracking-widest hover:underline"
+              className="min-h-[44px] px-3 text-sm font-bold text-blue-500 hover:underline"
             >
               Mở Thư viện kỹ thuật
             </button>
@@ -125,7 +122,7 @@ export function HomeView({
         ) : (
           <>
             {filteredBrands.length > 0 && (
-              <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 grid-cols-3">
                 {filteredBrands.map((brand) => (
                   <BrandCard key={brand.id} brand={brand} onOpen={() => onOpenBrand(brand.id)} />
                 ))}
@@ -134,13 +131,13 @@ export function HomeView({
 
             {/* Common Errors Section */}
             {quickAccessItems.length > 0 && (
-              <section className="space-y-4 pt-4">
+              <section className="space-y-3 pt-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold tracking-tight flex items-center gap-2">
+                  <h3 className="text-lg font-bold tracking-tight flex items-center gap-2">
                     <Wrench size={20} className="text-blue-500" />
                     {isSearching ? `Lỗi khớp với "${docSearchTerm.trim()}"` : 'Lỗi thường gặp'}
                   </h3>
-                  <button onClick={onShowLibrary} className="text-[10px] font-bold text-blue-500 uppercase tracking-widest hover:underline">
+                  <button onClick={onShowLibrary} className="min-h-[44px] px-2 -mr-2 text-sm font-bold text-blue-500 hover:underline">
                     Xem tất cả
                   </button>
                 </div>
@@ -149,16 +146,16 @@ export function HomeView({
                     <button
                       key={item.id}
                       onClick={() => onQuickAccess(item)}
-                      className="text-left bg-white dark:bg-slate-900/40 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 shadow-sm dark:shadow-none hover:border-blue-500/50 transition-all group"
+                      className="text-left min-h-[56px] bg-white dark:bg-slate-900/40 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 shadow-sm dark:shadow-none hover:border-blue-500/50 transition-all group"
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span
-                          className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded"
+                          className="text-[11px] font-bold px-1.5 py-0.5 rounded"
                           style={{ backgroundColor: `${item.brandColor}22`, color: item.brandColor }}
                         >
                           {item.brandName}
                         </span>
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-500">
+                        <span className="text-[11px] font-bold text-[#6e6e73] dark:text-slate-400">
                           {item.device}
                         </span>
                       </div>

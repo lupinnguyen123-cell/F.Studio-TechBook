@@ -41,12 +41,12 @@ export function HistoryView({
       <div className="sticky top-0 z-50 bg-white dark:bg-[#101922] border-b border-[#d2d2d7] dark:border-slate-800 px-4 pt-4 pb-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button onClick={onBack} className="p-2 -ml-2 rounded-full hover:bg-[#f5f5f7] dark:hover:bg-slate-800 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-100 transition-colors">
+          <button onClick={onBack} aria-label="Quay lại" className="size-11 -ml-2 flex items-center justify-center shrink-0 rounded-full hover:bg-[#f5f5f7] dark:hover:bg-slate-800 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-100 transition-colors">
             <ChevronLeft size={24} />
           </button>
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold">Lịch sử Chẩn đoán</h2>
-            <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Xem lại các ca phân tích lỗi gần đây</p>
+            <h2 className="text-2xl font-bold">Lịch sử</h2>
+            <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Các ca đã hỏi AI gần đây</p>
           </div>
         </div>
         {history.length > 0 && (
@@ -56,8 +56,9 @@ export function HistoryView({
                 onClearHistory();
               }
             }}
-            className="p-2 text-[#6e6e73] dark:text-slate-500 hover:text-red-400 transition-colors"
+            className="size-11 flex items-center justify-center rounded-full text-[#6e6e73] dark:text-slate-500 hover:text-red-400 transition-colors"
             title="Xóa lịch sử"
+            aria-label="Xóa toàn bộ lịch sử"
           >
             <Trash2 size={20} />
           </button>
@@ -87,7 +88,7 @@ export function HistoryView({
             value={historySearchTerm}
             onChange={(e) => onHistorySearchChange(e.target.value)}
             placeholder="Tìm kiếm trong lịch sử..."
-            className="w-full bg-[#f5f5f7] dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl py-3 pl-10 pr-4 text-sm text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#137fec]/50 focus:border-transparent transition-all"
+            className="w-full bg-[#f5f5f7] dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl py-3 pl-10 pr-4 text-base text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#137fec]/50 focus:border-transparent transition-all"
           />
           {historySearchTerm && (
             <button
@@ -133,14 +134,16 @@ export function HistoryView({
                         </div>
                         <div>
                           <h4 className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200">{brand?.name}</h4>
-                          <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 uppercase tracking-widest font-bold">
+                          <p className="text-xs text-[#6e6e73] dark:text-slate-500">
                             {new Date(item.timestamp).toLocaleString('vi-VN')}
                           </p>
                         </div>
                       </div>
                       <button
                         onClick={() => onRemoveItem(item.id)}
-                        className="p-1.5 text-[#6e6e73] dark:text-slate-600 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
+                        aria-label="Xóa mục này"
+                        title="Xóa mục này"
+                        className="size-11 -mr-2 flex items-center justify-center text-[#6e6e73] dark:text-slate-600 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -149,20 +152,20 @@ export function HistoryView({
                       <div className="bg-[#f5f5f7] dark:bg-slate-800/20 rounded-lg p-3 border border-[#d2d2d7] dark:border-slate-800/50">
                         <div className="flex items-center gap-2 mb-1.5">
                           <AlertCircle size={12} className="text-[#6e6e73] dark:text-slate-500" />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-500">Mô tả lỗi</span>
+                          <span className="text-xs font-bold text-[#6e6e73] dark:text-slate-500">Mô tả lỗi</span>
                         </div>
-                        <p className="text-xs text-[#1d1d1f] dark:text-slate-300 line-clamp-2 italic">"{item.description}"</p>
+                        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 line-clamp-2 italic">"{item.description}"</p>
                       </div>
                       <div className="bg-[#f5f5f7] dark:bg-slate-800/30 rounded-xl p-3 border border-[#d2d2d7] dark:border-slate-800/50 flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <Sparkles size={12} style={{ color: brand?.accentColor }} />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-500">Kết quả AI</span>
+                          <span className="text-xs font-bold text-[#6e6e73] dark:text-slate-500">Kết quả AI</span>
                         </div>
-                        <p className="text-xs text-[#6e6e73] dark:text-slate-400 line-clamp-4 leading-relaxed">{item.result}</p>
+                        <p className="text-sm text-[#6e6e73] dark:text-slate-400 line-clamp-3 leading-relaxed">{item.result}</p>
                       </div>
                       <button
                         onClick={() => onOpenItem(item)}
-                        className="w-full py-2.5 bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 text-[#1d1d1f] dark:text-slate-300 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-2 mt-auto"
+                        className="w-full min-h-[44px] bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 text-[#1d1d1f] dark:text-slate-300 text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 mt-auto"
                       >
                         <ExternalLink size={14} />
                         Xem chi tiết

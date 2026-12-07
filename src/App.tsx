@@ -244,7 +244,7 @@ export default function App() {
     const library = currentBrand.library || [];
 
     // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
-    // không gọi /api/match, chuyển thẳng /api/analyze (kết quả gắn nhãn "Chưa duyệt").
+    // không gọi /api/match, chuyển thẳng /api/analyze để AI tự xử lý.
     if (!findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).length) {
       setMatchPanels((prev) => ({ ...prev, [bid]: null }));
       await handleAnalyze(description);
@@ -259,11 +259,19 @@ export default function App() {
         .map((m) => library.find((item) => item.id === m.id))
         .filter((item): item is KnowledgeItem => Boolean(item));
 
+    // AI đối chiếu xong mà thư viện không có mục khớp → chuyển ngay cho AI tự xử lý
+    // (/api/analyze), không bắt nhân viên bấm thêm bước nào.
+    const hasLibraryResult = (res: MatchResponse) => res.verdict !== 'none' && buildItems(res).length > 0;
+
     const cacheKey = `${bid}|${normalize(description.trim())}`;
     const cached = matchCacheRef.current.get(cacheKey);
     if (cached) {
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: cached, items: buildItems(cached) } }));
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
+      if (!hasLibraryResult(cached)) {
+        await handleAnalyze(description);
+        return;
+      }
+      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: cached, items: buildItems(cached) } }));
       return;
     }
 
@@ -274,10 +282,15 @@ export default function App() {
     // (15 giây cũ cắt mất 3/7 lượt). Hết giờ vẫn tự hạ về kết quả thư viện bên dưới.
     const timer = setTimeout(() => controller.abort(), 25000);
 
+    let notInLibrary = false;
     try {
       const response = await matchLibrary(bid, description, controller.signal);
       matchCacheRef.current.set(cacheKey, response);
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: buildItems(response) } }));
+      if (hasLibraryResult(response)) {
+        setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: buildItems(response) } }));
+      } else {
+        notInLibrary = true;
+      }
     } catch (error: any) {
       const reason: 'rate_limit' | 'unavailable' =
         error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
@@ -289,6 +302,9 @@ export default function App() {
       clearTimeout(timer);
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
     }
+
+    // Gọi sau finally để nhãn "Đang hỏi AI..." và timer của bước đối chiếu đã được dọn.
+    if (notInLibrary) await handleAnalyze(description);
   };
 
   const handleAnalyze = async (descOverride?: string) => {
@@ -439,14 +455,6 @@ export default function App() {
     setIsResultModalOpen(true);
   };
 
-  const handleOpenLibraryEntry = (item: LibraryEntry) => {
-    clearImageFor(item.brandId);
-    setCurrentBrandId(item.brandId);
-    setActiveTab(item.brandId);
-    setView('docs');
-    setErrorDescriptions((prev) => ({ ...prev, [item.brandId]: item.symptom }));
-  };
-
   const handleUseLibrarySolution = (item: { id?: string; solution: string; device?: string }) => {
     if (!currentBrand) return;
     setResultLibraryIds((prev) => ({ ...prev, [currentBrand.id]: item.id }));
@@ -559,7 +567,7 @@ export default function App() {
                 librarySearchTerm={librarySearchTerm}
                 onLibrarySearchChange={setLibrarySearchTerm}
                 onBack={() => setView('docs')}
-                onOpenEntry={handleOpenLibraryEntry}
+                onOpenEntry={handleQuickAccess}
                 onAskAI={handleAskAI}
               />
             ) : (
