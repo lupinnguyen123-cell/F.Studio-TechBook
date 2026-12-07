@@ -4,7 +4,6 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import path from "path";
-import fs from "fs";
 import { fileURLToPath } from "url";
 import compression from "compression";
 import { analyzeWithGemini } from "./src/server/geminiAnalysis";
@@ -138,26 +137,6 @@ async function startServer() {
       return res.status(result.status).json({ error: result.error });
     }
     res.json(result.data);
-  });
-
-  app.get(["/api/download-zip", "/so-tay-ky-thuat.zip"], (req, res) => {
-    const publicZip = path.join(process.cwd(), "public", "so-tay-ky-thuat.zip");
-    const distZip = path.join(process.cwd(), "dist", "so-tay-ky-thuat.zip");
-    
-    let zipPath: string | null = null;
-    if (fs.existsSync(publicZip)) {
-      zipPath = publicZip;
-    } else if (fs.existsSync(distZip)) {
-      zipPath = distZip;
-    }
-
-    if (zipPath) {
-      res.setHeader("Content-Type", "application/zip");
-      res.setHeader("Content-Disposition", 'attachment; filename="so-tay-ky-thuat.zip"');
-      res.sendFile(zipPath);
-    } else {
-      res.status(404).send("File ZIP không tồn tại");
-    }
   });
 
   // Vite middleware for development
