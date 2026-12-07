@@ -72,10 +72,10 @@ export function HistoryView({
           onClick={onExportFeedback}
           disabled={feedbackBatchCount === 0}
           className="mt-3 w-full min-h-[40px] flex items-center justify-center gap-2 rounded-xl border border-[#d2d2d7] dark:border-slate-700 text-xs font-bold text-[#1d1d1f] dark:text-slate-200 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
-          title="Tải file batch.json gửi người duyệt thư viện"
+          title="Tải file batch.json gửi người duyệt thư viện: ca AI bấm Hết lỗi và ca thư viện bấm Không hết lỗi"
         >
           <Download size={14} />
-          Xuất batch.json ({feedbackBatchCount} ca cần duyệt / {feedbackCount} phản hồi)
+          Xuất danh sách chờ duyệt ({feedbackBatchCount} ca / {feedbackCount} phản hồi)
         </button>
       )}
 

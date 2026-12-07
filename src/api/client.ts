@@ -1,15 +1,16 @@
-import { AnalyzeResponse, Brand, MatchResponse } from '../types';
+import { AnalyzeResponse, Brand, Clarification, MatchResponse } from '../types';
 
 export async function analyzeError(
   brandId: Brand,
   errorDescription: string,
   signal?: AbortSignal,
-  image?: string
+  image?: string,
+  clarify?: { clarifications: Clarification[]; round: number }
 ): Promise<AnalyzeResponse> {
   const res = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(image ? { brandId, errorDescription, image } : { brandId, errorDescription }),
+    body: JSON.stringify({ brandId, errorDescription, ...(image ? { image } : {}), ...(clarify ?? {}) }),
     signal,
   });
 
@@ -19,9 +20,11 @@ export async function analyzeError(
     throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status);
   }
 
-  // Server luôn trả source: 'ai' cho luồng này — vẫn ép lại để kết quả AI
-  // không bao giờ bị mất nếu response thiếu trường.
-  return { result: String(data.result ?? ''), source: 'ai' };
+  // Nhánh 2 luôn là nguồn 'ai' (Chưa duyệt) — ép lại, không tin trường source của response.
+  if (data?.kind === 'clarify' && Array.isArray(data.questions) && data.questions.length) {
+    return { kind: 'clarify', questions: data.questions.map(String), round: Number(data.round) || 1, source: 'ai' };
+  }
+  return { kind: 'answer', result: String(data?.result ?? ''), source: 'ai' };
 }
 
 export async function getHealth(): Promise<{ status: string; aiConfigured: boolean }> {

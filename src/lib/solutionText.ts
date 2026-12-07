@@ -61,6 +61,46 @@ export function parseSop(solution: string): SopSolution | null {
   };
 }
 
+// Câu trả lời của AI (nhánh 2, "Chưa duyệt") có thêm khối nguồn tham chiếu ĐỨNG TRƯỚC
+// khuôn SOP. SOP_REGEX không neo đầu chuỗi nên parseSop vẫn đọc được phần còn lại.
+export const SOURCES_MARKER = '📚 NGUỒN THAM CHIẾU:';
+
+/** Lấy danh sách nguồn tham chiếu (mỗi dòng "- ...") nếu có. */
+export function extractSources(solution: string): string[] {
+  const start = solution.indexOf(SOURCES_MARKER);
+  if (start === -1) return [];
+  const end = solution.indexOf(SOP_MARKERS.quickCheck, start);
+  const block = solution.slice(start + SOURCES_MARKER.length, end === -1 ? undefined : end);
+  return block
+    .split('\n')
+    .map((l) => l.replace(/^\s*-\s*/, '').trim())
+    .filter(Boolean);
+}
+
+/** Dựng chuỗi lời giải đúng khuôn SOP 6 phần (kèm nguồn nếu có) — dùng cho câu trả lời
+ *  AI, để hiển thị cùng 1 khuôn với thư viện. */
+export function buildSopSolution(p: {
+  sources?: string[];
+  quickCheck: string;
+  steps: string[];
+  ifStill: string[];
+  escalate: string;
+  doNot: string;
+  say: string;
+}): string {
+  const numbered = (xs: string[]) => xs.map((s, i) => `${i + 1}. ${s.trim()}`).join('\n');
+  const parts = [
+    `${SOP_MARKERS.quickCheck} ${p.quickCheck.trim()}`,
+    `${SOP_MARKERS.steps}\n${numbered(p.steps)}`,
+    `${SOP_MARKERS.ifStill}\n${numbered(p.ifStill)}`,
+    `${SOP_MARKERS.escalate} ${p.escalate.trim()}`,
+    `${SOP_MARKERS.doNot} ${p.doNot.trim()}`,
+    `${SOP_MARKERS.say} "${unquote(p.say)}"`,
+  ];
+  if (p.sources?.length) parts.unshift(`${SOURCES_MARKER}\n${p.sources.map((s) => `- ${s.trim()}`).join('\n')}`);
+  return parts.join('\n\n');
+}
+
 export function isSopSolution(solution: string): boolean {
   return parseSop(solution) !== null;
 }

@@ -16,17 +16,18 @@ export interface BatchDraft {
   _thoi_gian: string;
 }
 
-/** Ca nào cần người duyệt xem để thành mục mới / sửa mục cũ:
- *  - mọi ca "Không hết lỗi" (thư viện chưa đủ hoặc AI sai);
- *  - ca AI tự viết mà "Hết lỗi" (đáp án đúng nhưng chưa có trong thư viện).
- *  Ca thư viện + "Hết lỗi" không cần làm gì → không xuất. */
+/** DANH SÁCH CHỜ DUYỆT (luồng 2 nhánh, 12/2026):
+ *  - Nhánh 2 (AI, "Chưa duyệt") + "Hết lỗi": đáp án đã làm được ngoài thực tế nhưng chưa
+ *    có trong thư viện → chờ Trung duyệt rồi mới viết thành mục mới. KHÔNG tự vào thư viện.
+ *  - Nhánh 1 (thư viện) + "Không hết lỗi": mục đã duyệt chưa đủ → chờ Trung xem để sửa mục.
+ *  Ca AI + "Không hết lỗi" (AI trả lời sai) và ca thư viện + "Hết lỗi" không xuất. */
 export function needsReview(r: FeedbackRecord): boolean {
-  return r.outcome === 'unresolved' || r.source === 'ai';
+  return (r.source === 'ai' && r.outcome === 'resolved') || (r.source === 'library' && r.outcome === 'unresolved');
 }
 
 /** Cố tình để trống diagnosis/keywords (và device khi là kết quả AI): người duyệt
- *  phải tự viết lại theo khuôn 5 phần — `library_sync.py check` sẽ báo LỖI cho tới khi
- *  điền đủ, nên không có cách nào đưa nguyên văn nháp chưa duyệt vào thư viện. */
+ *  phải tự rà và điền theo khuôn SOP 6 phần — `library_sync.py check` sẽ báo LỖI cho tới
+ *  khi điền đủ, nên không có cách nào đưa nguyên văn nháp chưa duyệt vào thư viện. */
 export function buildFeedbackBatch(records: FeedbackRecord[]): BatchDraft[] {
   return records.filter(needsReview).map((r) => ({
     device: r.source === 'library' ? r.device || '' : '',

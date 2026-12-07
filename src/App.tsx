@@ -7,7 +7,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { BRANDS } from './constants';
-import { Brand, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
+import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
 import { ApiError, analyzeError, describeImage, getHealth, matchLibrary } from './api/client';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
@@ -49,6 +49,10 @@ export default function App() {
   // Panel kết quả của luồng "AI chọn mục thư viện" (/api/match), tách khỏi
   // analysisResults của luồng AI tự do (/api/analyze) để 2 luồng không đè nhau.
   const [matchPanels, setMatchPanels] = useState<Record<string, MatchPanelState | null>>({});
+  // Nhánh 2: AI đang chờ nhân viên trả lời câu hỏi bổ sung (thiếu bối cảnh).
+  const [clarifyStates, setClarifyStates] = useState<Record<string, ClarifyState | null>>({});
+  // Mô tả kèm hỏi–đáp của câu trả lời AI đang xem — để phản hồi "Hết lỗi" ghi đủ bối cảnh.
+  const [analyzedDescriptions, setAnalyzedDescriptions] = useState<Record<string, string>>({});
   // Cache trong phiên: hỏi lại đúng mô tả cũ thì không tốn thêm lượt gọi AI — quan
   // trọng vì gói miễn phí giới hạn số lượt/phút cho toàn dự án (dùng chung mọi shop).
   const matchCacheRef = useRef(new Map<string, MatchResponse>());
@@ -170,6 +174,7 @@ export default function App() {
   const attachedImage = attachedImages[currentBrand?.id || ''] ?? null;
   const isReadingImage = imagePhase[currentBrand?.id || ''] === 'reading';
   const imageError = imageErrors[currentBrand?.id || ''] ?? null;
+  const clarifyState = clarifyStates[currentBrand?.id || ''] ?? null;
 
   const dynamicWarnings = useMemo(() => {
     if (!currentBrand || !currentBrand.dynamicWarnings || !errorDescription) return [];
@@ -215,6 +220,7 @@ export default function App() {
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
     setAttachedImages((prev) => ({ ...prev, [bid]: null }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setIsResultModalOpen(false);
@@ -229,9 +235,13 @@ export default function App() {
     setIsResultModalOpen(false);
   };
 
-  /** Luồng mới: AI CHỌN mục trong thư viện đã duyệt (không tự viết nội dung xử lý).
-   *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để
-   *  trống màn hình, kể cả khi hết hạn mức AI. Không ghi lịch sử, không tự mở modal. */
+  /** Luồng 2 nhánh — THƯ VIỆN TRƯỚC, AI SAU.
+   *  Nhánh 1: tìm trên máy → Gemini chỉ CHỌN id trong top ứng viên (không viết lại chữ).
+   *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt"). Khớp vừa/thấp → hiện gợi ý
+   *    kèm nút hỏi AI.
+   *  Nhánh 2: không có ứng viên / AI xác nhận không mục nào khớp → handleAnalyze (AI hỏi
+   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, nhãn "Chưa duyệt").
+   *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để trống. */
   const handleMatch = async (descOverride?: string) => {
     // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
     const description = descOverride ?? errorDescription;
@@ -239,6 +249,7 @@ export default function App() {
 
     const bid = currentBrand.id;
     const library = currentBrand.library || [];
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
 
     // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
     // không gọi /api/match, chuyển thẳng /api/analyze để AI tự xử lý.
@@ -260,6 +271,13 @@ export default function App() {
     // (/api/analyze), không bắt nhân viên bấm thêm bước nào.
     const hasLibraryResult = (res: MatchResponse) => res.verdict !== 'none' && buildItems(res).length > 0;
 
+    // Nhánh 1: khớp cao → mở thẳng nguyên văn mục số 1 (không qua AI viết lại).
+    const showLibrary = (res: MatchResponse) => {
+      const items = buildItems(res);
+      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: res, items } }));
+      if (res.matches[0]?.confidence === 'high' && items[0]) handleUseLibrarySolution(items[0]);
+    };
+
     const cacheKey = `${bid}|${normalize(description.trim())}`;
     const cached = matchCacheRef.current.get(cacheKey);
     if (cached) {
@@ -268,7 +286,7 @@ export default function App() {
         await handleAnalyze(description);
         return;
       }
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: cached, items: buildItems(cached) } }));
+      showLibrary(cached);
       return;
     }
 
@@ -284,7 +302,7 @@ export default function App() {
       const response = await matchLibrary(bid, description, controller.signal);
       matchCacheRef.current.set(cacheKey, response);
       if (hasLibraryResult(response)) {
-        setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: buildItems(response) } }));
+        showLibrary(response);
       } else {
         notInLibrary = true;
       }
@@ -304,7 +322,9 @@ export default function App() {
     if (notInLibrary) await handleAnalyze(description);
   };
 
-  const handleAnalyze = async (descOverride?: string) => {
+  /** Nhánh 2 — AI (Gemini Flash), nhãn "Chưa duyệt". Thiếu bối cảnh thì AI hỏi lại 2–3
+   *  câu (hiện ô trả lời ngay dưới nút Hỏi AI); đủ rồi mới trả lời theo khuôn SOP. */
+  const handleAnalyze = async (descOverride?: string, clarify?: { clarifications: Clarification[]; round: number }) => {
     const description = descOverride ?? errorDescription;
     if (!description.trim() || !currentBrand) return;
 
@@ -312,23 +332,35 @@ export default function App() {
     const library = currentBrand.library || [];
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
     setAnalysisResults((prev) => ({ ...prev, [bid]: null }));
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
     // Kết quả AI không có thiết bị xác định trước — xóa badge thiết bị cũ (nếu trước đó
     // đang xem 1 mục thư viện) để không gắn nhầm thiết bị cũ vào câu trả lời AI.
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
 
-    // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Đo thật:
-    // analyze mất 8–10 giây — 25 giây đủ rộng. Dựng tay vì AbortSignal.timeout() chưa
-    // có trên Safari/iOS cũ.
+    // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Dựng tay vì
+    // AbortSignal.timeout() chưa có trên Safari/iOS cũ.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64);
-      setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
-      setResultSources((prev) => ({ ...prev, [bid]: response.source }));
-      setIsResultModalOpen(true);
-      addHistoryItem({ brandId: bid, description, result: response.result });
+      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64, clarify);
+      if (response.kind === 'clarify') {
+        setClarifyStates((prev) => ({
+          ...prev,
+          [bid]: { description, questions: response.questions, round: response.round, previous: clarify?.clarifications ?? [] },
+        }));
+      } else {
+        // Lưu kèm phần hỏi–đáp để người duyệt biết bối cảnh đầy đủ của ca.
+        const fullDescription = clarify?.clarifications.length
+          ? `${description}\n${clarify.clarifications.map((c) => `- ${c.question} → ${c.answer}`).join('\n')}`
+          : description;
+        setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
+        setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
+        setAnalyzedDescriptions((prev) => ({ ...prev, [bid]: fullDescription }));
+        setIsResultModalOpen(true);
+        addHistoryItem({ brandId: bid, description: fullDescription, result: response.result });
+      }
     } catch (error: any) {
       // Lỗi/hết lượt/quá giờ: KHÔNG mở modal "kết quả AI" chứa câu báo lỗi — hạ về tìm
       // kiếm thư viện như luồng /api/match, nhân viên vẫn tra cứu được.
@@ -342,6 +374,18 @@ export default function App() {
       clearTimeout(timer);
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
     }
+  };
+
+  /** Nhân viên trả lời câu hỏi bổ sung của AI → gửi lại kèm toàn bộ hỏi–đáp. */
+  const handleSubmitClarify = async (answers: string[]) => {
+    if (!currentBrand) return;
+    const state = clarifyStates[currentBrand.id];
+    if (!state) return;
+    const answered = state.questions
+      .map((question, i) => ({ question, answer: (answers[i] || '').trim() }))
+      .filter((c) => c.answer);
+    if (!answered.length) return;
+    await handleAnalyze(state.description, { clarifications: [...state.previous, ...answered], round: state.round });
   };
 
   /** Nút Hỏi AI ở trang chi tiết: có ảnh thì AI đọc ảnh thành chữ trước (dòng "📷 Ảnh: …"
@@ -430,7 +474,7 @@ export default function App() {
     const bid = currentBrand.id;
     addFeedback({
       brandId: bid,
-      description: errorDescription,
+      description: resultSource === 'ai' ? analyzedDescriptions[bid] || errorDescription : errorDescription,
       source: resultSource,
       libraryId: resultSource === 'library' ? resultLibraryId : undefined,
       device: resultSource === 'library' ? resultDevice : undefined,
@@ -536,6 +580,7 @@ export default function App() {
                     // hướng xử lý của lỗi cũ áp cho lỗi mới đang gõ.
                     setAnalysisResults((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                     setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
+                    setClarifyStates((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                   }}
                   // Bọc lại: onClick truyền SyntheticEvent, không được lọt vào descOverride.
                   onAnalyze={() => handleAnalyze()}
@@ -546,6 +591,8 @@ export default function App() {
                   onPickImage={handlePickImage}
                   onRemoveImage={handleRemoveImage}
                   matchPanel={matchPanels[currentBrand?.id || ''] ?? null}
+                  clarifyState={clarifyState}
+                  onSubmitClarify={handleSubmitClarify}
                   onResetAnalysis={resetAnalysis}
                   onClearResult={handleClearResult}
                   onUseLibrarySolution={handleUseLibrarySolution}

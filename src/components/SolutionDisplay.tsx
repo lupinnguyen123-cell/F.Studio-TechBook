@@ -18,8 +18,9 @@ import {
   KeyRound,
   Timer,
   RotateCcw,
+  BookOpen,
 } from 'lucide-react';
-import { SCRIPT_NOTE_MARKER, TTBH_NOTE_MARKER, parseSop, type SopSolution } from '../lib/solutionText';
+import { SCRIPT_NOTE_MARKER, TTBH_NOTE_MARKER, extractSources, parseSop, type SopSolution } from '../lib/solutionText';
 
 interface ParsedSolution {
   chanDoan: string;
@@ -238,6 +239,7 @@ function SopDisplay({
   device?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const sources = extractSources(content);
   const { main: sayMain, note: sayNote } = splitNote(sop.say, SCRIPT_NOTE_MARKER);
   const { main: escMain, note: escNote } = splitNote(sop.escalate, TTBH_NOTE_MARKER);
   const tone = ttbhTone(escMain);
@@ -260,6 +262,22 @@ function SopDisplay({
     <div className="space-y-3">
       <DeviceBadge device={device} />
       {isSafetyCritical(content) && <SafetyBanner />}
+
+      {sources.length > 0 && (
+        <div className="p-4 rounded-xl border border-[#d2d2d7] dark:border-slate-700 bg-[#f5f5f7] dark:bg-slate-800/50">
+          <div className="flex items-center gap-2 mb-2">
+            <BookOpen size={16} className="text-[#6e6e73] dark:text-slate-400 shrink-0" />
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400">
+              Nguồn tham chiếu
+            </span>
+          </div>
+          <ul className="space-y-1 list-disc pl-5 text-sm text-[#1d1d1f] dark:text-slate-300">
+            {sources.map((src, i) => (
+              <li key={i}>{src}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
         <div className="flex items-center gap-2 mb-2">

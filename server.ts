@@ -109,13 +109,12 @@ async function startServer() {
   ];
 
   app.all("/api/analyze", apiGuard("analyze"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
-    const { brandId, errorDescription, image } = req.body ?? {};
-    const result = await analyzeWithGemini(geminiApiKey, brandId, errorDescription, image);
+    const result = await analyzeWithGemini(geminiApiKey, req.body ?? {});
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });
     }
-    res.json({ result: result.result, source: result.source });
+    res.json(result.data);
   });
 
   app.all("/api/describe-image", apiGuard("describe"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {

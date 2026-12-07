@@ -23,13 +23,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { BRANDS } from '../constants';
-import { Brand, BrandDetail, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
+import { Brand, BrandDetail, ClarifyState, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import { DemoGuideSection } from './DemoGuideSection';
 import { FeedbackButtons, ReviewBadge } from './ResultTrust';
 import type { FeedbackOutcome } from '../hooks/useFeedback';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { SolutionDisplay } from './SolutionDisplay';
+import { ClarifyPanel } from './ClarifyPanel';
 import { MatchResultPanel } from './MatchResultPanel';
 import { ImageAttach } from './ImageAttach';
 
@@ -64,6 +65,8 @@ export function DetailView({
   onAnalyze,
   onMatch,
   matchPanel,
+  clarifyState,
+  onSubmitClarify,
   onResetAnalysis,
   onClearResult,
   onUseLibrarySolution,
@@ -92,6 +95,8 @@ export function DetailView({
   onAnalyze: () => void;
   onMatch: () => void;
   matchPanel: MatchPanelState | null;
+  clarifyState: ClarifyState | null;
+  onSubmitClarify: (answers: string[]) => void;
   onResetAnalysis: () => void;
   onClearResult: () => void;
   onUseLibrarySolution: (item: KnowledgeItem) => void;
@@ -303,6 +308,10 @@ export function DetailView({
                       onOpenItem={onUseLibrarySolution}
                       onAnalyze={onAnalyze}
                     />
+                  )}
+
+                  {clarifyState && (
+                    <ClarifyPanel state={clarifyState} isAnalyzing={isAnalyzing} onSubmit={onSubmitClarify} />
                   )}
 
                   {/* Nội dung kết quả đầy đủ nay hiển thị trong modal (không phải inline
