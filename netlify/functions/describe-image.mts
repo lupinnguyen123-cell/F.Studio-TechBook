@@ -1,6 +1,6 @@
 import type { Context, Config } from '@netlify/functions';
 import { describeImageWithGemini } from '../../src/server/geminiImage';
-import { guardApiRequest } from '../../src/server/apiGuard';
+import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
@@ -15,10 +15,12 @@ export default async (req: Request, context: Context) => {
     method: req.method,
     contentType: req.headers.get('content-type'),
     ip: context.ip,
+    accessCode: req.headers.get(ACCESS_CODE_HEADER),
+    allowedCodes: Netlify.env.get('SHOP_ACCESS_CODES'),
   });
   if (blocked) {
     return json(
-      { error: blocked.error },
+      { error: blocked.error, ...(blocked.code ? { code: blocked.code } : {}) },
       blocked.status,
       blocked.retryAfterSec ? { 'Retry-After': String(blocked.retryAfterSec) } : {}
     );
@@ -32,7 +34,7 @@ export default async (req: Request, context: Context) => {
   }
 
   const apiKey = Netlify.env.get('GEMINI_API_KEY') || '';
-  const result = await describeImageWithGemini(apiKey, body?.brandId, body?.image, body?.note);
+  const result = await describeImageWithGemini(apiKey, body?.brandId, body?.images, body?.note, body?.image);
 
   if (!result.ok) {
     return json({ error: result.error }, result.status);

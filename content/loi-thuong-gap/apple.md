@@ -55,20 +55,42 @@
 - **Chẩn đoán ngắn:** Pin bị chai hoặc có ứng dụng chạy ngầm gây xung đột hệ thống.
 - **Từ khóa:** pin, hao pin, nóng máy
 
-**🔍 Chẩn đoán:** Kiểm tra tình trạng pin (Cài đặt > Pin > Tình trạng pin & Sạc) và xem ứng dụng nào tiêu hao pin nhiều trong 24h qua (Cài đặt > Pin, kéo xuống mục sử dụng pin).
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: máy nóng khi nào — lúc sạc, lúc chơi game / quay video, hay để không cũng nóng và tụt pin? Bắt đầu từ khi nào, sau khi cập nhật iOS hay cài app mới?
+- Sờ lưng máy: ấm nhẹ khi dùng nặng là bình thường, nóng ran khi để không hoặc đang sạc là bất thường.
+- Vào Cài đặt > Pin, xem % pin tụt bao nhiêu trong 1 giờ gần nhất và app nào đứng đầu danh sách dùng pin.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Vào Cài đặt > Pin > Tình trạng pin & Sạc, đọc chỉ số "Dung lượng tối đa" (%).
-2. Vào Cài đặt > Pin, xem danh sách ứng dụng tiêu hao pin nhiều nhất trong 24h/10 ngày qua.
-3. Nếu dung lượng pin trên 80%: tắt bớt ứng dụng chạy nền không cần thiết (Cài đặt > Cài đặt chung > Làm mới ứng dụng nền), tắt bớt.
-4. Vào Cài đặt > Cài đặt chung > Chuyển hoặc đặt lại iPhone > Đặt lại > Đặt lại tất cả cài đặt (Reset All Settings) — không mất dữ liệu, chỉ mất cài đặt tùy chỉnh (Wifi đã lưu, layout...).
-5. Khởi động lại máy để làm mới bộ nhớ hệ thống.
+**🛠️ Các bước làm:**
+Bước 1 — Xem pin và app ngốn pin trước
+1. Vào Cài đặt > Pin, xem biểu đồ 24 giờ qua: app nào dùng pin nhiều nhất, có app nào chạy nền nhiều không. Nếu 1 app lạ đứng đầu: cập nhật app đó, hoặc xóa rồi cài lại.
+2. Vào Cài đặt > Pin > Tình trạng pin & Sạc, xem Dung lượng tối đa. Dưới 80% hoặc máy báo "Dịch vụ" / "Bảo trì" thì pin đã yếu, chuyển sang Bước 3.
+3. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm, cập nhật iOS nếu có bản mới — hao pin sau cập nhật thường hết sau 1–2 ngày máy ổn định lại, báo khách điều này trước.
+Bước 2 — Giảm tải cho máy
+1. Tắt Làm mới ứng dụng trong nền cho app không cần thiết: Cài đặt > Cài đặt chung > Làm mới ứng dụng trong nền.
+2. Kiểm tra app đang dùng vị trí liên tục: Cài đặt > Quyền riêng tư & Bảo mật > Dịch vụ định vị, chuyển app không cần thiết sang "Khi dùng ứng dụng" hoặc "Không bao giờ".
+3. Giảm độ sáng màn hình, tắt 5G khi sóng yếu (Cài đặt > Di động > Tùy chọn dữ liệu di động > Thoại & Dữ liệu, chọn 4G nếu 5G chập chờn).
+4. Tháo ốp lưng dày khi sạc, sạc ở chỗ thoáng mát, không vừa sạc vừa chơi game / quay video 4K liên tục.
+Bước 3 — Test sạc và pin
+1. Sạc bằng cáp và củ sạc tốt của shop, để máy yên 30 phút, xem % pin có tăng đều không và máy có nóng ran không.
+2. Khởi động lại máy 1 lần, dùng bình thường 1–2 giờ rồi xem lại Cài đặt > Pin: nếu vẫn tụt nhanh dù không mở app nặng thì ghi lại, chuyển sang mục gửi hãng.
+3. Nếu khách dùng sạc không dây: thử sạc có dây để loại trừ — sạc không dây làm máy ấm hơn là bình thường, nhưng nóng ran thì dừng.
 
-**🚫 Tuyệt đối không được làm:** Không tự ý đặt lại cài đặt gốc (Erase All Content) khi khách chỉ báo hao pin; không khẳng định chắc chắn cần thay pin khi chưa kiểm tra chỉ số Tình trạng pin.
+**🔁 Nếu vẫn lỗi:**
+1. Pin tụt nhanh sau khi đã cập nhật iOS, xóa app ngốn pin và khởi động lại: ghi rõ dung lượng tối đa, % pin tụt trong 1 giờ, và máy nóng ở lúc nào.
+2. Máy nóng kèm theo tự sập nguồn hoặc báo "iPhone cần hạ nhiệt trước khi dùng": để máy nguội tự nhiên ở chỗ mát, không làm mát cưỡng bức.
 
-**💬 Kịch bản tư vấn:** "Em kiểm tra thấy pin mình đã xuống thấp rồi ạ, để em tối ưu lại phần mềm/tư vấn thay pin mới giúp mình dùng bền hơn nhé."
+**📦 Dừng và gửi hãng:**
+- Dung lượng tối đa dưới 80%, máy báo pin cần bảo trì, pin phồng làm hở màn hình / nắp lưng, máy nóng ran khi để không hoặc khi sạc bằng phụ kiện tốt.
+- Máy có dấu hiệu vào nước (LCI ở khay SIM chuyển đỏ / hồng) kèm hao pin.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, nhắc khách sao lưu, chạy Phone Doctor Biz trước khi lập phiếu nếu máy còn thao tác được.
 
-**📦 Lưu ý TTBH:** Pin dưới 80% hoặc chai nặng — tư vấn thay pin chính hãng, không cần gửi TTBH sâu nếu chỉ thay pin đơn thuần.
+**🚫 Không được làm:**
+- Không cho máy vào tủ lạnh, không dội nước / xịt khí lạnh để hạ nhiệt.
+- Không vừa sạc vừa test tiếp khi máy nóng bất thường — rút sạc ngay.
+- Không tháo máy tại shop để kiểm tra pin, không hứa "thay pin là hết nóng" khi chưa loại trừ app và phần mềm.
+- Không để khách tiếp tục dùng máy pin phồng — pin phồng là nguy hiểm, dừng sử dụng ngay.
+
+**💬 Câu nói với khách:** "Nóng máy với hao pin em xem pin và app ngốn pin trước ạ, vì nhiều ca do một app chạy nền hoặc bản iOS mới chưa ổn định, không phải pin hỏng. Em kiểm tra dung lượng tối đa của pin, nếu pin còn tốt thì em chỉnh lại app và sạc đúng cách, còn pin dưới 80% hoặc phồng thì em gửi hãng thay pin chứ không tự tháo máy tại shop ạ."
 
 ---
 
@@ -78,20 +100,43 @@
 - **Chẩn đoán ngắn:** Cổng sạc bám bụi/oxi hóa, cáp sạc lỗi, hoặc IC nguồn có vấn đề.
 - **Từ khóa:** sạc, không lên nguồn, cổng sạc, không sạc được
 
-**🔍 Chẩn đoán:** Thử cáp/củ sạc khác, soi đèn pin kiểm tra cổng sạc có bụi/xơ vải không.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Hỏi khách: sạc không vào hoàn toàn, sạc chập chờn, hay sạc rất chậm? Bắt đầu từ khi nào, máy có rơi / vào nước không?
+2. Nhìn phụ kiện khách mang theo: cáp có đứt / gãy đầu không, củ sạc có phải hàng rõ nguồn gốc không?
+3. Soi đèn vào cổng sạc của máy: có bụi / xơ vải đóng bên trong không?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Thử cắm bằng cáp và củ sạc chính hãng khác để loại trừ lỗi phụ kiện.
-2. Soi đèn pin vào cổng sạc Lightning/USB-C, kiểm tra có bụi, xơ vải hay dị vật không.
-3. Vệ sinh cổng sạc bằng tăm tre khô hoặc que nhựa mềm, thao tác nhẹ nhàng, không chọc sâu.
-4. Cắm lại sạc, quan sát biểu tượng pin có hiện sạc không (chờ 1-2 phút vì máy có thể cần thời gian nhận diện).
-5. Kiểm tra chỉ báo tiếp xúc chất lỏng (LCI) trong khay SIM bằng đèn pin — nếu đổi màu đỏ/hồng là dấu hiệu từng vào nước.
+**🛠️ Các bước làm:**
+Bước 1 — Loại trừ phụ kiện trước
+1. Lấy cáp và củ sạc chính hãng khác của shop cắm thử vào máy khách, chờ 1–2 phút xem máy có hiện biểu tượng đang sạc không.
+2. Lấy chính cáp + củ sạc của khách cắm thử sang 1 máy khác của shop: máy khác sạc được thì phụ kiện khách không lỗi, máy khác cũng không sạc được thì lỗi ở phụ kiện.
+3. Nếu có sạc không dây MagSafe / Qi tại shop, đặt máy lên sạc thử: sạc không dây vào mà sạc có dây không vào thì lỗi tập trung ở cổng sạc / cáp.
+Bước 2 — Vệ sinh cổng sạc đúng cách
+1. Tắt nguồn máy.
+2. Dùng tăm tre khô hoặc que nhựa mềm khều nhẹ bụi / xơ vải trong cổng sạc ra ngoài, soi đèn kiểm tra lại. Làm nhẹ, không chọc sâu, không ngoáy mạnh.
+3. Cắm lại cáp của shop, chờ 1–2 phút và kiểm tra biểu tượng sạc.
+Bước 3 — Kiểm tra phần mềm và tình trạng pin
+1. Khởi động lại máy, cắm sạc lại.
+2. Vào Cài đặt > Pin > Tình trạng pin & Sạc, xem dung lượng tối đa và có báo bảo trì / linh kiện không.
+3. Cắm sạc để yên 30 phút, kiểm tra % pin có tăng không. Nếu cắm vào máy tính được, kiểm tra máy tính có nhận máy không để loại trừ thêm.
+Bước 4 — Kiểm tra dấu hiệu vào nước
+1. Nhìn khay SIM: kiểm tra chỉ thị tiếp xúc chất lỏng (LCI) ở khay SIM — bình thường màu trắng / bạc, chuyển đỏ / hồng là máy đã vào nước.
+2. Nếu LCI đỏ / hồng: dừng vệ sinh và sạc thử, chuyển sang mục gửi hãng, nói rõ tình trạng với khách.
 
-**🚫 Tuyệt đối không được làm:** Không dùng vật kim loại/sắc nhọn để cạy/chọc vào cổng sạc; không khẳng định với khách là "chắc chắn sửa được tại chỗ" trước khi xác định rõ nguyên nhân.
+**🔁 Nếu vẫn lỗi:**
+1. Đã đổi phụ kiện tốt, vệ sinh cổng, khởi động lại mà vẫn không sạc, và sạc không dây cũng không vào: nghi lỗi phần cứng (cổng sạc, IC sạc, pin). Dừng test tại shop.
+2. Máy sạc được nhưng % pin không tăng hoặc tụt khi đang sạc: ghi rõ hiện tượng, gửi TTBH kiểm tra pin.
 
-**💬 Kịch bản tư vấn:** "Dạ em đã vệ sinh và kiểm tra cổng sạc cho mình rồi ạ, nếu vẫn chưa sạc được thì khả năng cao lỗi bên trong, em cần kiểm tra sâu hơn. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- LCI đỏ / hồng, cổng sạc lỏng / cong / có dấu hiệu cháy, máy nóng bất thường khi cắm sạc, hoặc cả sạc có dây và không dây đều không vào.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri, ghi rõ đã test bằng phụ kiện nào và kết quả từng bước. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Vệ sinh xong vẫn không lên nguồn, khả năng lỗi IC nguồn: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không dùng vật kim loại (kim, nhíp, tăm sắt) chọc vào cổng sạc.
+- Không xịt khí nén / chất lỏng vệ sinh vào cổng sạc, không sấy nóng máy.
+- Không hứa "chắc chắn sửa được ngay tại shop" khi chưa loại trừ xong phụ kiện và cổng sạc.
+- Không vừa sạc vừa test tiếp khi máy nóng bất thường — rút sạc ngay.
+
+**💬 Câu nói với khách:** "Em test theo thứ tự cho chắc ạ: đổi cáp và củ sạc tốt trước, rồi kiểm tra bụi trong cổng sạc, sau đó mới tính tới lỗi trong máy. Nếu do bụi hay phụ kiện thì xử lý được ngay tại shop. Nếu đã đổi phụ kiện, vệ sinh cổng mà vẫn không vào, hoặc máy có dấu hiệu vào nước, em sẽ gửi hãng kiểm tra phần cứng chứ không tự tháo máy ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -348,20 +393,41 @@
 - **Chẩn đoán ngắn:** Xung đột dữ liệu ghép đôi cũ, sai phiên bản watchOS/iOS tương thích, hoặc Bluetooth lỗi.
 - **Từ khóa:** apple watch, ghép đôi, pairing, kết nối
 
-**🔍 Chẩn đoán:** Xác nhận iPhone đã cập nhật iOS mới nhất, kiểm tra đồng hồ có từng ghép với máy khác chưa.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: Watch mới mua chưa ghép lần nào, hay trước đó đã ghép rồi giờ mất kết nối? Watch có đang ghép với iPhone khác không?
+- Xem màn hình Watch: đang ở màn hình ghép đôi, màn hình khóa kích hoạt, hay đã vào mặt đồng hồ mà không nhận thông báo?
+- Kiểm tra nhanh: iPhone đã bật Bluetooth và Wi-Fi chưa, iPhone và Watch có đang ở gần nhau không, iPhone có phải bản iOS mới nhất không — Watch mới thường đòi iOS mới mới ghép được.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Hỏi khách đồng hồ đã từng ghép đôi với iPhone khác trước đây chưa.
-2. Nếu còn giữ iPhone cũ: mở app Watch trên máy đó > tab "Đồng hồ của tôi" > chạm biểu tượng (i) cạnh đồng hồ > "Bỏ ghép đôi Apple Watch".
-3. Nếu không còn máy cũ: đăng nhập icloud.com/find bằng Apple ID của khách → chọn thiết bị Apple Watch → Xóa thiết bị/Bỏ ghép đôi từ xa.
-4. Khởi động lại cả iPhone và Apple Watch.
-5. Mở app Watch trên iPhone mới > "Bắt đầu ghép đôi" > đưa đồng hồ vào khung camera để ghép lại.
+**🛠️ Các bước làm:**
+Bước 1 — Kiểm tra tương thích và kết nối
+1. Trên iPhone: vào Cài đặt > Bluetooth, bật Bluetooth; vào Cài đặt > Wi-Fi, bật Wi-Fi; đặt Watch cạnh iPhone trong lúc ghép.
+2. Kiểm tra iPhone có hỗ trợ Watch này không: Watch mới cần iPhone và iOS tương ứng, nếu iPhone quá cũ thì cập nhật iOS trước (Cài đặt > Cài đặt chung > Cập nhật phần mềm), hoặc báo khách Watch này không ghép được với iPhone đó.
+3. Khởi động lại cả 2 máy: iPhone khởi động lại bình thường; Watch giữ nút sườn cho tới khi hiện nút nguồn, tắt rồi bật lại.
+Bước 2 — Ghép đôi lại đúng cách
+1. Mở app Watch trên iPhone, nếu Watch đang hiện là đã ghép thì bấm "Tất cả đồng hồ" > chữ "i" > "Hủy ghép đôi Apple Watch" — báo khách trước: hủy ghép sẽ xóa dữ liệu trên Watch và sao lưu vào iPhone trước khi xóa, khách phải nhớ mật khẩu Apple ID.
+2. Đưa camera iPhone quét hình động trên Watch để ghép đôi, hoặc bấm "Ghép đôi thủ công" nếu quét không được.
+3. Làm theo hướng dẫn trên màn hình: đăng nhập Apple ID, chọn khôi phục từ bản sao lưu hay thiết lập như mới, chờ đồng bộ xong rồi mới đeo thử.
+Bước 3 — Nếu Watch kẹt ở màn hình ghép đôi / khóa kích hoạt
+1. Nếu Watch báo Khóa kích hoạt và yêu cầu Apple ID cũ: Watch đang gắn với tài khoản cũ, khách phải nhập đúng tài khoản cũ hoặc gọi Apple qua 18001127 kèm hóa đơn — shop không mở khóa Watch.
+2. Nếu Watch không hiện hình động để quét: vào Cài đặt trên Watch > Cài đặt chung > Đặt lại > Xóa tất cả nội dung và cài đặt, rồi ghép lại từ đầu. Báo khách trước bước này xóa hết dữ liệu trên Watch.
+3. Nếu Watch đã ghép mà không nhận thông báo / cuộc gọi: vào app Watch trên iPhone > Thông báo, kiểm tra app đã bật thông báo chưa; kiểm tra Watch có đang ở chế độ Không làm phiền / Chế độ máy bay không.
 
-**🚫 Tuyệt đối không được làm:** Không thao tác bỏ ghép đôi qua iCloud.com khi chưa xác minh chắc chắn đây đúng là tài khoản và thiết bị của khách.
+**🔁 Nếu vẫn lỗi:**
+1. Đã hủy ghép, đặt lại Watch và ghép lại mà iPhone vẫn không tìm thấy Watch, hoặc ghép tới một bước rồi báo lỗi: ghi lại nguyên văn lỗi trên màn hình, phiên bản iOS và watchOS.
+2. Watch lúc kết nối lúc mất sau khi đã ghép xong: kiểm tra Bluetooth trên iPhone có đang kết nối thiết bị khác gây nhiễu không, thử tắt Bluetooth của thiết bị khác rồi test lại.
 
-**💬 Kịch bản tư vấn:** "Đồng hồ mình cần được gỡ khỏi tài khoản cũ trước khi ghép với máy mới ạ, em hỗ trợ mình làm luôn nhé."
+**📦 Dừng và gửi hãng:**
+- Watch không lên nguồn sau khi sạc đủ bằng cáp sạc tốt, màn hình nứt / cảm ứng liệt, hoặc Watch báo lỗi phần cứng trong lúc ghép.
+- Watch bị khóa kích hoạt mà khách không còn tài khoản cũ và không có hóa đơn — shop không gửi TTBH để mở khóa, chỉ hướng dẫn khách làm việc với Apple.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri của Watch, nhắc khách mang cả dây và cáp sạc, chạy Phone Doctor Biz trước khi lập phiếu nếu là iPhone / iPad đi kèm — Watch thì ghi rõ tình trạng lúc nhận.
 
-**📦 Lưu ý TTBH:** Vấn đề phần mềm thuần túy, không cần gửi TTBH.
+**🚫 Không được làm:**
+- Không hứa "ghép lại là xong" khi Watch đã bị khóa kích hoạt bằng tài khoản cũ.
+- Không dùng dịch vụ mở khóa Watch bên ngoài.
+- Không đặt lại Watch nhiều lần liên tiếp khi chưa xác định được nguyên nhân — mỗi lần đặt lại là xóa hết dữ liệu trên Watch.
+- Không kết luận "Watch lỗi" khi chưa kiểm tra iOS trên iPhone có đủ mới để ghép Watch đó không.
+
+**💬 Câu nói với khách:** "Watch không ghép đôi em kiểm tra iPhone và Watch có tương thích không trước ạ, vì Watch mới thường đòi iOS mới mới ghép được. Em khởi động lại cả hai máy rồi ghép lại từ đầu, nếu Watch đang khóa bằng tài khoản cũ thì chỉ chủ tài khoản đó hoặc Apple mới gỡ được, bên em không mở khóa thay ạ."
 
 ---
 
@@ -393,19 +459,40 @@
 - **Chẩn đoán ngắn:** Lệch pin giữa 2 bên tai, bám bụi ở lưới loa, hoặc lỗi đồng bộ cặp đôi.
 - **Từ khóa:** airpods, một bên, mất kết nối, mất tiếng
 
-**🔍 Chẩn đoán:** Kiểm tra pin từng bên tai trong app (mở hộp gần iPhone, vuốt thông báo pin hiện lên, hoặc widget Pin), xác nhận vấn đề là mất tiếng hay mất kết nối bên đó.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: AirPods không hiện trong Bluetooth, kết nối rồi mà không có tiếng, hay chỉ nghe 1 bên? Bắt đầu từ khi nào, sau khi rơi, vào nước, hay đổi iPhone mới?
+- Mở nắp hộp sạc: đèn trạng thái có sáng không, cả 2 tai có hiện % pin trong mục Bluetooth / widget Pin không?
+- Hỏi khách đã thử AirPods này trên iPhone / máy khác chưa, và đã thử tai nghe khác trên máy khách chưa.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Mở nắp hộp AirPods gần iPhone để xem % pin từng bên tai qua thông báo/widget.
-2. Đặt cả 2 tai vào hộp, đóng nắp, chờ 30 giây rồi mở lại để đồng bộ lại.
-3. Trên iPhone: vào Cài đặt > Bluetooth > chạm (i) cạnh AirPods > "Quên thiết bị này" → đặt AirPods vào hộp, mở nắp, giữ nút Thiết lập (mặt sau hộp) đến khi đèn nhấp nháy trắng → ghép đôi lại từ đầu.
-4. Dùng cọ khô vệ sinh lưới loa của bên tai gặp vấn đề.
+**🛠️ Các bước làm:**
+Bước 1 — Kiểm tra pin và vệ sinh
+1. Đặt cả 2 tai vào hộp sạc, đóng nắp, cắm sạc hộp 15 phút rồi mở nắp xem đèn có sáng và iPhone có hiện bảng AirPods không.
+2. Lau lưới loa của tai nghe bằng khăn khô mềm, lấy ráy tai / bụi bám ở lưới loa ra nhẹ nhàng. Không dùng vật nhọn chọc vào lưới loa.
+3. Kiểm tra 1 tai có pin 0% trong khi tai còn lại đầy không — tai hết pin có thể do tiếp xúc sạc trong hộp bẩn, lau điểm tiếp xúc kim loại trong hộp bằng khăn khô.
+Bước 2 — Ngắt kết nối rồi ghép đôi lại
+1. Vào Cài đặt > Bluetooth, bấm chữ "i" cạnh tên AirPods, chọn "Quên thiết bị này".
+2. Đặt cả 2 tai vào hộp, mở nắp, giữ nút tròn sau hộp khoảng 15 giây cho tới khi đèn nhấp nháy màu hổ phách rồi chuyển trắng — đây là đặt lại AirPods về mặc định.
+3. Để hộp mở nắp gần iPhone, bấm Kết nối trên màn hình hiện ra, chờ ghép đôi xong rồi test nhạc / gọi điện cả 2 tai.
+Bước 3 — Kiểm tra cân bằng âm thanh và phần mềm
+1. Vào Cài đặt > Trợ năng > Âm thanh & Hình ảnh, xem thanh Cân bằng có bị lệch hẳn sang 1 bên không — nếu lệch thì kéo về giữa.
+2. Vào Cài đặt > Bluetooth, bấm chữ "i" cạnh AirPods, kiểm tra phiên bản firmware có phải bản mới nhất không; nếu iPhone báo có cập nhật firmware thì để AirPods trong hộp gần iPhone, cắm sạc, chờ cập nhật.
+3. Thử AirPods trên 1 iPhone khác của shop: máy khác nghe đủ 2 tai thì lỗi ở cài đặt / Bluetooth máy khách; máy khác cũng chỉ nghe 1 bên thì lỗi ở tai nghe.
 
-**🚫 Tuyệt đối không được làm:** Không dùng vật ướt hoặc chất tẩy rửa để vệ sinh lưới loa AirPods; không khẳng định chắc chắn lỗi phần cứng khi chưa thử đồng bộ lại từ đầu.
+**🔁 Nếu vẫn lỗi:**
+1. Đã đặt lại AirPods, quên thiết bị rồi ghép lại mà 1 bên vẫn không có tiếng, hoặc AirPods không hiện trong Bluetooth sau khi đặt lại: ghi rõ bên nào lỗi, đèn hộp báo gì, đã thử trên máy nào.
+2. AirPods lúc kết nối lúc mất, đặc biệt sau khi vào nước: ghi rõ thời điểm vào nước, đừng đặt lại thêm lần nữa.
 
-**💬 Kịch bản tư vấn:** "Em đã đồng bộ lại AirPods cho mình rồi ạ, nếu 1 bên vẫn yếu hơn hẳn thì khả năng bên đó đã chai pin cần thay. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- 1 bên tai hoàn toàn không có tiếng sau khi đã đặt lại và thử trên máy khác, hộp sạc không sạc được cho 1 bên, hoặc AirPods từng vào nước / rơi mạnh.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri của AirPods (trong Cài đặt > Bluetooth > chữ "i", hoặc dưới nắp hộp sạc), nhắc khách mang đủ cả hộp sạc và 2 tai. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Đồng bộ lại vẫn không cải thiện: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra/thay tai bị lỗi. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không dùng kim / tăm nhọn chọc vào lưới loa hay cổng sạc của hộp.
+- Không ngâm / rửa AirPods để vệ sinh, không sấy nóng.
+- Không hứa "đặt lại là xong" khi 1 bên tai đã chết hẳn — đặt lại chỉ sửa lỗi phần mềm / ghép đôi.
+- Không tháo AirPods tại shop.
+
+**💬 Câu nói với khách:** "AirPods không kết nối hoặc chỉ nghe một bên em đặt lại rồi ghép đôi lại từ đầu ạ, vì nhiều ca chỉ là lỗi ghép đôi. Em kiểm tra pin từng tai và lau lưới loa trước, nếu đặt lại rồi mà một bên vẫn không có tiếng thì khả năng tai đó lỗi phần cứng, em gửi hãng kiểm tra chứ không tự tháo tai nghe tại shop ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -526,23 +613,44 @@
 - **ID:** lib-a24
 - **Thiết bị:** iPhone
 - **Chẩn đoán ngắn:** Máy không bắt được sóng nhà mạng ổn định, hiển thị SOS/Không có dịch vụ dù ở khu vực có sóng.
-- **Từ khóa:** sos, không có dịch vụ, mất sóng, no service
+- **Từ khóa:** sos, không có dịch vụ, mất sóng, no service, không bắt được sóng
 
-**🔍 Chẩn đoán:** Xác định lỗi xảy ra ở MỌI vị trí hay chỉ một khu vực cụ thể (khu vực cụ thể thường do sóng nhà mạng yếu, không phải lỗi máy). Hỏi khách sự cố xảy ra sau khi cập nhật iOS, đổi SIM, hay tự nhiên.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: mất sóng hẳn, sóng yếu, hay chỉ mất 4G/5G? Bắt đầu từ khi nào, sau khi cập nhật, đổi SIM, hay đi vùng khác về?
+- Nhìn góc màn hình: báo "Không có dịch vụ", "Đang tìm kiếm", "SIM không hợp lệ", hay hiện tên nhà mạng mà không gọi được?
+- Hỏi khách: SIM này lắp sang máy khác có sóng không? Máy này là máy lock nhà mạng hay máy quốc tế? Khách dùng SIM vật lý hay eSIM?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Bật Chế độ máy bay 15 giây rồi tắt lại để máy dò sóng lại từ đầu.
-2. Khởi động lại máy.
-3. Kiểm tra Cài đặt > Di động, cài Cập nhật SIM (Carrier Update) nếu có bản mới.
-4. Kiểm tra máy đã cập nhật iOS bản mới nhất chưa.
-5. Nếu máy 2 SIM: kiểm tra cả 2 đường truyền di động đã được bật đúng trong Cài đặt > Di động.
-6. Nếu khách đang ở nước ngoài: kiểm tra đã bật Chuyển vùng dữ liệu (Data Roaming) chưa.
+**🛠️ Các bước làm:**
+Bước 1 — Loại trừ SIM và nhà mạng trước khi đụng vào máy
+1. Tắt rồi bật lại Chế độ máy bay 1 lần, chờ 30 giây xem sóng có về không.
+2. Tháo SIM ra, lau nhẹ mặt tiếp xúc bằng khăn khô, lắp lại đúng chiều, khởi động lại máy.
+3. Lấy SIM của khách lắp sang 1 máy khác của shop: máy khác có sóng thì SIM tốt, lỗi ở máy khách; máy khác cũng mất sóng thì lỗi ở SIM / nhà mạng, làm tiếp Bước 3.
+4. Nếu khách dùng eSIM: vào Cài đặt > Di động, xem gói eSIM còn hiện không, có báo lỗi không. Đừng xóa eSIM khi chưa có mã QR / hướng dẫn cấp lại của nhà mạng.
+Bước 2 — Kiểm tra trong máy
+1. Vào Cài đặt > Cài đặt chung > Giới thiệu, xem mục Nhà mạng và phiên bản nhà mạng có hiện không. Nếu máy báo "SIM không hợp lệ" hoặc không đọc được SIM sau khi đã thử SIM khác tốt: ghi lại, chuyển sang mục gửi hãng.
+2. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm, cập nhật iOS nếu có bản mới, vì lỗi sóng đôi khi do bản iOS cũ.
+3. Đặt lại cài đặt mạng: Cài đặt > Cài đặt chung > Chuyển hoặc đặt lại iPhone > Đặt lại > Đặt lại cài đặt mạng. Báo khách trước: bước này xóa mật khẩu Wi-Fi đã lưu và cài đặt VPN, khách phải nhập lại Wi-Fi sau đó. Chỉ làm 1 lần, làm xong khởi động lại máy và test gọi / 4G.
+Bước 3 — Kiểm tra phía nhà mạng
+1. Nếu SIM lắp máy khác cũng mất sóng: gọi tổng đài nhà mạng (Viettel / VinaPhone / MobiFone) để kiểm tra SIM có bị khóa, hết hạn, lỗi phôi SIM, hay khu vực đang lỗi sóng.
+2. Nếu máy là máy lock nhà mạng: hỏi khách máy lock của nhà mạng nào, SIM đang dùng có đúng nhà mạng đó không. Máy lock lắp SIM nhà mạng khác sẽ mất sóng — đây không phải lỗi phần cứng, shop không mở lock bằng dịch vụ ngoài.
+3. Nếu nhà mạng xác nhận SIM lỗi: hướng dẫn khách ra điểm giao dịch nhà mạng làm lại SIM, giữ lại SIM cũ để đối chiếu.
 
-**🚫 Tuyệt đối không được làm:** Không kết luận lỗi phần cứng (IC sóng, ăng-ten) ngay khi chưa loại trừ nguyên nhân sóng khu vực/nhà mạng; không yêu cầu khách đổi SIM khi chưa xác minh.
+**🔁 Nếu vẫn lỗi:**
+1. SIM tốt, lắp máy khác có sóng, đặt lại cài đặt mạng 1 lần rồi mà máy khách vẫn "Không có dịch vụ": ghi rõ đã thử SIM nào, đã đặt lại mạng lúc nào, và máy báo gì.
+2. Máy lúc có sóng lúc mất, đặc biệt sau khi rơi / vào nước: ghi rõ điều kiện mất sóng, đừng đặt lại mạng thêm lần nữa.
 
-**💬 Kịch bản tư vấn:** "Dạ mình thử vài bước phần mềm trước để loại trừ, nếu vẫn còn báo SOS ở khu vực sóng tốt thì mới cần kiểm tra sâu hơn ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- SIM tốt mà máy không đọc được SIM, máy báo "SIM không hợp lệ" sau khi đã thử SIM khác tốt, hoặc khay SIM cong / gãy chân tiếp xúc.
+- Máy lock nhưng khách không rõ lock nhà mạng nào và không có SIM gốc để đối chiếu — shop không tự mở lock.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri và IMEI, ghi rõ đã test SIM nào và kết quả từng bước, chạy Phone Doctor Biz trước khi lập phiếu nếu máy còn thao tác được. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Đã thử tất cả bước trên, đã xác nhận khu vực có sóng tốt (SIM khác/máy khác dùng bình thường) mà máy vẫn báo SOS/Không có dịch vụ — gửi TTBH kiểm tra IC sóng/ăng-ten. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không dùng dịch vụ mở lock / ghép SIM ngoài để "cho có sóng ngay".
+- Không đặt lại cài đặt mạng nhiều lần liên tiếp — làm 1 lần là đủ để loại trừ, làm thêm không sửa được lỗi phần cứng.
+- Không xóa eSIM khi chưa chắc nhà mạng cấp lại được.
+- Không kết luận "máy lỗi sóng" khi chưa thử SIM của khách trên máy khác và chưa kiểm tra phía nhà mạng.
+
+**💬 Câu nói với khách:** "Mất sóng em kiểm tra SIM và nhà mạng trước ạ, vì nhiều ca lỗi ở SIM hoặc nhà mạng chứ không phải ở máy. Em thử SIM của anh/chị sang máy khác, đặt lại cài đặt mạng một lần, nếu vẫn không có sóng thì em mới kết luận lỗi máy và gửi hãng. Nếu máy là máy lock thì phải dùng đúng SIM nhà mạng đó, bên em không mở lock bằng dịch vụ ngoài ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -550,21 +658,43 @@
 - **ID:** lib-a25
 - **Thiết bị:** iPhone
 - **Chẩn đoán ngắn:** Máy không phản hồi khi bấm nguồn, màn hình tối đen, có thể do treo phần mềm hoặc hết pin sâu.
-- **Từ khóa:** không lên nguồn, màn hình đen, sạc không lên, chết máy
+- **Từ khóa:** không lên nguồn, màn hình đen, sạc không lên, chết máy, tự sập nguồn, sập nguồn
 
-**🔍 Chẩn đoán:** Phân biệt máy "không lên nguồn do hết pin sâu" (thường phục hồi sau khi sạc/force restart) với máy "không lên nguồn dù đã sạc lâu" (nghi ngờ phần cứng). Hỏi khách máy có bị rơi/vào nước trước đó không.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: máy sập nguồn khi đang dùng, hay cắm sạc / để qua đêm rồi không lên nữa? Trước đó máy có rơi, vào nước, thay pin / thay màn hình không?
+- Cắm sạc: màn hình có hiện biểu tượng pin yếu, logo Apple, hay đen hoàn toàn? Máy có rung / có tiếng khi gạt công tắc im lặng không?
+- Hỏi khách có sao lưu iCloud hoặc trên máy tính không, và sao lưu gần nhất là ngày nào — hỏi trước khi làm bất cứ bước nào có nguy cơ xóa máy.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Cắm sạc, chờ ít nhất 1 giờ trước khi thử tiếp (pin cạn sâu cần thời gian nạp lại trước khi máy phản hồi).
-2. Ép khởi động lại (Force Restart): bấm nhanh Volume Up → bấm nhanh Volume Down → giữ nút nguồn đến khi thấy logo Apple (máy Face ID); với máy có nút Home thì giữ đồng thời nút Home và nút nguồn khoảng 10 giây.
-3. Thử cáp sạc và củ sạc khác để loại trừ do phụ kiện.
-4. Quan sát khi cắm sạc có hiện biểu tượng pin yếu không — nếu không hiện gì cả sau nhiều lần thử, nghi ngờ phần cứng.
+**🛠️ Các bước làm:**
+Bước 1 — Sạc đúng cách trước, đừng kết luận máy chết vội
+1. Dùng cáp và củ sạc tốt của shop, cắm vào ổ điện chắc chắn, để máy sạc yên 30 phút, không bấm nút liên tục trong lúc sạc.
+2. Nếu sau 30 phút màn hình vẫn đen: thử cáp và củ sạc khác của shop, thử ổ điện khác.
+3. Nếu máy hiện pin yếu rồi tắt lại: để sạc tiếp thêm 30 phút rồi mới bấm nguồn.
+Bước 2 — Ép khởi động lại theo đúng dòng máy
+1. iPhone 8 trở lên: bấm nhanh nút Tăng âm lượng, bấm nhanh nút Giảm âm lượng, rồi giữ nút Nguồn cho tới khi thấy logo Apple thì thả ra.
+2. Chỉ làm 1 lần sau khi đã sạc đủ. Nếu máy lên lại: vào Cài đặt > Pin, xem có app nào ngốn pin bất thường không; vào Cài đặt > Cài đặt chung > Cập nhật phần mềm, cập nhật iOS nếu có bản mới, vì sập nguồn lặp lại hay do lỗi phần mềm.
+3. Nếu máy lên rồi lại sập khi mở một app cụ thể: xóa app đó rồi cài lại, đừng kết luận lỗi máy vội.
+Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
+1. Cắm máy vào máy tính bằng cáp tốt, mở Finder (Mac) hoặc iTunes / Apple Devices (Windows).
+2. Máy tính nhận máy nhưng màn hình vẫn đen: nghi lỗi màn hình / hiển thị, chuyển sang mục gửi hãng, không ép khôi phục.
+3. Máy tính không nhận máy sau khi đã đổi cáp và đổi cổng: ghi lại, chuyển sang mục gửi hãng.
 
-**🚫 Tuyệt đối không được làm:** Không tháo máy kiểm tra pin/main khi chưa loại trừ hết các bước phần mềm; không khẳng định máy "chết nguồn" ngay khi khách vừa mang tới.
+**🔁 Nếu vẫn lỗi:**
+1. Máy sập nguồn lặp lại nhiều lần trong ngày dù pin còn trên 20% và đã cập nhật iOS: ghi lại tần suất sập, app đang mở lúc sập, và tình trạng pin ở Cài đặt > Pin > Tình trạng pin & Sạc.
+2. Máy chỉ sập khi nóng hoặc khi mở camera / chơi game: ghi rõ điều kiện sập, đừng cố test lại nhiều lần cho nóng thêm.
 
-**💬 Kịch bản tư vấn:** "Dạ mình thử sạc và ép khởi động lại trước, nhiều trường hợp máy hết pin sâu chỉ cần thời gian nạp lại là lên bình thường ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- Sạc đủ 30 phút bằng phụ kiện tốt, ép khởi động lại đúng cách mà máy vẫn đen hoàn toàn và máy tính không nhận.
+- Máy có dấu hiệu vào nước (chỉ thị LCI ở khay SIM chuyển đỏ / hồng), pin phồng, máy nóng bất thường khi cắm sạc, hoặc có mùi khét.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+ (ghi số seri nếu máy còn đọc được), nhắc khách sao lưu nếu máy còn lên được, chạy Phone Doctor Biz trước khi lập phiếu bảo hành nếu máy còn bật và thao tác được. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Đã sạc đủ 1 giờ, đã thử force restart và đổi cáp/củ sạc khác mà máy vẫn hoàn toàn không phản hồi (không rung, không nóng lên khi sạc) — gửi TTBH kiểm tra nguồn/main máy. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không bấm Khôi phục / Restore trên máy tính khi khách chưa sao lưu — khôi phục sẽ xóa máy.
+- Không tháo máy tại shop để kiểm tra pin / bo mạch.
+- Không sạc bằng củ sạc không rõ nguồn gốc để "test cho nhanh", không vừa sạc vừa test tiếp khi máy nóng bất thường — rút sạc ngay.
+- Không hứa "sạc một lúc là lên" khi chưa biết máy có sao lưu hay không.
+
+**💬 Câu nói với khách:** "Máy không lên nguồn em sạc thử bằng phụ kiện tốt của shop trước ạ, để yên 30 phút rồi mới bấm nguồn, vì nhiều máy chỉ là hết kiệt pin. Nếu sạc đủ mà máy vẫn đen và máy tính cũng không nhận thì khả năng là lỗi phần cứng, em gửi hãng kiểm tra chứ không tự tháo máy tại shop. Trước đó em hỏi sao lưu để tránh mất dữ liệu ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -1721,20 +1851,42 @@
 - **Chẩn đoán ngắn:** Cáp/củ sạc lỗi, cổng sạc bám bụi/hỏng, hoặc IC quản lý sạc (SMC) gặp lỗi tạm thời.
 - **Từ khóa:** không sạc được macbook, cắm sạc không lên pin, sạc macbook lỗi
 
-**🔍 Chẩn đoán:** Kiểm tra đèn báo trên cáp MagSafe/đầu sạc USB-C (nếu có) có sáng khi cắm không; xem % pin có tăng dù rất chậm hay đứng yên hoàn toàn.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách: MacBook sạc không vào hoàn toàn, sạc chập chờn, hay sạc tới 80% rồi dừng? Máy có rơi, vào nước, hay dùng củ sạc không phải của Apple không?
+- Nhìn củ sạc và cáp: MagSafe hay USB-C, đèn MagSafe có sáng không, đầu cáp có cháy / cong không? Củ sạc bao nhiêu W — MacBook Pro cần củ sạc đủ công suất, củ yếu sẽ sạc rất chậm hoặc không vào.
+- Vào biểu tượng pin trên thanh menu: máy báo "Đang sạc", "Không sạc", hay "Nguồn điện: Bộ sạc"?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Thử cáp và củ sạc chính hãng khác để loại trừ lỗi phụ kiện.
-2. Soi đèn pin kiểm tra cổng sạc có bụi bẩn/dị vật không, vệ sinh nhẹ nếu cần.
-3. Reset SMC (System Management Controller) theo hướng dẫn tương ứng với dòng máy (quy trình khác nhau giữa máy có chip Apple Silicon và Intel).
-4. Kiểm tra Cài đặt Hệ thống > Pin, xem có cảnh báo "Dịch vụ pin" (Service Battery) hay thông báo bất thường nào không.
-5. Theo dõi thêm 15-20 phút để loại trừ trường hợp máy đang sạc rất chậm do vừa dùng hết pin sâu.
+**🛠️ Các bước làm:**
+Bước 1 — Loại trừ củ sạc, cáp và ổ cắm trước
+1. Đổi sang củ sạc và cáp tốt của shop, đúng công suất cho dòng máy đó (MacBook Air dùng củ nhỏ hơn MacBook Pro 14 / 16 inch), cắm vào ổ điện khác.
+2. Thử từng cổng USB-C trên máy (nếu máy dùng USB-C): cổng này không vào thì thử cổng khác — 1 cổng lỗi không có nghĩa cả máy lỗi sạc.
+3. Nếu máy dùng MagSafe: lau nhẹ đầu MagSafe và cổng trên máy bằng khăn khô, cắm lại cho tới khi nghe tiếng "tách" và đèn sáng. Thử sạc bằng USB-C (nếu máy hỗ trợ) để loại trừ riêng cổng MagSafe.
+4. Cắm sạc để yên 15 phút, xem % pin có tăng không. Nếu máy báo "Sạc đã tạm dừng" hoặc dừng ở 80%: đây có thể là Sạc pin tối ưu (Optimized Battery Charging) của macOS, không phải lỗi — vào Cài đặt hệ thống > Pin, xem có đang bật tối ưu không, tắt tạm để test rồi bật lại cho khách.
+Bước 2 — Kiểm tra pin và phần mềm trong máy
+1. Vào Cài đặt hệ thống > Pin, xem Tình trạng pin: "Bình thường", "Cần bảo trì", hay "Cần thay thế". Nếu báo cần bảo trì / thay thế thì chuyển sang mục gửi hãng.
+2. Vào Cài đặt hệ thống > Cài đặt chung > Cập nhật phần mềm, cập nhật macOS nếu có bản mới.
+3. Khởi động lại máy 1 lần rồi cắm sạc lại. Với Mac Apple silicon không có tổ hợp phím reset SMC như máy Intel cũ — đừng hướng dẫn khách bấm tổ hợp phím SMC, chỉ khởi động lại máy.
+4. Kiểm tra app nào đang ngốn pin / CPU: mở Activity Monitor, xem app nào dùng CPU cao bất thường, tắt app đó rồi test sạc lại.
+Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
+1. Soi đèn vào cổng USB-C / MagSafe: có bụi, xơ vải, chân tiếp xúc cong / cháy không? Vệ sinh nhẹ bằng khăn khô, không dùng vật kim loại chọc vào cổng.
+2. Hỏi khách máy có từng vào nước không. Nếu nghi vào nước: dừng sạc thử, chuyển sang mục gửi hãng ngay, không cắm sạc thêm.
 
-**🚫 Tuyệt đối không được làm:** Không tự ý tháo pin/khui máy nếu không được đào tạo phần cứng; không khẳng định hỏng pin ngay khi chưa thử cáp/củ sạc khác.
+**🔁 Nếu vẫn lỗi:**
+1. Đã đổi củ sạc / cáp tốt đủ công suất, thử hết các cổng, khởi động lại mà pin vẫn không tăng, hoặc máy chỉ chạy khi cắm sạc và rút ra là tắt ngay: ghi rõ đã thử củ sạc nào, cổng nào, và % pin lúc test.
+2. Máy sạc được nhưng % pin không tăng hoặc tụt khi đang sạc: ghi rõ hiện tượng, đừng kết luận pin hỏng khi chưa kiểm tra tình trạng pin ở Bước 2.
 
-**💬 Kịch bản tư vấn:** "Dạ em đã thử sạc bằng phụ kiện khác và reset lại hệ thống quản lý nguồn cho máy mình rồi ạ, nếu vẫn không lên pin thì em cần kiểm tra sâu hơn về mạch sạc. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
+**📦 Dừng và gửi hãng:**
+- Cổng sạc lỏng / cong / cháy, máy có mùi khét, pin phồng làm kênh trackpad / nắp máy, máy từng vào nước, hoặc cả sạc MagSafe và USB-C đều không vào.
+- Tình trạng pin báo "Cần bảo trì" / "Cần thay thế" kèm theo sạc không vào.
+- Trước khi gửi: kiểm tra bảo hành / AppleCare+, ghi số seri, ghi rõ đã test bằng củ sạc / cáp nào và kết quả từng cổng, nhắc khách sao lưu dữ liệu, chạy Phone Doctor Biz trước khi lập phiếu nếu có thiết bị iPhone / iPad đi kèm — với MacBook thì ghi rõ tình trạng lúc nhận và ảnh chụp cổng sạc. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
 
-**📦 Lưu ý TTBH:** Đã loại trừ cáp/củ sạc/SMC mà vẫn không sạc được, máy còn bảo hành: gửi TTBH kiểm tra mạch sạc/pin. Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý.
+**🚫 Không được làm:**
+- Không dùng vật kim loại chọc vào cổng sạc, không xịt chất lỏng vệ sinh vào cổng.
+- Không hứa "thay pin là hết" khi chưa loại trừ củ sạc, cáp và cổng — sạc không vào có nhiều nguyên nhân ngoài pin.
+- Không hướng dẫn reset SMC trên Mac Apple silicon — máy Apple silicon không có thao tác này.
+- Không vừa sạc vừa test tiếp khi máy nóng bất thường hoặc có mùi khét — rút sạc ngay.
+
+**💬 Câu nói với khách:** "MacBook không sạc em test củ sạc và cáp trước ạ, vì nhiều ca lỗi ở củ sạc không đủ công suất hoặc một cổng USB-C bị lỗi, không phải ở máy. Em thử từng cổng bằng củ sạc tốt của shop, kiểm tra tình trạng pin trong máy, nếu đã đổi đủ phụ kiện mà vẫn không vào thì em gửi hãng kiểm tra phần cứng chứ không tự tháo máy tại shop ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
 ---
 
@@ -5354,20 +5506,47 @@
 - **Chẩn đoán ngắn:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa nên tài khoản mới không vào được; cần khôi phục tài khoản cũ, không tạo tài khoản mới thay thế.
 - **Từ khóa:** icloud bị khóa, apple id bị khóa, tài khoản apple bị vô hiệu hóa, tạo tài khoản mới không đăng nhập được, tổng đài apple
 
-**🔍 Chẩn đoán:** Máy vẫn đang đăng nhập tài khoản cũ đã bị khóa, nên tài khoản mới khách vừa tạo không vào được. Tạo thêm tài khoản mới không giải quyết được vấn đề — phải xử lý tài khoản cũ trước.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Nhìn màn hình máy đang báo gì: "Khóa kích hoạt / Activation Lock", "Tài khoản bị khóa vì lý do bảo mật", hay chỉ sai mật khẩu?
+- Hỏi khách: đây là máy của khách từ đầu hay mua lại / được cho? Apple ID đang khóa trên máy có phải của khách không?
+- Hỏi khách có hóa đơn mua hàng của máy không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Xác nhận với khách tài khoản nào đang đăng nhập trên máy và tài khoản nào bị khóa.
-2. Ưu tiên khôi phục tài khoản cũ tại iforgot.apple.com, không tạo tài khoản mới để thay thế.
-3. Không khôi phục được tại iforgot.apple.com: hướng khách gọi tổng đài Apple 18001127 — đây là đáp án chuẩn của F.Studio cho mọi vấn đề về Apple Account.
-4. Nhắc khách chuẩn bị hóa đơn mua máy để xác minh Activation Lock khi Apple yêu cầu.
-5. Chỉ sau khi tài khoản cũ đã mở khóa: đăng xuất tài khoản cũ khỏi máy rồi mới đăng nhập tài khoản đúng.
+Phân biệt 2 trường hợp, xử lý khác nhau:
+| Màn hình báo | Bản chất |
+|---|---|
+| Khóa kích hoạt, yêu cầu Apple ID cũ | Máy gắn với tài khoản cũ, tài khoản mới không vào thay được |
+| Tài khoản bị khóa / bị vô hiệu hóa | Chính tài khoản của khách bị Apple khóa bảo mật |
 
-**🚫 Tuyệt đối không được làm:** Không dùng dịch vụ mở khóa ngoài luồng; không xóa trắng máy để thoát tài khoản; không hứa với khách là mở được trong ngày.
+**🛠️ Các bước làm:**
+Bước 1 — Nếu là Khóa kích hoạt bằng tài khoản cũ
+1. Giải thích: máy vẫn gắn với Apple ID cũ, đăng nhập tài khoản mới bao nhiêu lần cũng không qua được bước này.
+2. Nếu khách biết tài khoản cũ: khách tự nhập Apple ID và mật khẩu cũ trên máy. Shop không nhập thay, không giữ mật khẩu của khách.
+3. Nếu khách quên mật khẩu cũ: khách tự làm trên điện thoại khác hoặc máy tính tại iforgot.apple.com, dùng số điện thoại / email tin cậy của chính tài khoản đó để đặt lại.
+4. Nhập đúng tài khoản cũ xong máy mới cho thiết lập tiếp và đăng nhập tài khoản mới.
+Bước 2 — Nếu tài khoản của khách bị khóa vì bảo mật
+1. Khách tự vào iforgot.apple.com, nhập Apple ID của mình và làm theo hướng dẫn mở khóa / đặt lại mật khẩu.
+2. Nếu Apple báo đang chờ khôi phục tài khoản: ghi lại thời gian Apple hẹn, báo khách chờ đúng hẹn. Thời gian chờ có thể là vài ngày, shop không rút ngắn được.
+3. Trong lúc chờ, không xóa máy, không cố đăng nhập lặp lại nhiều lần vì sẽ kéo dài thời gian khóa.
+Bước 3 — Nếu khách không còn truy cập được tài khoản cũ
+1. Chuẩn bị hóa đơn mua hàng hợp lệ của đúng máy này (đúng số seri / IMEI).
+2. Khách tự gọi Apple qua hotline 18001127 để yêu cầu hỗ trợ gỡ Khóa kích hoạt, làm theo hướng dẫn gửi hóa đơn của Apple.
+3. Shop chỉ hướng dẫn và để khách tự làm việc với Apple, không gửi hóa đơn thay khách qua kênh khác.
 
-**💬 Kịch bản tư vấn:** "Dạ máy mình vẫn đang đăng nhập tài khoản cũ bị khóa nên tài khoản mới chưa vào được ạ. Mình cần khôi phục tài khoản cũ trước tại iforgot.apple.com, nếu không được thì anh/chị gọi tổng đài Apple 18001127 để được hỗ trợ, nhớ chuẩn bị hóa đơn mua máy để xác minh nha anh/chị."
+**🔁 Nếu vẫn lỗi:**
+1. Đặt lại mật khẩu thành công nhưng máy vẫn yêu cầu tài khoản khác: tài khoản đang khóa trên máy không phải tài khoản khách vừa đặt lại. Quay lại Bước 1, xác định đúng chủ tài khoản cũ.
+2. Không có hóa đơn, không nhớ tài khoản cũ, không còn số điện thoại tin cậy: dừng ở đây, shop không có cách mở.
 
-**📦 Lưu ý TTBH:** Lỗi tài khoản, KHÔNG gửi TTBH — trừ khi có lỗi phần cứng kèm theo.
+**📦 Dừng và gửi hãng:**
+- Mọi trường hợp gỡ Khóa kích hoạt đều do Apple quyết định. Shop không gửi TTBH để "mở iCloud" — TTBH không làm việc này.
+- Chỉ gửi TTBH khi máy có lỗi phần cứng riêng, không liên quan tới khóa tài khoản.
+
+**🚫 Không được làm:**
+- Không xóa máy với hy vọng xóa xong sẽ hết khóa — xóa xong máy vẫn yêu cầu tài khoản cũ.
+- Không giới thiệu, không dùng dịch vụ mở khóa iCloud bên ngoài.
+- Không hứa mở được trong ngày, không thu tiền mở khóa.
+- Không yêu cầu khách đọc mật khẩu cho nhân viên nhập thay.
+
+**💬 Câu nói với khách:** "Máy đang khóa bằng tài khoản cũ nên tài khoản mới không đăng nhập thay vào được ạ, đây là tính năng chống trộm của Apple. Chỉ chủ tài khoản cũ đăng nhập, hoặc chủ máy có hóa đơn gọi Apple qua 18001127 mới gỡ được. Bên em không mở khóa iCloud và cũng không có dịch vụ nào mở thay được, em hướng dẫn anh/chị tự làm các bước với Apple ạ."
 
 ---
 
@@ -5377,19 +5556,49 @@
 - **Chẩn đoán ngắn:** Quy tắc F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
 - **Từ khóa:** cập nhật ios báo lỗi, không đủ dung lượng cập nhật, update ios không được, đầy bộ nhớ không cập nhật được, cập nhật qua finder
 
-**🔍 Chẩn đoán:** Quy tắc riêng của F.Studio: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được. Kiểm tra dung lượng trống trước, sau đó mới xét đến mạng và nguồn điện khi cập nhật.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Vào Cài đặt > Cài đặt chung > Dung lượng iPhone, xem còn trống bao nhiêu GB.
+2. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm, xem máy có hỗ trợ bản iOS mới không và máy báo lỗi gì.
+3. Kiểm tra pin còn trên 50% hoặc đã cắm sạc chưa, Wi-Fi có ổn định không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Kiểm tra dung lượng trống của máy và đối chiếu với quy tắc: để trống tối thiểu 30% dung lượng máy; dưới 25GB trống thường cập nhật không được.
-2. Chưa đủ ngưỡng: hướng dẫn khách dọn dữ liệu cho đủ ngưỡng rồi mới cập nhật.
-3. Cập nhật bằng WiFi mạnh và ổn định, cắm sạc trong suốt quá trình cập nhật.
-4. Vẫn không đủ dung lượng: cập nhật qua máy tính bằng Finder/iTunes.
+Áp quy tắc nội bộ: luôn giữ tối thiểu 30% dung lượng trống. Dung lượng trống dưới 25GB thường cập nhật lỗi — gặp trường hợp này dọn dung lượng trước, đừng bấm cập nhật lại.
 
-**🚫 Tuyệt đối không được làm:** Không cập nhật khi máy dưới 25GB trống và WiFi chập chờn; không ngắt mạng hoặc tắt máy giữa lúc đang cập nhật.
+**🛠️ Các bước làm:**
+Bước 1 — Sao lưu trước khi cập nhật
+1. Vào Cài đặt > [Tên khách] > iCloud > Sao lưu iCloud, bấm Sao lưu bây giờ, chờ sao lưu xong và ghi lại giờ sao lưu.
+2. Nếu iCloud không đủ dung lượng sao lưu, cắm máy vào máy tính và sao lưu bằng Finder / iTunes / Apple Devices.
+3. Chưa sao lưu xong thì chưa cập nhật.
+Bước 2 — Dọn dung lượng theo đúng thứ tự này
+Làm trong Cài đặt > Cài đặt chung > Dung lượng iPhone, từ trên xuống:
+1. Xem mục Đề xuất ở đầu màn hình, bật "Gỡ bỏ ứng dụng không dùng" nếu khách đồng ý — cách này xóa app nhưng giữ lại dữ liệu app.
+2. Mở từng app chiếm dung lượng lớn nhất: với app nhắn tin / mạng xã hội, xóa bộ nhớ đệm và video đã tải trong chính app đó.
+3. Mở Ảnh: xóa video dài và ảnh chụp liên tục thừa trong album Đã xóa gần đây (Ảnh > Album > Đã xóa gần đây > Xóa tất cả) — chỉ xóa khi khách đã xác nhận ảnh đã có trên iCloud / máy tính.
+4. Với app ít dùng nhưng còn cần dữ liệu: bấm vào app > Gỡ bỏ ứng dụng. Không bấm Xóa ứng dụng khi khách chưa xác nhận mất dữ liệu cũng được.
+5. Kiểm tra lại dung lượng trống sau mỗi nhóm, dừng dọn khi đã đạt tối thiểu 30% trống và trên 25GB trống nếu máy cho phép.
+Bước 3 — Cập nhật lại đúng cách
+1. Kết nối Wi-Fi ổn định của shop, cắm sạc.
+2. Vào Cài đặt > Cài đặt chung > Cập nhật phần mềm > Tải về và Cài đặt.
+3. Để máy yên trong lúc cập nhật, không dùng máy, không chuyển Wi-Fi.
+Bước 4 — Nếu cập nhật trên máy vẫn lỗi, cập nhật qua máy tính
+1. Cắm máy vào máy tính bằng cáp tốt, mở Finder (Mac) hoặc iTunes / Apple Devices (Windows).
+2. Chọn iPhone > Kiểm tra bản cập nhật > Tải về và Cập nhật. Chọn Cập nhật, không chọn Khôi phục.
+3. Nếu máy treo logo Apple: giữ tổ hợp phím ép khởi động lại theo đúng dòng máy, sau đó cắm máy tính và chọn Cập nhật lại.
 
-**💬 Kịch bản tư vấn:** "Dạ máy mình cần để trống tối thiểu 30% dung lượng, dưới 25GB trống thì thường cập nhật không được ạ. Mình dọn bớt dữ liệu cho đủ rồi cập nhật bằng WiFi ổn định và cắm sạc nha anh/chị, nếu vẫn không đủ thì em hỗ trợ cập nhật qua máy tính ạ."
+**🔁 Nếu vẫn lỗi:**
+1. Vẫn báo lỗi sau khi đã đủ dung lượng, Wi-Fi ổn định và cập nhật qua máy tính 1 lần: ghi lại nguyên văn mã lỗi / dòng báo lỗi trên màn hình, chụp ảnh màn hình lỗi.
+2. Máy không hỗ trợ bản iOS mới: dừng ở bản iOS cao nhất máy hỗ trợ, giải thích cho khách, không tìm cách cài bản không hỗ trợ.
 
-**📦 Lưu ý TTBH:** Xử lý tại shop. Chỉ gửi TTBH khi đã làm đúng quy trình mà máy vẫn treo táo hoặc có lỗi phần cứng.
+**📦 Dừng và gửi hãng:**
+- Máy treo logo, tự khởi động lại liên tục, hoặc máy tính không nhận máy sau khi đã đổi cáp và đổi cổng: lập phiếu gửi TTBH kèm ảnh / mã lỗi đã ghi.
+- Máy báo lỗi phần cứng trong lúc cập nhật qua máy tính: dừng cập nhật, gửi TTBH, không bấm Khôi phục.
+
+**🚫 Không được làm:**
+- Không bấm Khôi phục / Restore khi khách chưa sao lưu — khôi phục sẽ xóa máy.
+- Không xóa ảnh, video, app của khách khi khách chưa đồng ý từng nhóm.
+- Không cập nhật khi pin yếu và không cắm sạc, không cập nhật bằng 4G/5G chập chờn.
+- Không hứa cập nhật xong dữ liệu vẫn nguyên vẹn 100% khi chưa sao lưu.
+
+**💬 Câu nói với khách:** "Máy báo lỗi chủ yếu do dung lượng trống còn ít ạ, dưới 25GB là hay lỗi cập nhật. Em sao lưu cho anh/chị trước, rồi dọn dung lượng tới mức an toàn mới cập nhật, để tránh mất dữ liệu. Em sẽ hỏi ý anh/chị trước khi xóa bất cứ mục nào."
 
 ---
 
@@ -5399,43 +5608,101 @@
 - **Chẩn đoán ngắn:** Quá trình chuyển dữ liệu sang máy mới bị gián đoạn; quan trọng nhất là không xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
 - **Từ khóa:** quick start bị lỗi, chuyển dữ liệu iphone kẹt, nhảy về màn hình đầu, khôi phục bản sao lưu lỗi, chuyển dữ liệu sang máy mới
 
-**🔍 Chẩn đoán:** Chuyển dữ liệu (Quick Start) hoặc khôi phục bản sao lưu bị gián đoạn. Việc cần xác định đầu tiên: máy cũ còn dữ liệu hay đã bị xóa — cách xử lý khác nhau hoàn toàn.
+**⏱️ Kiểm tra nhanh 30 giây:**
+- Hỏi khách ngay 2 câu: máy cũ còn giữ không, đã xóa / đặt lại máy cũ chưa?
+- Hỏi khách có sao lưu iCloud hoặc sao lưu trên máy tính không, và sao lưu gần nhất là ngày nào.
+- Nhìn máy mới: đang ở màn hình Hello / chọn quốc gia, hay đã vào màn hình chính?
 
-**🛠️ Hướng dẫn xử lý:**
-1. QUY TẮC QUAN TRỌNG NHẤT: KHÔNG xóa máy cũ trước khi máy mới chạy ổn và đã kiểm tra đủ dữ liệu.
-2. Kiểm tra dung lượng máy mới; đặt hai máy gần nhau và cắm sạc cả hai.
-3. Máy cũ còn dữ liệu: cắm máy mới vào máy tính, chạy lại chuyển dữ liệu / khôi phục.
-4. Máy cũ đã xóa: chỉ còn khôi phục từ bản sao lưu iCloud hoặc máy tính, nếu khách có.
-5. Trước khi bàn giao: kiểm tra kỹ ảnh, danh bạ, Zalo cùng khách.
+Chốt ngay trường hợp trước khi làm tiếp:
+| Tình trạng máy cũ | Hướng xử lý |
+|---|---|
+| Chưa xóa | Làm lại Quick Start từ đầu |
+| Đã xóa, còn sao lưu | Khôi phục từ sao lưu |
+| Đã xóa, không có sao lưu | Dữ liệu đã mất, xem mục Dừng |
 
-**🚫 Tuyệt đối không được làm:** Không cài máy mới như máy mới hoàn toàn rồi mới đi tìm dữ liệu cũ; không hứa lấy lại 100% dữ liệu khi khách không có bản sao lưu; không dùng phần mềm khôi phục ngoài luồng chưa được duyệt.
+**🛠️ Các bước làm:**
+Bước 1 — Nếu máy cũ chưa xóa, làm lại Quick Start đúng cách
+1. Đặt 2 máy cạnh nhau, cắm sạc cả 2 máy.
+2. Bật Wi-Fi và Bluetooth trên cả 2 máy: Cài đặt > Wi-Fi, Cài đặt > Bluetooth.
+3. Trên máy mới, đi tới màn hình Quick Start, đưa máy cũ lại gần để hiện thông báo thiết lập máy mới.
+4. Quét hình động trên máy mới bằng camera máy cũ, nhập mật mã máy cũ trên máy mới.
+5. Chờ chuyển xong, không cầm máy di chuyển xa, không tắt màn hình, không chuyển Wi-Fi giữa chừng.
+Bước 2 — Kiểm tra dung lượng máy mới trước khi chuyển lại
+1. Nếu máy mới đã vào được màn hình chính: Cài đặt > Cài đặt chung > Dung lượng iPhone.
+2. Dung lượng trống phải lớn hơn dung lượng dữ liệu máy cũ. Nếu không đủ, dừng lại và báo khách chọn lọc dữ liệu hoặc đổi máy dung lượng cao hơn, không cố chuyển tiếp.
+Bước 3 — Nếu máy cũ đã xóa, kiểm tra sao lưu trước khi khôi phục
+1. Trên máy mới ở bước thiết lập, chọn Khôi phục từ bản sao lưu iCloud.
+2. Đăng nhập đúng Apple ID của khách, xem ngày và dung lượng của bản sao lưu gần nhất hiện trên màn hình.
+3. Chỉ bấm khôi phục khi ngày sao lưu đó đúng là trước lúc xóa máy cũ. Nếu không có bản sao lưu nào, không bấm thử các tài khoản khác.
+4. Nếu khách từng sao lưu bằng máy tính, cắm máy mới vào đúng máy tính đó, mở Finder (Mac) hoặc iTunes / Apple Devices (Windows) và chọn bản sao lưu để khôi phục.
+Bước 4 — Sau khi khôi phục xong, kiểm tra trước khi giao máy
+1. Mở Ảnh, Danh bạ, Tin nhắn và kiểm tra số lượng có khớp với lời khách nói không.
+2. Mở Zalo và các app ngân hàng, nhắc khách tự đăng nhập lại và kiểm tra, shop không nhập mật khẩu thay khách.
+3. Chỉ giao máy khi khách đã tự kiểm tra và xác nhận.
 
-**💬 Kịch bản tư vấn:** "Dạ mình giữ nguyên máy cũ, chưa xóa gì nha anh/chị, em cho hai máy chạy lại quá trình chuyển dữ liệu. Xong em kiểm tra cùng anh/chị ảnh, danh bạ, Zalo đầy đủ rồi mới bàn giao ạ."
+**🔁 Nếu vẫn lỗi:**
+1. Quick Start nhảy về đầu 2 lần liên tiếp dù đã cắm sạc, để gần nhau và Wi-Fi ổn định: không thử lại lần thứ 3. Chuyển sang khôi phục bằng sao lưu iCloud hoặc bằng máy tính.
+2. Không có sao lưu trên iCloud và trên máy tính: dừng ở đây, không còn nguồn dữ liệu để khôi phục.
 
-**📦 Lưu ý TTBH:** Xử lý tại shop, trừ khi có lỗi phần cứng kèm theo.
+**📦 Dừng và gửi hãng:**
+- Máy cũ đã xóa và không có sao lưu: nói thẳng dữ liệu đã mất. Đây không phải lỗi phần cứng, không gửi Trung tâm bảo hành (TTBH) để khôi phục dữ liệu.
+- Máy mới không nhận Wi-Fi, không quét được Quick Start dù máy khác quét được: kiểm tra thêm 1 máy khác để loại trừ, nếu vẫn lỗi thì lập phiếu gửi TTBH kiểm tra phần cứng.
+
+**🚫 Không được làm:**
+- Không xóa / đặt lại máy mới rồi thử lại nhiều lần khi chưa rõ còn sao lưu hay không.
+- Không xóa máy cũ khi chưa kiểm tra ngày sao lưu trên máy mới.
+- Không hứa khôi phục được 100% dữ liệu, không hứa lấy lại được ảnh / Zalo khi không có sao lưu.
+- Không dùng phần mềm khôi phục dữ liệu không rõ nguồn gốc, không nhận khôi phục dữ liệu qua dịch vụ bên ngoài.
+
+**💬 Câu nói với khách:** "Trường hợp này em kiểm tra sao lưu trước ạ. Nếu máy cũ đã xóa mà không có bản sao lưu iCloud hay trên máy tính thì dữ liệu không còn nguồn để lấy lại, em nói thẳng từ đầu để anh/chị không chờ ạ. Nếu còn sao lưu, em khôi phục từ bản sao lưu gần nhất và anh/chị kiểm tra lại ảnh, danh bạ cùng em trước khi nhận máy."
 
 ---
 
-### Màn hình / mặt kính iPhone lỗi phần cứng (nứt, sọc, đốm, chảy mực, chết cảm ứng) — khi nào gửi hãng thẩm định
+### Màn hình iPhone vỡ kính, cảm ứng vẫn dùng được — shop làm hay gửi hãng
 - **ID:** lib-a242
 - **Thiết bị:** iPhone
-- **Chẩn đoán ngắn:** Lỗi phần cứng màn hình/kính nhận biết bằng mắt thường phải gửi hãng thẩm định; shop không xử lý và không kết luận thay hãng.
-- **Từ khóa:** màn hình bị sọc, kính nứt, màn hình chảy mực, cảm ứng chết điểm, gửi hãng thẩm định màn hình
+- **Chẩn đoán ngắn:** Chỉ vỡ kính ngoài, cảm ứng và hiển thị bình thường thì kiểm tra bảo hành rồi shop thay cụm màn hình; có sọc, đốm đen, chảy mực, liệt cảm ứng, mất Face ID hoặc True Tone thì gửi TTBH.
+- **Từ khóa:** màn hình bị sọc, kính nứt, màn hình chảy mực, cảm ứng chết điểm, gửi hãng thẩm định màn hình, vỡ kính, thay màn hình
 
-**🔍 Chẩn đoán:** Chẩn đoán bằng mắt thường: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm. Hỏi khách máy có bị rơi, va đập, vào nước không. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Nhìn vết vỡ: chỉ nứt kính ngoài, hay có sọc / đốm đen / chảy mực trên phần hiển thị?
+2. Vuốt thử: mở app Ghi chú, vẽ nguệch ngoạc phủ kín 4 góc và giữa màn hình, xem có đoạn nào đứt nét không.
+3. Kiểm tra Face ID (mở khóa bằng khuôn mặt) và True Tone (Cài đặt > Màn hình & Độ sáng > True Tone) còn hoạt động không.
 
-**🛠️ Hướng dẫn xử lý:**
-1. Kiểm tra bằng mắt thường và ghi nhận đúng tình trạng: kính nứt, bấp bênh, hở góc; màn hình sọc, đốm, chảy mực, cảm ứng chết điểm.
-2. Hỏi khách máy có bị rơi, va đập, vào nước không và ghi lại.
-3. Chụp ảnh lỗi để kẹp vào phiếu khi gửi hãng.
-4. Lỗi phần cứng rõ ràng: gửi hãng thẩm định, không xử lý tại shop.
-5. Máy còn bảo hành / AppleCare+ và nghi lỗi sản phẩm: gửi hãng xét bảo hành.
+Quyết định trong 1 bảng:
+| Kết quả kiểm tra | Hướng xử lý |
+|---|---|
+| Chỉ vỡ kính ngoài, cảm ứng mượt toàn màn, hiển thị không sọc / không đốm, Face ID và True Tone bình thường | Kiểm tra bảo hành ở Bước 1, sau đó shop thay cụm màn hình theo Bước 2 |
+| Có sọc, đốm đen, chảy mực, liệt cảm ứng 1 vùng, Face ID mất, True Tone mất | Gửi TTBH |
+| Máy còn bảo hành / còn AppleCare+ và lỗi không do rơi vỡ | Gửi TTBH để xét bảo hành |
+| Máy rơi vỡ, hết bảo hành, khách đồng ý thay có phí tại shop | Shop thay cụm màn hình có phí |
 
-**🚫 Tuyệt đối không được làm:** Không tự đưa ra điều kiện để shop tự sửa / ép kính tại shop — chính sách này chưa được duyệt; không hứa hãng sẽ đổi mới hay bảo hành miễn phí — chỉ hãng mới kết luận được; không nhận sửa màn hình còn bảo hành tại shop.
+**🛠️ Các bước làm:**
+Bước 1 — Kiểm tra bảo hành / AppleCare+ trước khi báo khách
+1. Vào Cài đặt > Cài đặt chung > Giới thiệu, ghi lại số seri.
+2. Kiểm tra tình trạng bảo hành và AppleCare+ của máy, báo khách rõ: còn bảo hành hay không, trường hợp rơi vỡ này có được bảo hành miễn phí hay không.
+3. Chỉ khi đã rõ bảo hành mới tư vấn phương án và chi phí. Không báo giá thay thế trước bước này.
+Bước 2 — Nếu shop thay cụm màn hình
+1. Nói rõ với khách: shop thay cả cụm màn hình chính hãng, thay cụm giúp giữ True Tone. Shop không ép kính riêng.
+2. Sao lưu / nhắc khách sao lưu dữ liệu trước khi tháo máy.
+3. Sau khi thay: test lại cảm ứng toàn màn bằng cách vẽ trong Ghi chú như lúc kiểm tra, test Face ID, True Tone, độ sáng và loa thoại trước khi giao.
+Bước 3 — Nếu gửi TTBH
+1. Ghi rõ tình trạng lúc nhận: vỡ ở đâu, cảm ứng / hiển thị / Face ID / True Tone đang thế nào, kèm ảnh chụp máy.
+2. Nhắc khách sao lưu và tắt Tìm iPhone theo hướng dẫn tiếp nhận, lập phiếu gửi TTBH.
 
-**💬 Kịch bản tư vấn:** "Dạ màn hình máy mình có dấu hiệu lỗi phần cứng, em ghi nhận và chụp ảnh lỗi để gửi hãng thẩm định ạ. Kết quả bảo hành do hãng kiểm tra và quyết định, em sẽ báo anh/chị ngay khi có kết quả nha."
+**🔁 Nếu vẫn lỗi:**
+1. Sau khi thay cụm tại shop mà cảm ứng vẫn liệt / True Tone vẫn mất: không thay thêm cụm khác để thử, lập phiếu gửi TTBH kiểm tra bo mạch và cụm cảm biến.
 
-**📦 Lưu ý TTBH:** Lỗi phần cứng màn hình/mặt kính: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý. Chỉ hãng mới kết luận được bảo hành hay không.
+**📦 Dừng và gửi hãng:**
+Dừng xử lý tại shop và gửi TTBH ngay khi có bất kỳ dấu hiệu nào sau đây: sọc / đốm / chảy mực, liệt cảm ứng, mất Face ID hoặc True Tone, máy cong khung, vỡ kính kèm vào nước, hoặc máy còn bảo hành mà lỗi không do tác động của khách.
+
+**🚫 Không được làm:**
+- Không ép kính riêng tại shop trong mọi trường hợp.
+- Không hứa bảo hành miễn phí cho trường hợp rơi vỡ khi chưa kiểm tra điều kiện bảo hành.
+- Không tháo máy kiểm tra khi khách chưa đồng ý phương án xử lý.
+- Không báo thay màn hình là xong khi chưa test Face ID và True Tone sau thay.
+
+**💬 Câu nói với khách:** "Máy của anh/chị vỡ kính ngoài nhưng cảm ứng còn tốt ạ. Em kiểm tra bảo hành trước rồi mới báo phương án. Bên em thay là thay cả cụm màn hình chính hãng để giữ True Tone, bên em không ép kính riêng vì dễ lỗi lại cảm ứng và hiển thị. Nếu máy còn bảo hành hoặc có dấu hiệu lỗi bên trong, em sẽ gửi hãng kiểm tra cho anh/chị thay vì tự làm tại shop."
 
 ---
 
@@ -5445,20 +5712,45 @@
 - **Chẩn đoán ngắn:** Miếng dán chống nhìn trộm có thể che cảm biến TrueDepth; luôn bóc miếng dán ra test lại trước khi xét nguyên nhân khác.
 - **Từ khóa:** faceid không nhận, dán chống nhìn trộm, camera trước bị đen, truedepth, face id lỗi sau khi dán kính
 
-**🔍 Chẩn đoán:** Miếng dán chống nhìn trộm có thể che vùng cảm biến TrueDepth khiến FaceID không nhận. Bước đầu tiên luôn là bóc miếng dán ra và test lại.
+**⏱️ Kiểm tra nhanh 30 giây:**
+1. Nhìn miếng dán: có che lên vùng tai thỏ / Dynamic Island và cụm cảm biến TrueDepth ở cạnh trên màn hình không?
+2. Mở app Camera, chuyển sang camera trước: thấy hình, thấy mờ, hay đen hoàn toàn?
+3. Hỏi khách: lỗi xuất hiện ngay sau khi dán kính, hay trước đó đã từng rơi / vào nước / thay màn hình?
 
-**🛠️ Hướng dẫn xử lý:**
-1. Bóc miếng dán chống nhìn trộm ra và test lại FaceID trước tiên.
-2. Lau sạch vùng cảm biến TrueDepth.
-3. Khởi động lại máy, test lại cả FaceID và camera.
-4. Bóc ra mà hết lỗi: tư vấn khách đổi sang miếng dán trong suốt ghi rõ tương thích FaceID.
-5. Đã bóc miếng dán và khởi động lại mà camera vẫn đen: gửi TTBH / hãng kiểm tra chuyên sâu.
+**🛠️ Các bước làm:**
+Bước 1 — Lau sạch vùng cảm biến trước
+1. Lau sạch vùng cảm biến TrueDepth ở cạnh trên màn hình bằng khăn mềm khô, gỡ ốp nếu ốp che lên cảm biến.
+2. Thử mở khóa bằng Face ID lại 1 lần. Nếu nhận: xong, hướng dẫn khách giữ vùng cảm biến sạch và không để ốp / dán che.
+Bước 2 — Bóc miếng dán chống nhìn trộm ra test lại
+1. Xin phép khách bóc miếng dán ra — nói trước miếng dán bóc ra thường không dán lại dùng tốt được.
+2. Bóc dán, lau lại vùng cảm biến, thử Face ID và camera trước.
+3. Nếu Face ID nhận lại và camera trước có hình: nguyên nhân là miếng dán. Tư vấn khách dùng kính cường lực thường, trong suốt, không che cụm cảm biến. Không dán lại miếng chống nhìn trộm cũ.
+Bước 3 — Nếu bóc dán rồi vẫn lỗi, đặt lại Face ID
+1. Vào Cài đặt > Face ID & Mật mã > Đặt lại Face ID.
+2. Chọn Thiết lập Face ID và cho khách tự quét lại khuôn mặt trong điều kiện đủ sáng, không đeo kính râm / khẩu trang.
+3. Nếu máy báo không thiết lập được Face ID, hoặc camera trước vẫn đen: dừng ở đây, chuyển sang mục gửi hãng.
+Bước 4 — Kiểm tra camera trước lần cuối trước khi kết luận
+1. Mở Camera > camera trước, thử chụp 1 tấm và quay 1 đoạn ngắn.
+2. Thử gọi video bằng FaceTime xem camera trước có lên hình không.
+3. Cả 2 cách đều đen: kết luận nghi lỗi phần cứng cụm TrueDepth / camera trước.
 
-**🚫 Tuyệt đối không được làm:** Không xóa / cài lại FaceID nhiều lần khi chưa bóc miếng dán ra test; không tự tháo máy kiểm tra cụm TrueDepth tại shop; không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+**🔁 Nếu vẫn lỗi:**
+1. Face ID lúc nhận lúc không sau khi đã bóc dán và đặt lại: ghi rõ tình trạng lúc nhận, kiểm tra bảo hành rồi gửi TTBH, không cố đặt lại nhiều lần.
 
-**💬 Kịch bản tư vấn:** "Dạ em bóc thử miếng dán chống nhìn trộm ra để test lại FaceID trước nha anh/chị, loại dán này hay che cảm biến. Nếu bóc ra mà chạy bình thường thì mình đổi sang miếng dán trong suốt có ghi tương thích FaceID là ổn ạ."
+**📦 Dừng và gửi hãng:**
+- Camera trước vẫn đen sau khi bóc dán và lau cảm biến.
+- Máy báo lỗi Face ID / TrueDepth, không thiết lập lại được Face ID.
+- Máy từng rơi mạnh, vào nước hoặc từng thay màn hình ngoài trước khi mất Face ID.
 
-**📦 Lưu ý TTBH:** Đã bóc miếng dán và khởi động lại mà camera vẫn đen: đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra chuyên sâu và có phương án xử lý. Không kết luận chắc chắn nguyên nhân là miếng dán, cáp hay cảm biến.
+Kiểm tra bảo hành / AppleCare+ (Cài đặt > Cài đặt chung > Giới thiệu, ghi số seri) rồi lập phiếu gửi TTBH.
+
+**🚫 Không được làm:**
+- Không tháo máy tại shop để kiểm tra cụm TrueDepth / camera trước.
+- Không hứa sửa Face ID tại shop, không hứa thay linh kiện ngoài sẽ có lại Face ID.
+- Không kết luận lỗi phần cứng khi chưa bóc miếng dán ra test.
+- Không dán lại miếng dán che cảm biến rồi giao máy khi Face ID chưa nhận ổn định.
+
+**💬 Câu nói với khách:** "Kính chống nhìn trộm thường che đúng cụm cảm biến Face ID nên máy không nhận mặt ạ. Em lau cảm biến và bóc miếng dán ra test trước — miếng dán bóc ra sẽ không dùng lại tốt được, em báo trước ạ. Nếu bóc ra mà camera trước vẫn đen thì là lỗi phần cứng cụm Face ID, trường hợp này phải gửi hãng, bên em không tháo máy sửa tại shop."
 
 ---
 

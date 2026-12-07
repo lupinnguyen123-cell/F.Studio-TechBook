@@ -6,9 +6,10 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { BRANDS } from './constants';
-import { Brand, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
-import { ApiError, analyzeError, describeImage, getHealth, matchLibrary } from './api/client';
+import { BRANDS, HIDDEN_BRANDS, VISIBLE_BRANDS } from './constants';
+import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
+import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, matchLibrary, setAccessCode } from './api/client';
+import { AccessCodeDialog } from './components/AccessCodeDialog';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
 import { buildFeedbackBatch, downloadBatchJson } from './lib/feedbackBatch';
@@ -18,7 +19,7 @@ import { DetailView } from './components/DetailView';
 import { LibraryView } from './components/LibraryView';
 import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
-import { resizeImageToJpeg } from './lib/imageResize';
+import { MAX_IMAGES, resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
 import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
 
@@ -49,12 +50,17 @@ export default function App() {
   // Panel kết quả của luồng "AI chọn mục thư viện" (/api/match), tách khỏi
   // analysisResults của luồng AI tự do (/api/analyze) để 2 luồng không đè nhau.
   const [matchPanels, setMatchPanels] = useState<Record<string, MatchPanelState | null>>({});
+  // Nhánh 2: AI đang chờ nhân viên trả lời câu hỏi bổ sung (thiếu bối cảnh).
+  const [clarifyStates, setClarifyStates] = useState<Record<string, ClarifyState | null>>({});
+  // Mô tả kèm hỏi–đáp của câu trả lời AI đang xem — để phản hồi "Hết lỗi" ghi đủ bối cảnh.
+  const [analyzedDescriptions, setAnalyzedDescriptions] = useState<Record<string, string>>({});
   // Cache trong phiên: hỏi lại đúng mô tả cũ thì không tốn thêm lượt gọi AI — quan
   // trọng vì gói miễn phí giới hạn số lượt/phút cho toàn dự án (dùng chung mọi shop).
   const matchCacheRef = useRef(new Map<string, MatchResponse>());
   // Ảnh đính kèm theo từng hãng (giống ô mô tả) — chỉ nằm trong bộ nhớ phiên, KHÔNG
   // đưa vào Lịch sử/localStorage. Lịch sử chỉ lưu chữ.
-  const [attachedImages, setAttachedImages] = useState<Record<string, { base64: string; previewUrl: string } | null>>({});
+  // Tối đa MAX_IMAGES ảnh mỗi hãng, đã nén ở máy; gửi cùng lúc cho AI.
+  const [attachedImages, setAttachedImages] = useState<Record<string, { base64: string; previewUrl: string }[]>>({});
   const [imagePhase, setImagePhase] = useState<Record<string, 'idle' | 'reading'>>({});
   const [imageErrors, setImageErrors] = useState<Record<string, string | null>>({});
   // Cache đọc ảnh: bấm lại cùng ảnh + cùng ghi chú thì không tốn thêm lượt AI.
@@ -71,6 +77,18 @@ export default function App() {
       return 'light';
     }
   });
+
+  // Hộp nhập mã truy cập AI — mở khi server trả 401 ACCESS_CODE (null = đang đóng).
+  const [accessPrompt, setAccessPrompt] = useState<string | null>(null);
+
+  /** Lý do hạ về kết quả thư viện; lỗi mã truy cập thì mở luôn hộp nhập mã. */
+  const fallbackReason = (error: unknown): 'rate_limit' | 'unavailable' | 'locked' => {
+    if (error instanceof ApiError && error.accessDenied) {
+      setAccessPrompt(error.message);
+      return 'locked';
+    }
+    return error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+  };
 
   const { history, addHistoryItem, removeHistoryItem, clearHistory } = useHistory();
   const { feedback, addFeedback } = useFeedback();
@@ -126,9 +144,11 @@ export default function App() {
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   const filteredHistory = useMemo(() => {
-    if (!historySearchTerm.trim()) return history;
+    // Ca cũ của hãng đang ẩn (HIDDEN_BRANDS) chỉ ẩn khỏi danh sách, vẫn còn trong lưu trữ.
+    const visible = history.filter((item) => !HIDDEN_BRANDS.includes(item.brandId));
+    if (!historySearchTerm.trim()) return visible;
     const term = historySearchTerm.toLowerCase();
-    return history.filter((item) => {
+    return visible.filter((item) => {
       const brand = BRANDS.find((b) => b.id === item.brandId);
       return (
         item.description.toLowerCase().includes(term) ||
@@ -139,7 +159,7 @@ export default function App() {
   }, [history, historySearchTerm]);
 
   const filteredLibrary = useMemo<LibraryEntry[]>(() => {
-    const allItems: LibraryEntry[] = BRANDS.flatMap((brand) =>
+    const allItems: LibraryEntry[] = VISIBLE_BRANDS.flatMap((brand) =>
       (brand.library || []).map((item) => ({ ...item, brandName: brand.name, brandColor: brand.accentColor, brandId: brand.id }))
     );
     const term = librarySearchTerm.trim();
@@ -149,7 +169,7 @@ export default function App() {
     // findLibraryMatches chỉ chấm điểm trên keywords/symptom/diagnosis+solution,
     // KHÔNG có brandName trong phạm vi chấm điểm.
     const normalizedTerm = normalize(term);
-    const matchedBrand = BRANDS.find((b) => normalize(b.name) === normalizedTerm);
+    const matchedBrand = VISIBLE_BRANDS.find((b) => normalize(b.name) === normalizedTerm);
     if (matchedBrand) return allItems.filter((item) => item.brandId === matchedBrand.id);
 
     // Trang Thư viện chỉ giữ mục chứa đủ mọi từ đã gõ (filterLibrary), không dùng thẳng
@@ -167,9 +187,10 @@ export default function App() {
   const resultSource = resultSources[currentBrand?.id || ''] || 'ai';
   const resultDevice = resultDevices[currentBrand?.id || ''];
   const resultLibraryId = resultLibraryIds[currentBrand?.id || ''];
-  const attachedImage = attachedImages[currentBrand?.id || ''] ?? null;
+  const attachedImageList = attachedImages[currentBrand?.id || ''] ?? [];
   const isReadingImage = imagePhase[currentBrand?.id || ''] === 'reading';
   const imageError = imageErrors[currentBrand?.id || ''] ?? null;
+  const clarifyState = clarifyStates[currentBrand?.id || ''] ?? null;
 
   const dynamicWarnings = useMemo(() => {
     if (!currentBrand || !currentBrand.dynamicWarnings || !errorDescription) return [];
@@ -186,7 +207,7 @@ export default function App() {
   // và không để ảnh của khách này còn lại cho khách sau).
   const clearImageFor = (bid: string | null | undefined) => {
     if (!bid) return;
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setAttachedImages((prev) => ({ ...prev, [bid]: [] }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
   };
@@ -215,7 +236,8 @@ export default function App() {
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
+    setAttachedImages((prev) => ({ ...prev, [bid]: [] }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setIsResultModalOpen(false);
   };
@@ -229,9 +251,13 @@ export default function App() {
     setIsResultModalOpen(false);
   };
 
-  /** Luồng mới: AI CHỌN mục trong thư viện đã duyệt (không tự viết nội dung xử lý).
-   *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để
-   *  trống màn hình, kể cả khi hết hạn mức AI. Không ghi lịch sử, không tự mở modal. */
+  /** Luồng 2 nhánh — THƯ VIỆN TRƯỚC, AI SAU.
+   *  Nhánh 1: tìm trên máy → Gemini chỉ CHỌN id trong top ứng viên (không viết lại chữ).
+   *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt"). Khớp vừa/thấp → hiện gợi ý
+   *    kèm nút hỏi AI.
+   *  Nhánh 2: không có ứng viên / AI xác nhận không mục nào khớp → handleAnalyze (AI hỏi
+   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, không gắn nhãn).
+   *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để trống. */
   const handleMatch = async (descOverride?: string) => {
     // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
     const description = descOverride ?? errorDescription;
@@ -239,6 +265,7 @@ export default function App() {
 
     const bid = currentBrand.id;
     const library = currentBrand.library || [];
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
 
     // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
     // không gọi /api/match, chuyển thẳng /api/analyze để AI tự xử lý.
@@ -260,15 +287,25 @@ export default function App() {
     // (/api/analyze), không bắt nhân viên bấm thêm bước nào.
     const hasLibraryResult = (res: MatchResponse) => res.verdict !== 'none' && buildItems(res).length > 0;
 
+    // Nhánh 1: khớp cao → mở thẳng nguyên văn mục số 1 (không qua AI viết lại).
+    const showLibrary = (res: MatchResponse) => {
+      const items = buildItems(res);
+      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: res, items } }));
+      if (res.matches[0]?.confidence === 'high' && items[0]) handleUseLibrarySolution(items[0]);
+    };
+
+    // Các mục Gemini đã đối chiếu (top ứng viên, cùng hàm/giới hạn với server) — nếu Gemini
+    // kết luận không khớp thì /api/analyze không được trả lại các mục này.
+    const checkedIds = findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).map((i) => i.id);
     const cacheKey = `${bid}|${normalize(description.trim())}`;
     const cached = matchCacheRef.current.get(cacheKey);
     if (cached) {
       setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
       if (!hasLibraryResult(cached)) {
-        await handleAnalyze(description);
+        await handleAnalyze(description, undefined, checkedIds);
         return;
       }
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: cached, items: buildItems(cached) } }));
+      showLibrary(cached);
       return;
     }
 
@@ -284,13 +321,12 @@ export default function App() {
       const response = await matchLibrary(bid, description, controller.signal);
       matchCacheRef.current.set(cacheKey, response);
       if (hasLibraryResult(response)) {
-        setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: buildItems(response) } }));
+        showLibrary(response);
       } else {
         notInLibrary = true;
       }
     } catch (error: any) {
-      const reason: 'rate_limit' | 'unavailable' =
-        error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+      const reason = fallbackReason(error);
       setMatchPanels((prev) => ({
         ...prev,
         [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
@@ -301,10 +337,16 @@ export default function App() {
     }
 
     // Gọi sau finally để nhãn "Đang hỏi AI..." và timer của bước đối chiếu đã được dọn.
-    if (notInLibrary) await handleAnalyze(description);
+    if (notInLibrary) await handleAnalyze(description, undefined, checkedIds);
   };
 
-  const handleAnalyze = async (descOverride?: string) => {
+  /** Nhánh 2 — AI (Gemini Flash), không gắn nhãn. Thiếu bối cảnh thì AI hỏi lại 2–3
+   *  câu (hiện ô trả lời ngay dưới nút Hỏi AI); đủ rồi mới trả lời theo khuôn SOP. */
+  const handleAnalyze = async (
+    descOverride?: string,
+    clarify?: { clarifications: Clarification[]; round: number },
+    libraryChecked?: string[]
+  ) => {
     const description = descOverride ?? errorDescription;
     if (!description.trim() || !currentBrand) return;
 
@@ -312,28 +354,46 @@ export default function App() {
     const library = currentBrand.library || [];
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
     setAnalysisResults((prev) => ({ ...prev, [bid]: null }));
+    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
     // Kết quả AI không có thiết bị xác định trước — xóa badge thiết bị cũ (nếu trước đó
     // đang xem 1 mục thư viện) để không gắn nhầm thiết bị cũ vào câu trả lời AI.
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
 
-    // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Đo thật:
-    // analyze mất 8–10 giây — 25 giây đủ rộng. Dựng tay vì AbortSignal.timeout() chưa
-    // có trên Safari/iOS cũ.
+    // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Dựng tay vì
+    // AbortSignal.timeout() chưa có trên Safari/iOS cũ.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64);
-      setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
-      setResultSources((prev) => ({ ...prev, [bid]: response.source }));
-      setIsResultModalOpen(true);
-      addHistoryItem({ brandId: bid, description, result: response.result });
+      const response = await analyzeError(bid, description, controller.signal, (attachedImages[bid] ?? []).map((img) => img.base64), clarify, libraryChecked);
+      const libraryHit = response.kind === 'library' ? library.find((item) => item.id === response.libraryId) : undefined;
+      if (libraryHit) {
+        // Server tra thư viện trước và thấy mục khớp chắc → nhánh 1, nguyên văn "Đã duyệt".
+        handleUseLibrarySolution(libraryHit);
+      } else if (response.kind === 'library') {
+        // id không có trong thư viện của bản app này (lệch phiên bản) — không hiện gì sai.
+        throw new Error('library id not found');
+      } else if (response.kind === 'clarify') {
+        setClarifyStates((prev) => ({
+          ...prev,
+          [bid]: { description, questions: response.questions, round: response.round, previous: clarify?.clarifications ?? [] },
+        }));
+      } else {
+        // Lưu kèm phần hỏi–đáp để người duyệt biết bối cảnh đầy đủ của ca.
+        const fullDescription = clarify?.clarifications.length
+          ? `${description}\n${clarify.clarifications.map((c) => `- ${c.question} → ${c.answer}`).join('\n')}`
+          : description;
+        setAnalysisResults((prev) => ({ ...prev, [bid]: response.result }));
+        setResultSources((prev) => ({ ...prev, [bid]: 'ai' }));
+        setAnalyzedDescriptions((prev) => ({ ...prev, [bid]: fullDescription }));
+        setIsResultModalOpen(true);
+        addHistoryItem({ brandId: bid, description: fullDescription, result: response.result });
+      }
     } catch (error: any) {
       // Lỗi/hết lượt/quá giờ: KHÔNG mở modal "kết quả AI" chứa câu báo lỗi — hạ về tìm
       // kiếm thư viện như luồng /api/match, nhân viên vẫn tra cứu được.
-      const reason: 'rate_limit' | 'unavailable' =
-        error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
+      const reason = fallbackReason(error);
       setMatchPanels((prev) => ({
         ...prev,
         [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
@@ -344,6 +404,18 @@ export default function App() {
     }
   };
 
+  /** Nhân viên trả lời câu hỏi bổ sung của AI → gửi lại kèm toàn bộ hỏi–đáp. */
+  const handleSubmitClarify = async (answers: string[]) => {
+    if (!currentBrand) return;
+    const state = clarifyStates[currentBrand.id];
+    if (!state) return;
+    const answered = state.questions
+      .map((question, i) => ({ question, answer: (answers[i] || '').trim() }))
+      .filter((c) => c.answer);
+    if (!answered.length) return;
+    await handleAnalyze(state.description, { clarifications: [...state.previous, ...answered], round: state.round });
+  };
+
   /** Nút Hỏi AI ở trang chi tiết: có ảnh thì AI đọc ảnh thành chữ trước (dòng "📷 Ảnh: …"
    *  ghép vào ô nhập), rồi chạy luồng thư viện như thường. (handleAskAI là của Thư viện.) */
   const handleAskWithOptionalImage = async () => {
@@ -351,15 +423,15 @@ export default function App() {
     const bid = currentBrand.id;
     // Chặn bấm đúp nhanh khi đang phân tích hoặc đang đọc ảnh
     if (isAnalyzingMap[bid] || imagePhase[bid] === 'reading') return;
-    const image = attachedImages[bid];
+    const images = attachedImages[bid] ?? [];
     // Không có ảnh, hoặc ô nhập đã có dòng ảnh (đã đọc rồi) → chạy luồng cũ, không đọc lại.
-    if (!image || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
+    if (!images.length || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
       await handleMatch();
       return;
     }
 
     const note = stripImageLine(errorDescription);
-    const cacheKey = `${bid}|${image.base64.length}|${image.base64.slice(-64)}|${note}`;
+    const cacheKey = `${bid}|${images.map((img) => `${img.base64.length}:${img.base64.slice(-64)}`).join(',')}|${note}`;
     let description = describeCacheRef.current.get(cacheKey);
     let fallbackToText = false;
 
@@ -370,9 +442,10 @@ export default function App() {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 25000);
       try {
-        description = await describeImage(bid, image.base64, note, controller.signal);
+        description = await describeImage(bid, images.map((img) => img.base64), note, controller.signal);
         describeCacheRef.current.set(cacheKey, description);
       } catch (error: any) {
+        if (error instanceof ApiError && error.accessDenied) setAccessPrompt(error.message);
         const message =
           error instanceof ApiError
             ? error.message
@@ -399,30 +472,48 @@ export default function App() {
     await handleMatch(merged);
   };
 
-  const handlePickImage = async (file: File) => {
-    if (!currentBrand) return;
-    const bid = currentBrand.id;
-    setImageErrors((prev) => ({ ...prev, [bid]: null }));
-    try {
-      const image = await resizeImageToJpeg(file);
-      setAttachedImages((prev) => ({ ...prev, [bid]: image }));
-      // Ảnh mới thì phải đọc lại: bỏ dòng ảnh cũ để lần Hỏi AI sau không dùng lại chữ cũ.
-      setErrorDescriptions((prev) => {
-        const current = prev[bid] || '';
-        const stripped = stripImageLine(current);
-        return stripped === current.trim() ? prev : { ...prev, [bid]: stripped };
-      });
-      setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
-    } catch (error: any) {
-      setImageErrors((prev) => ({ ...prev, [bid]: error?.message || 'Không đọc được ảnh. Vui lòng chọn ảnh khác.' }));
-    }
+  // Bộ ảnh đổi thì phải đọc lại: bỏ dòng "📷 Ảnh: …" cũ để lần Hỏi AI sau không dùng chữ cũ.
+  const invalidateImageLine = (bid: string) => {
+    setErrorDescriptions((prev) => {
+      const current = prev[bid] || '';
+      const stripped = stripImageLine(current);
+      return stripped === current.trim() ? prev : { ...prev, [bid]: stripped };
+    });
+    setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
   };
 
-  const handleRemoveImage = () => {
+  /** Chụp/chọn nhiều ảnh một lần, tối đa MAX_IMAGES ảnh mỗi ca; nén từng ảnh ở máy. */
+  const handlePickImages = async (files: File[]) => {
+    if (!currentBrand || !files.length) return;
+    const bid = currentBrand.id;
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    const room = MAX_IMAGES - (attachedImages[bid]?.length ?? 0);
+    const accepted = files.slice(0, Math.max(0, room));
+    const resized: { base64: string; previewUrl: string }[] = [];
+    let readError: string | null = null;
+    for (const file of accepted) {
+      try {
+        resized.push(await resizeImageToJpeg(file));
+      } catch (error: any) {
+        readError = error?.message || 'Không đọc được ảnh. Vui lòng chọn ảnh khác.';
+      }
+    }
+    if (resized.length) {
+      setAttachedImages((prev) => ({ ...prev, [bid]: [...(prev[bid] ?? []), ...resized].slice(0, MAX_IMAGES) }));
+      invalidateImageLine(bid);
+    }
+    const message = files.length > accepted.length ? `Chỉ gửi được tối đa ${MAX_IMAGES} ảnh mỗi lần.` : readError;
+    if (message) setImageErrors((prev) => ({ ...prev, [bid]: message }));
+  };
+
+  const handleRemoveImage = (index: number) => {
     if (!currentBrand) return;
     const bid = currentBrand.id;
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    const remaining = (attachedImages[bid] ?? []).filter((_, i) => i !== index);
+    setAttachedImages((prev) => ({ ...prev, [bid]: remaining }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    // Còn ảnh thì bộ ảnh đã đổi → đọc lại; bỏ hết ảnh thì giữ nguyên chữ như trước.
+    if (remaining.length) invalidateImageLine(bid);
   };
 
   const handleFeedback = (outcome: FeedbackOutcome) => {
@@ -430,7 +521,7 @@ export default function App() {
     const bid = currentBrand.id;
     addFeedback({
       brandId: bid,
-      description: errorDescription,
+      description: resultSource === 'ai' ? analyzedDescriptions[bid] || errorDescription : errorDescription,
       source: resultSource,
       libraryId: resultSource === 'library' ? resultLibraryId : undefined,
       device: resultSource === 'library' ? resultDevice : undefined,
@@ -536,16 +627,26 @@ export default function App() {
                     // hướng xử lý của lỗi cũ áp cho lỗi mới đang gõ.
                     setAnalysisResults((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                     setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
+                    setClarifyStates((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                   }}
                   // Bọc lại: onClick truyền SyntheticEvent, không được lọt vào descOverride.
-                  onAnalyze={() => handleAnalyze()}
+                  // "Không đúng lỗi này — hỏi AI": nhân viên đã xem gợi ý thư viện và loại.
+                  onAnalyze={() =>
+                    handleAnalyze(
+                      undefined,
+                      undefined,
+                      findLibraryMatches(errorDescription, currentBrand?.library || [], MATCH_CANDIDATE_LIMIT).map((i) => i.id)
+                    )
+                  }
                   onMatch={handleAskWithOptionalImage}
-                  attachedImagePreview={attachedImage?.previewUrl ?? null}
+                  attachedImagePreviews={attachedImageList.map((img) => img.previewUrl)}
                   isReadingImage={isReadingImage}
                   imageError={imageError}
-                  onPickImage={handlePickImage}
+                  onPickImages={handlePickImages}
                   onRemoveImage={handleRemoveImage}
                   matchPanel={matchPanels[currentBrand?.id || ''] ?? null}
+                  clarifyState={clarifyState}
+                  onSubmitClarify={handleSubmitClarify}
                   onResetAnalysis={resetAnalysis}
                   onClearResult={handleClearResult}
                   onUseLibrarySolution={handleUseLibrarySolution}
@@ -584,6 +685,18 @@ export default function App() {
             )}
           </AnimatePresence>
         </main>
+
+        {accessPrompt !== null && (
+          <AccessCodeDialog
+            message={accessPrompt}
+            initialCode={getAccessCode()}
+            onSave={(code) => {
+              setAccessCode(code);
+              setAccessPrompt(null);
+            }}
+            onClose={() => setAccessPrompt(null)}
+          />
+        )}
 
         {/* Bottom Navigation */}
         <nav className="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto z-50 bg-white/90 dark:bg-[#101922]/90 backdrop-blur-xl border-t border-[#d2d2d7] dark:border-slate-800 pb-6 pt-2 px-4 flex justify-around items-center">

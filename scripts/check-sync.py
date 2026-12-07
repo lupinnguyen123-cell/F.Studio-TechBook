@@ -12,8 +12,12 @@ nếu gắn vào `prebuild`). Chỉ dùng thư viện chuẩn, không cần cài
 Kiểm tra:
   1. Số lượng + ID: thiếu/thừa/trùng ID ở mỗi phía.
   2. Thiết bị: phải đúng tên trong danh sách chuẩn của từng hãng.
-  3. Đủ 5 phần: Chẩn đoán / Hướng dẫn xử lý / Tuyệt đối không được làm /
-     Kịch bản tư vấn / Lưu ý TTBH — cả ở .md lẫn trong `solution` của constants.
+  3. Đủ khuôn: hoặc KHUÔN SOP 6 PHẦN (chuẩn từ 12/2026: Kiểm tra nhanh 30 giây /
+     Các bước làm / Nếu vẫn lỗi / Dừng và gửi hãng / Không được làm / Câu nói với
+     khách), hoặc khuôn cũ 5 phần (Chẩn đoán / Hướng dẫn xử lý / Tuyệt đối không
+     được làm / Kịch bản tư vấn / Lưu ý TTBH) — cả ở .md lẫn trong constants.
+     Mục khuôn cũ được đếm là "chưa đạt SOP" (báo số lượng, không chặn build).
+     Mục SOP còn được so nguyên văn lời giải giữa .md và constants.
   4. Từ khóa: 3-5 từ khóa mỗi mục (theo mẫu trong content README).
   5. Khớp nội dung: symptom, chẩn đoán ngắn, thiết bị, từ khóa giữa .md
      và constants.ts (so sánh sau khi chuẩn hoá khoảng trắng).
@@ -31,6 +35,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Dùng chung bộ đọc khối .md -> lời giải của library_sync.py để so nguyên văn mục SOP.
+sys.path.insert(0, str(ROOT / "scripts"))
+try:
+    from library_sync import md_block_to_item as _md_block_to_item  # type: ignore
+except Exception:  # noqa: BLE001
+    _md_block_to_item = None
 CONTENT_DIR = ROOT / "content" / "loi-thuong-gap"
 CONSTANTS = ROOT / "src" / "constants.ts"
 
@@ -62,6 +73,23 @@ TS_MARKERS = {
     "donot": "🚫 TUYỆT ĐỐI KHÔNG ĐƯỢC LÀM:",
     "script": "💬 KỊCH BẢN TƯ VẤN:",
     "ttbh": "📦 LƯU Ý TTBH:",
+}
+# Khuôn SOP 6 phần — khớp SOP_MARKERS trong src/lib/solutionText.ts.
+SOP_MD_SECTIONS = {
+    "quick": "⏱️ Kiểm tra nhanh 30 giây",
+    "steps": "🛠️ Các bước làm",
+    "still": "🔁 Nếu vẫn lỗi",
+    "escalate": "📦 Dừng và gửi hãng",
+    "donot": "🚫 Không được làm",
+    "say": "💬 Câu nói với khách",
+}
+SOP_TS_MARKERS = {
+    "quick": "⏱️ KIỂM TRA NHANH 30 GIÂY:",
+    "steps": "🛠️ CÁC BƯỚC LÀM:",
+    "still": "🔁 NẾU VẪN LỖI:",
+    "escalate": "📦 DỪNG VÀ GỬI HÃNG:",
+    "donot": "🚫 KHÔNG ĐƯỢC LÀM:",
+    "say": "💬 CÂU NÓI VỚI KHÁCH:",
 }
 REF_RE = re.compile(r"lib-(?:a|an|g)\d+")
 ID_RE = re.compile(r"lib-(?:a|an|g)\d+")
@@ -116,14 +144,20 @@ def parse_md(path: Path, brand: str) -> dict[str, dict]:
         entry["keywords"] = [
             k.strip() for k in entry.get("keywords_raw", "").split(",") if k.strip()
         ]
+        entry["sop"] = f"**{SOP_MD_SECTIONS['quick']}:**" in body
+        sections = SOP_MD_SECTIONS if entry["sop"] else MD_SECTIONS
         entry["sections"] = {
-            name: (marker in body) for name, marker in MD_SECTIONS.items()
+            name: (f"**{marker}:**" in body) for name, marker in sections.items()
         }
-        # Số bước trong "Hướng dẫn xử lý": đếm dòng "1. ", "2. "...
+        entry["block"] = "### " + block.split("\n---")[0]
+        # Số bước trong "Hướng dẫn xử lý"/"Các bước làm": đếm dòng "1. ", "2. "... (dòng tiêu đề
+        # nhóm "Bước N — …" được phép xen giữa nhưng không tính là bước).
         steps_m = re.search(
-            r"🛠️ Hướng dẫn xử lý:\*?\*?\s*\n((?:\d+\. .*(?:\n|$))+)", body
+            r"🛠️ (?:Hướng dẫn xử lý|Các bước làm):\*?\*?\s*\n((?:.+(?:\n|$))+)", body
         )
-        entry["steps"] = len(steps_m.group(1).strip().splitlines()) if steps_m else 0
+        entry["steps"] = (
+            sum(1 for l in steps_m.group(1).strip().splitlines() if re.match(r"\d+\. ", l)) if steps_m else 0
+        )
         entry["refs"] = sorted(set(REF_RE.findall(body)) - {entry["id"]})
         entries[entry["id"]] = entry
     return entries, errors
@@ -153,7 +187,14 @@ def parse_constants(path: Path) -> dict[str, dict]:
             "symptom": unescape_ts(d["symptom"]),
             "diagnosis": unescape_ts(d["diagnosis"]),
             "keywords": re.findall(r'"([^"]+)"', d["keywords"]),
-            "markers": {name: (mk in solution) for name, mk in TS_MARKERS.items()},
+            "solution": solution,
+            "sop": SOP_TS_MARKERS["quick"] in solution,
+            "markers": {
+                name: (mk in solution)
+                for name, mk in (
+                    SOP_TS_MARKERS if SOP_TS_MARKERS["quick"] in solution else TS_MARKERS
+                ).items()
+            },
             "refs": sorted(set(REF_RE.findall(solution)) - {d["id"]}),
         }
     return entries
@@ -218,12 +259,27 @@ def main() -> int:
                             f"nên trên 5 chỉ là gợi ý gọn lại, không chặn)")
         if md["steps"] < 1:
             errors.append(f"{item_id}: không có bước xử lý nào trong .md")
-        for name in MD_SECTIONS:
+        if md["sop"] != ts["sop"]:
+            errors.append(f"{item_id}: .md và constants.ts lệch khuôn "
+                          f"(một bên SOP 6 phần, một bên khuôn cũ)")
+            continue
+        md_names = SOP_MD_SECTIONS if md["sop"] else MD_SECTIONS
+        ts_names = SOP_TS_MARKERS if ts["sop"] else TS_MARKERS
+        for name in md_names:
             if not md["sections"][name]:
-                errors.append(f"{item_id}: .md thiếu phần '{MD_SECTIONS[name]}'")
+                errors.append(f"{item_id}: .md thiếu phần '{md_names[name]}'")
             if not ts["markers"][name]:
                 errors.append(f"{item_id}: constants.ts thiếu marker "
-                              f"'{TS_MARKERS[name]}' trong solution")
+                              f"'{ts_names[name]}' trong solution")
+        if md["sop"] and _md_block_to_item is not None:
+            try:
+                expected = _md_block_to_item(md["block"])["solution"]
+            except Exception as exc:  # noqa: BLE001 — báo lỗi khuôn rõ ràng
+                errors.append(f"{item_id}: .md sai khuôn SOP ({exc})")
+            else:
+                if norm(expected) != norm(ts["solution"]):
+                    errors.append(f"{item_id}: lời giải SOP lệch giữa .md và "
+                                  f"constants (chạy library_sync.py sync-md {item_id})")
 
     # Tham chiếu chéo phải trỏ tới ID đang tồn tại.
     all_ids = md_ids | ts_ids
@@ -254,6 +310,9 @@ def main() -> int:
         for e in errors:
             print(f"  - {e}")
         return 1
+    sop_n = sum(1 for e in md_all.values() if e["sop"])
+    print(f"Khuôn SOP 6 phần: {sop_n}/{len(md_all)} mục đạt — "
+          f"{len(md_all) - sop_n} mục còn khuôn cũ (chưa đạt SOP, viết lại dần)")
     print("✓ Đồng bộ — không có lỗi.")
     if warnings:
         print(f"  ({len(warnings)} cảnh báo, không chặn build)")

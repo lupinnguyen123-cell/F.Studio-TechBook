@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Library, AlertTriangle, Copy, Check, MessageSquareQuote, Sparkles } from 'lucide-react';
+import { Library, AlertTriangle, Sparkles } from 'lucide-react';
 import { KnowledgeItem, MatchConfidence, MatchPanelState } from '../types';
 import { ReviewBadge } from './ResultTrust';
 
@@ -10,7 +10,7 @@ const CONFIDENCE_CHIP: Record<MatchConfidence, { label: string; cls: string }> =
   low: { label: 'Cần đối chiếu', cls: 'bg-slate-500/10 text-[#6e6e73] dark:text-slate-400 border-[#d2d2d7] dark:border-slate-700' },
 };
 
-/** Nút phụ cho AI tự xử lý (/api/analyze) khi mục thư viện AI chọn chưa chắc khớp. */
+/** Nhánh 2: hỏi AI (/api/analyze) khi thư viện không có mục khớp cao. */
 function AskAiButton({ onAnalyze, isAnalyzing }: { onAnalyze: () => void; isAnalyzing: boolean }) {
   return (
     <div className="pt-1">
@@ -20,49 +20,8 @@ function AskAiButton({ onAnalyze, isAnalyzing }: { onAnalyze: () => void; isAnal
         className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#d2d2d7] dark:border-slate-600 text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
       >
         <Sparkles size={14} className="shrink-0" />
-        Hỏi thêm AI
+        Không đúng lỗi này — hỏi AI
       </button>
-    </div>
-  );
-}
-
-function ScriptBox({ script }: { script: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(script);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn quyền clipboard — không cần báo lỗi cho nhân viên.
-    }
-  };
-
-  return (
-    <div className="mt-2 p-3 rounded-lg border border-violet-500/20 bg-violet-500/5">
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <MessageSquareQuote size={13} className="text-violet-600 dark:text-violet-500 shrink-0" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500 truncate">
-            Cách nói gợi ý cho ca này
-          </span>
-        </div>
-        <button
-          onClick={handleCopy}
-          title="Copy câu tư vấn"
-          className="min-h-[44px] -my-3 -mr-2 px-2 flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-500 hover:text-violet-700 dark:hover:text-violet-400 transition-colors shrink-0"
-        >
-          {copied ? <Check size={13} /> : <Copy size={13} />}
-          {copied ? 'Đã copy' : 'Copy'}
-        </button>
-      </div>
-      <p className="text-sm italic text-[#1d1d1f] dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-2.5">
-        "{script}"
-      </p>
-      <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 mt-1.5">
-        AI chỉnh từ kịch bản thư viện — đối chiếu bản gốc trong mục
-      </p>
     </div>
   );
 }
@@ -136,9 +95,11 @@ export function MatchResultPanel({
 
   if (panel.kind === 'fallback') {
     const message =
-      panel.reason === 'rate_limit'
-        ? 'AI đã hết lượt hoặc đang bận — đây là kết quả tìm trong thư viện.'
-        : 'AI đang không khả dụng — đây là kết quả tìm trong thư viện.';
+      panel.reason === 'locked'
+        ? 'Chưa có mã truy cập AI hợp lệ — đây là kết quả tìm trong thư viện.'
+        : panel.reason === 'rate_limit'
+          ? 'AI đã hết lượt hoặc đang bận — đây là kết quả tìm trong thư viện.'
+          : 'AI đang không khả dụng — đây là kết quả tìm trong thư viện.';
 
     return wrap(
       <>
@@ -187,30 +148,29 @@ export function MatchResultPanel({
   if (response.verdict === 'none' || !items.length) return null;
 
   const metaById = new Map(response.matches.map((m) => [m.id, m]));
-  const topIsLow = metaById.get(items[0].id)?.confidence === 'low';
-  const showScript = Boolean(response.script && response.scriptForId === items[0].id);
+  // "Khớp cao" = nhánh 1: App đã tự mở nguyên văn mục số 1. Không khớp cao = chỉ là gợi ý,
+  // nhân viên đối chiếu hoặc chuyển sang nhánh 2 (hỏi AI).
+  const topIsHigh = metaById.get(items[0].id)?.confidence === 'high';
 
   return wrap(
     <>
       {header(true)}
       {items.map((item, i) => (
-        <div key={item.id}>
-          <ResultCard
-            rank={i + 1}
-            item={item}
-            chip={metaById.get(item.id)?.confidence}
-            reason={metaById.get(item.id)?.reason}
-            onOpen={() => onOpenItem(item)}
-          />
-          {i === 0 && showScript && <ScriptBox script={response.script as string} />}
-        </div>
+        <ResultCard
+          key={item.id}
+          rank={i + 1}
+          item={item}
+          chip={metaById.get(item.id)?.confidence}
+          reason={metaById.get(item.id)?.reason}
+          onOpen={() => onOpenItem(item)}
+        />
       ))}
-      {topIsLow && (
+      {!topIsHigh && (
         <>
           <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
             <AlertTriangle size={15} className="text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
             <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-              AI chưa chắc — hãy đối chiếu kỹ với triệu chứng của khách
+              Thư viện chưa có mục khớp cao — đối chiếu kỹ với triệu chứng của khách, không đúng thì hỏi AI
             </p>
           </div>
           <AskAiButton onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />

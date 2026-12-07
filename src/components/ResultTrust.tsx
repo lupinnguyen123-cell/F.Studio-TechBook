@@ -3,8 +3,8 @@ import { ShieldCheck, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 import { ResultSource } from '../types';
 import type { FeedbackOutcome } from '../hooks/useFeedback';
 
-/** Nhãn "Đã duyệt" cho kết quả lấy từ thư viện. Kết quả do AI tự xử lý không gắn nhãn
- *  (Trung yêu cầu bỏ nhãn "Chưa duyệt" 07/12/2026 — tiêu đề "Kết quả từ AI" đã đủ phân biệt). */
+/** Nhãn "Đã duyệt" chỉ cho kết quả lấy nguyên văn từ thư viện (nhánh 1). Kết quả AI
+ *  (nhánh 2) không gắn nhãn hay cảnh báo nào — quyết định đã chốt 07/12/2026 (PR #2). */
 export function ReviewBadge({ source, size = 'md' }: { source: ResultSource; size?: 'sm' | 'md' }) {
   if (source !== 'library') return null;
   const pad = size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-1 text-xs';

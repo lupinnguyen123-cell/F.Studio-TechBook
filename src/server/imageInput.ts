@@ -35,3 +35,34 @@ export function parseImageInput(raw: unknown): ParsedImage {
   if (!mimeType) return INVALID;
   return { ok: true, mimeType, data };
 }
+
+export const MAX_IMAGES = 5;
+// Tổng sau giải mã của cả lượt gửi — 5 ảnh đã nén ở máy (~100–300 KB/ảnh) dư sức; giữ
+// dưới giới hạn body 6 MB của Netlify Functions (base64 nở thêm ~33%).
+export const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
+export const TOO_MANY_IMAGES_MESSAGE = `Chỉ gửi được tối đa ${MAX_IMAGES} ảnh mỗi lần.`;
+
+export type ParsedImages =
+  | { ok: true; images: { mimeType: ImageMime; data: string }[] }
+  | { ok: false; status: 400 | 413; error: string };
+
+/** Đọc danh sách ảnh: `images` (mảng, tối đa 5) hoặc `image` (1 ảnh, kiểu cũ). Không có
+ *  ảnh → mảng rỗng. Ảnh nào hỏng thì từ chối cả lượt (không âm thầm bỏ ảnh). */
+export function parseImageInputs(images: unknown, legacyImage?: unknown): ParsedImages {
+  let raw: unknown[] = [];
+  if (Array.isArray(images)) raw = images;
+  else if (images !== undefined && images !== null && images !== '') return INVALID as ParsedImages;
+  if (!raw.length && legacyImage !== undefined && legacyImage !== null && legacyImage !== '') raw = [legacyImage];
+  if (raw.length > MAX_IMAGES) return { ok: false, status: 400, error: TOO_MANY_IMAGES_MESSAGE };
+
+  const out: { mimeType: ImageMime; data: string }[] = [];
+  let total = 0;
+  for (const item of raw) {
+    const parsed = parseImageInput(item);
+    if (!parsed.ok) return parsed;
+    total += Math.floor((parsed.data.length * 3) / 4);
+    if (total > MAX_TOTAL_IMAGE_BYTES) return TOO_LARGE as ParsedImages;
+    out.push({ mimeType: parsed.mimeType, data: parsed.data });
+  }
+  return { ok: true, images: out };
+}

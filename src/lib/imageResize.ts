@@ -1,4 +1,7 @@
 const READ_ERROR = 'Không đọc được ảnh. Vui lòng chọn ảnh khác.';
+
+/** Số ảnh tối đa mỗi lần hỏi AI — khớp MAX_IMAGES ở src/server/imageInput.ts. */
+export const MAX_IMAGES = 5;
 const JPEG_PREFIX = 'data:image/jpeg;base64,';
 
 type Decoded = { source: CanvasImageSource; width: number; height: number; release: () => void };
@@ -26,11 +29,13 @@ async function decode(file: File): Promise<Decoded> {
   }
 }
 
-/** Thu nhỏ ảnh (không phóng to) và nén JPEG; xoay đúng theo EXIF. */
+/** Thu nhỏ ảnh (không phóng to) và nén JPEG; xoay đúng theo EXIF. Cạnh dài 1024px (trước
+ *  là 1280 cho 1 ảnh) để 5 ảnh gửi cùng lúc vẫn nhẹ (~100–250 KB/ảnh) mà chữ báo lỗi
+ *  trên màn hình vẫn đọc được. */
 export async function resizeImageToJpeg(
   file: File,
-  maxEdge = 1280,
-  quality = 0.75
+  maxEdge = 1024,
+  quality = 0.72
 ): Promise<{ base64: string; previewUrl: string }> {
   let decoded: Decoded;
   try {

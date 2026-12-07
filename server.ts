@@ -4,14 +4,13 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import { createServer as createViteServer } from "vite";
 import path from "path";
-import fs from "fs";
 import { fileURLToPath } from "url";
 import compression from "compression";
 import { analyzeWithGemini } from "./src/server/geminiAnalysis";
 import { IMAGE_TOO_LARGE_MESSAGE } from "./src/server/imageInput";
 import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
-import { guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
+import { ACCESS_CODE_HEADER, guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +30,7 @@ async function startServer() {
     },
   });
 
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   // Presence state: brandId -> count
   const brandPresence: Record<string, number> = {
@@ -72,6 +71,7 @@ async function startServer() {
   // API routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", time: new Date().toISOString(), aiConfigured: !!geminiApiKey });
+    // Không trả thông tin nào về mã truy cập ở đây — /api/health để công khai.
   });
 
   // Cùng lớp chặn với Netlify Functions (production) — xem src/server/apiGuard.ts.
@@ -82,10 +82,12 @@ async function startServer() {
       method: req.method,
       contentType: req.headers["content-type"],
       ip: req.ip || req.socket.remoteAddress,
+      accessCode: req.get(ACCESS_CODE_HEADER),
+      allowedCodes: process.env.SHOP_ACCESS_CODES,
     });
     if (!blocked) return next();
     if (blocked.retryAfterSec) res.set("Retry-After", String(blocked.retryAfterSec));
-    res.status(blocked.status).json({ error: blocked.error });
+    res.status(blocked.status).json({ error: blocked.error, ...(blocked.code ? { code: blocked.code } : {}) });
   };
 
   // Đọc body như req.json() của Netlify: body rỗng hoặc JSON hỏng → 400 cùng câu báo
@@ -108,19 +110,18 @@ async function startServer() {
     },
   ];
 
-  app.all("/api/analyze", apiGuard("analyze"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
-    const { brandId, errorDescription, image } = req.body ?? {};
-    const result = await analyzeWithGemini(geminiApiKey, brandId, errorDescription, image);
+  app.all("/api/analyze", apiGuard("analyze"), ...readJson("6mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
+    const result = await analyzeWithGemini(geminiApiKey, req.body ?? {});
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });
     }
-    res.json({ result: result.result, source: result.source });
+    res.json(result.data);
   });
 
-  app.all("/api/describe-image", apiGuard("describe"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
-    const { brandId, image, note } = req.body ?? {};
-    const result = await describeImageWithGemini(geminiApiKey, brandId, image, note);
+  app.all("/api/describe-image", apiGuard("describe"), ...readJson("6mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
+    const { brandId, images, image, note } = req.body ?? {};
+    const result = await describeImageWithGemini(geminiApiKey, brandId, images, note, image);
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });
@@ -136,26 +137,6 @@ async function startServer() {
       return res.status(result.status).json({ error: result.error });
     }
     res.json(result.data);
-  });
-
-  app.get(["/api/download-zip", "/so-tay-ky-thuat.zip"], (req, res) => {
-    const publicZip = path.join(process.cwd(), "public", "so-tay-ky-thuat.zip");
-    const distZip = path.join(process.cwd(), "dist", "so-tay-ky-thuat.zip");
-    
-    let zipPath: string | null = null;
-    if (fs.existsSync(publicZip)) {
-      zipPath = publicZip;
-    } else if (fs.existsSync(distZip)) {
-      zipPath = distZip;
-    }
-
-    if (zipPath) {
-      res.setHeader("Content-Type", "application/zip");
-      res.setHeader("Content-Disposition", 'attachment; filename="so-tay-ky-thuat.zip"');
-      res.sendFile(zipPath);
-    } else {
-      res.status(404).send("File ZIP không tồn tại");
-    }
   });
 
   // Vite middleware for development

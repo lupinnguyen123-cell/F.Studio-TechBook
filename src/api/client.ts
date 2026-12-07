@@ -1,27 +1,66 @@
-import { AnalyzeResponse, Brand, MatchResponse } from '../types';
+import { AnalyzeResponse, Brand, Clarification, MatchResponse } from '../types';
+
+// Mã truy cập AI của shop: nhân viên nhập 1 lần trên mỗi máy, lưu ở localStorage máy đó,
+// gửi kèm header X-Shop-Code cho mọi endpoint AI. Thư viện không cần mã.
+const ACCESS_CODE_KEY = 'sotay-ky-thuat:ma-truy-cap-ai';
+
+export function getAccessCode(): string {
+  try {
+    return localStorage.getItem(ACCESS_CODE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAccessCode(code: string): void {
+  try {
+    if (code.trim()) localStorage.setItem(ACCESS_CODE_KEY, code.trim());
+    else localStorage.removeItem(ACCESS_CODE_KEY);
+  } catch {
+    // localStorage bị tắt — mã chỉ không được nhớ, lần sau phải nhập lại.
+  }
+}
+
+function aiHeaders(): Record<string, string> {
+  const code = getAccessCode();
+  return code ? { 'Content-Type': 'application/json', 'X-Shop-Code': code } : { 'Content-Type': 'application/json' };
+}
 
 export async function analyzeError(
   brandId: Brand,
   errorDescription: string,
   signal?: AbortSignal,
-  image?: string
+  images?: string[],
+  clarify?: { clarifications: Clarification[]; round: number },
+  libraryChecked?: string[]
 ): Promise<AnalyzeResponse> {
   const res = await fetch('/api/analyze', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(image ? { brandId, errorDescription, image } : { brandId, errorDescription }),
+    headers: aiHeaders(),
+    body: JSON.stringify({
+      brandId,
+      errorDescription,
+      ...(images?.length ? { images } : {}),
+      ...(clarify ?? {}),
+      ...(libraryChecked?.length ? { libraryChecked } : {}),
+    }),
     signal,
   });
 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status);
+    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
   }
 
-  // Server luôn trả source: 'ai' cho luồng này — vẫn ép lại để kết quả AI
-  // không bao giờ bị mất nếu response thiếu trường.
-  return { result: String(data.result ?? ''), source: 'ai' };
+  if (data?.kind === 'library' && typeof data.libraryId === 'string') {
+    return { kind: 'library', libraryId: data.libraryId, source: 'library' };
+  }
+  // Nhánh 2 luôn là nguồn 'ai' (không gắn nhãn Đã duyệt) — ép lại, không tin trường source của response.
+  if (data?.kind === 'clarify' && Array.isArray(data.questions) && data.questions.length) {
+    return { kind: 'clarify', questions: data.questions.map(String), round: Number(data.round) || 1, source: 'ai' };
+  }
+  return { kind: 'answer', result: String(data?.result ?? ''), source: 'ai' };
 }
 
 export async function getHealth(): Promise<{ status: string; aiConfigured: boolean }> {
@@ -29,12 +68,15 @@ export async function getHealth(): Promise<{ status: string; aiConfigured: boole
   return res.json();
 }
 
-/** Giữ lại mã HTTP để client phân biệt 429 (hết lượt AI) với các lỗi khác. */
+/** Giữ lại mã HTTP để client phân biệt 429 (hết lượt AI) với các lỗi khác.
+ *  accessDenied = server từ chối vì thiếu/sai mã truy cập AI của shop. */
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  accessDenied: boolean;
+  constructor(message: string, status: number, accessDenied = false) {
     super(message);
     this.status = status;
+    this.accessDenied = accessDenied;
   }
 }
 
@@ -45,7 +87,7 @@ export async function matchLibrary(
 ): Promise<MatchResponse> {
   const res = await fetch('/api/match', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify({ brandId, errorDescription }),
     signal,
   });
@@ -53,7 +95,7 @@ export async function matchLibrary(
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status);
+    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
   }
 
   return data as MatchResponse;
@@ -61,21 +103,21 @@ export async function matchLibrary(
 
 export async function describeImage(
   brandId: Brand,
-  image: string,
+  images: string[],
   note: string,
   signal?: AbortSignal
 ): Promise<string> {
   const res = await fetch('/api/describe-image', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brandId, image, note }),
+    headers: aiHeaders(),
+    body: JSON.stringify({ brandId, images, note }),
     signal,
   });
 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.', res.status);
+    throw new ApiError(data?.error || 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
   }
 
   return String(data.description ?? '');

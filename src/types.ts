@@ -77,9 +77,8 @@ export interface BrandDetail {
 }
 
 // --- Luồng "AI chọn mục thư viện" (/api/match) ---
-// AI chỉ CHỌN id trong thư viện đã duyệt, không tự viết nội dung xử lý. Server kiểm
-// tra lại toàn bộ đầu ra của model trước khi trả về (id có thật, ≤3 mục, script đạt
-// kiểm duyệt) — client không cần tin model.
+// AI chỉ CHỌN id trong thư viện đã duyệt, không tự viết hay diễn giải lại nội dung.
+// Server kiểm tra lại đầu ra của model (id có thật, ≤3 mục) — client không cần tin model.
 export type MatchConfidence = 'high' | 'medium' | 'low';
 
 export interface MatchItem {
@@ -91,19 +90,32 @@ export interface MatchItem {
 export interface MatchResponse {
   verdict: 'found' | 'none';
   matches: MatchItem[];   // 0..3, đã xếp hạng
-  script: string | null;  // 1–2 câu AI chỉnh, chỉ dành cho matches[0]; null nếu không đạt kiểm tra
-  scriptForId: string | null;
   source: 'library';      // server ghi rõ nguồn: mọi mục trả về đều lấy từ thư viện đã duyệt
   candidateCount: number; // số ứng viên lớp 1 đã gửi Gemini (0 = không gọi Gemini)
 }
 
-export interface AnalyzeResponse {
-  result: string;
-  source: 'ai'; // nội dung AI tự viết, chưa qua duyệt
+// Nhánh 2 (AI, không gắn nhãn): AI hỏi lại khi thiếu bối cảnh, đủ rồi mới trả lời theo
+// khuôn SOP kèm nguồn tham chiếu.
+export interface Clarification {
+  question: string;
+  answer: string;
+}
+
+export type AnalyzeResponse =
+  | { kind: 'library'; libraryId: string; source: 'library' } // thư viện có mục khớp chắc — không gọi AI
+  | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
+  | { kind: 'answer'; result: string; source: 'ai' };
+
+/** Đang chờ nhân viên trả lời câu hỏi bổ sung của AI. */
+export interface ClarifyState {
+  description: string;
+  questions: string[];
+  round: number;
+  previous: Clarification[];
 }
 
 // Trạng thái panel kết quả của luồng mới, dùng chung giữa App và DetailView.
 // 'fallback' = AI lỗi/hết lượt, items lấy từ findLibraryMatches chạy trên máy.
 export type MatchPanelState =
   | { kind: 'ai'; response: MatchResponse; items: KnowledgeItem[] }      // items theo đúng thứ tự response.matches
-  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable'; items: KnowledgeItem[] };
+  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable' | 'locked'; items: KnowledgeItem[] };

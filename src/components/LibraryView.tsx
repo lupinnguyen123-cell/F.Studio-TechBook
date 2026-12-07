@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Database, Search, X, Info, ChevronDown, Sparkles } from 'lucide-react';
 import { Brand, LibraryEntry } from '../types';
-import { BRANDS } from '../constants';
+import { VISIBLE_BRANDS } from '../constants';
 import { ScrollToTopButton } from './ScrollToTopButton';
 
 // Thứ tự hiển thị thiết bị mong muốn trong mỗi hãng — thiết bị không nằm trong danh
@@ -44,7 +44,7 @@ export function LibraryView({
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   const grouped = useMemo(() => {
-    return BRANDS.map((brand) => {
+    return VISIBLE_BRANDS.map((brand) => {
       const items = filteredLibrary.filter((item) => item.brandId === brand.id);
       return { brand, deviceGroups: groupByDevice(items, brand.id), total: items.length };
     }).filter((g) => g.total > 0);

@@ -10,23 +10,24 @@ export interface BatchDraft {
   solution: string;
   keywords: string[];
   _phan_hoi: 'Hết lỗi' | 'Không hết lỗi';
-  _nguon: 'Đã duyệt (thư viện)' | 'Chưa duyệt (AI tự viết)';
+  _nguon: 'Đã duyệt (thư viện)' | 'AI trả lời';
   _id_thu_vien?: string;
   _hang: string;
   _thoi_gian: string;
 }
 
-/** Ca nào cần người duyệt xem để thành mục mới / sửa mục cũ:
- *  - mọi ca "Không hết lỗi" (thư viện chưa đủ hoặc AI sai);
- *  - ca AI tự viết mà "Hết lỗi" (đáp án đúng nhưng chưa có trong thư viện).
- *  Ca thư viện + "Hết lỗi" không cần làm gì → không xuất. */
+/** DANH SÁCH CHỜ DUYỆT (luồng 2 nhánh, 12/2026):
+ *  - Nhánh 2 (AI) + "Hết lỗi": đáp án đã làm được ngoài thực tế nhưng chưa
+ *    có trong thư viện → chờ Trung duyệt rồi mới viết thành mục mới. KHÔNG tự vào thư viện.
+ *  - Nhánh 1 (thư viện) + "Không hết lỗi": mục đã duyệt chưa đủ → chờ Trung xem để sửa mục.
+ *  Ca AI + "Không hết lỗi" (AI trả lời sai) và ca thư viện + "Hết lỗi" không xuất. */
 export function needsReview(r: FeedbackRecord): boolean {
-  return r.outcome === 'unresolved' || r.source === 'ai';
+  return (r.source === 'ai' && r.outcome === 'resolved') || (r.source === 'library' && r.outcome === 'unresolved');
 }
 
 /** Cố tình để trống diagnosis/keywords (và device khi là kết quả AI): người duyệt
- *  phải tự viết lại theo khuôn 5 phần — `library_sync.py check` sẽ báo LỖI cho tới khi
- *  điền đủ, nên không có cách nào đưa nguyên văn nháp chưa duyệt vào thư viện. */
+ *  phải tự rà và điền theo khuôn SOP 6 phần — `library_sync.py check` sẽ báo LỖI cho tới
+ *  khi điền đủ, nên không có cách nào đưa nguyên văn nháp chưa duyệt vào thư viện. */
 export function buildFeedbackBatch(records: FeedbackRecord[]): BatchDraft[] {
   return records.filter(needsReview).map((r) => ({
     device: r.source === 'library' ? r.device || '' : '',
@@ -35,7 +36,7 @@ export function buildFeedbackBatch(records: FeedbackRecord[]): BatchDraft[] {
     solution: r.source === 'ai' ? r.result : '',
     keywords: [],
     _phan_hoi: r.outcome === 'resolved' ? 'Hết lỗi' : 'Không hết lỗi',
-    _nguon: r.source === 'library' ? 'Đã duyệt (thư viện)' : 'Chưa duyệt (AI tự viết)',
+    _nguon: r.source === 'library' ? 'Đã duyệt (thư viện)' : 'AI trả lời',
     ...(r.libraryId ? { _id_thu_vien: r.libraryId } : {}),
     _hang: r.brandId,
     _thoi_gian: new Date(r.timestamp).toISOString(),
