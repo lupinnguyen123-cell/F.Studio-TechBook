@@ -49,3 +49,42 @@ test('rejects oversize', () => {
   assert.equal(r.ok, false);
   if (!r.ok) assert.equal(r.status, 413);
 });
+
+// ---- Nhiều ảnh (Phần 4): tối đa 5 ảnh, gửi cùng lúc ----
+import { parseImageInputs, MAX_IMAGES, MAX_TOTAL_IMAGE_BYTES } from '../src/server/imageInput';
+
+test('nhiều ảnh: nhận đủ 5 ảnh, giữ đúng thứ tự và loại ảnh', () => {
+  const r = parseImageInputs([b64(JPEG), b64(PNG), b64(WEBP), b64(JPEG), b64(PNG)]);
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.images.length, MAX_IMAGES);
+    assert.deepEqual(r.images.map((i) => i.mimeType), ['image/jpeg', 'image/png', 'image/webp', 'image/jpeg', 'image/png']);
+  }
+});
+
+test('nhiều ảnh: quá 5 ảnh → 400', () => {
+  const r = parseImageInputs(Array(MAX_IMAGES + 1).fill(b64(JPEG)));
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.status, 400);
+});
+
+test('nhiều ảnh: 1 ảnh hỏng → từ chối cả lượt', () => {
+  const r = parseImageInputs([b64(JPEG), b64(Buffer.from('hello world'))]);
+  assert.equal(r.ok, false);
+});
+
+test('nhiều ảnh: tổng dung lượng vượt giới hạn → 413', () => {
+  const big = Buffer.alloc(Math.floor(MAX_TOTAL_IMAGE_BYTES / 3) + 1024);
+  Buffer.from(JPEG).copy(big);
+  const r = parseImageInputs(Array(4).fill(big.toString('base64')));
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.status, 413);
+});
+
+test('nhiều ảnh: vẫn nhận kiểu cũ 1 ảnh (image), không ảnh → mảng rỗng', () => {
+  const legacy = parseImageInputs(undefined, b64(JPEG));
+  assert.ok(legacy.ok && legacy.images.length === 1);
+  const none = parseImageInputs(undefined, undefined);
+  assert.ok(none.ok && none.images.length === 0);
+  assert.equal(parseImageInputs('khong-phai-mang').ok, false);
+});

@@ -1,6 +1,6 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { BRANDS } from '../constants';
-import { parseImageInput } from './imageInput';
+import { parseImageInputs } from './imageInput';
 import { findLibraryMatches, findStrongLibraryMatch } from '../lib/searchLibrary';
 import { buildSopSolution } from '../lib/solutionText';
 
@@ -156,6 +156,7 @@ export async function analyzeWithGemini(
     brandId?: unknown;
     errorDescription?: unknown;
     image?: unknown;
+    images?: unknown;
     clarifications?: unknown;
     round?: unknown;
     libraryChecked?: unknown;
@@ -198,13 +199,10 @@ export async function analyzeWithGemini(
     }
   }
 
-  // image undefined/null/'' = không có ảnh (hành vi cũ). Có ảnh thì phải hợp lệ.
-  let imagePart: { inlineData: { mimeType: string; data: string } } | null = null;
-  if (image !== undefined && image !== null && image !== '') {
-    const parsed = parseImageInput(image);
-    if (!parsed.ok) return { ok: false, status: parsed.status, error: parsed.error };
-    imagePart = { inlineData: { mimeType: parsed.mimeType, data: parsed.data } };
-  }
+  // Tối đa 5 ảnh (`images`), hoặc 1 ảnh kiểu cũ (`image`). Ảnh nào hỏng → từ chối cả lượt.
+  const parsedImages = parseImageInputs(body?.images, image);
+  if (!parsedImages.ok) return { ok: false, status: parsedImages.status, error: parsedImages.error };
+  const imageParts = parsedImages.images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } }));
 
   if (!apiKey) {
     return { ok: false, status: 503, error: 'Lỗi xác thực: API Key chưa được cấu hình trên máy chủ.' };
@@ -220,7 +218,7 @@ export async function analyzeWithGemini(
   const qa = clarifications.length
     ? `\n\nHỎI–ĐÁP BỔ SUNG:\n${clarifications.map((c) => `- Hỏi: ${c.question}\n  Đáp: ${c.answer}`).join('\n')}`
     : '';
-  const text = `MÔ TẢ CỦA NHÂN VIÊN:\n<<<\n${errorDescription}${qa}\n>>>${imagePart ? '\n(Có kèm ảnh lỗi.)' : ''}`;
+  const text = `MÔ TẢ CỦA NHÂN VIÊN:\n<<<\n${errorDescription}${qa}\n>>>${imageParts.length ? `\n(Có kèm ${imageParts.length} ảnh lỗi của cùng ca này.)` : ''}`;
   const mustAnswer = round >= MAX_CLARIFY_ROUNDS || clarifications.length > 0;
 
   try {
@@ -229,7 +227,7 @@ export async function analyzeWithGemini(
       model: GEMINI_MODEL,
       // API hiện bắt buộc phải có `role` dù kiểu khai báo của SDK ghi là optional —
       // thiếu role gây lỗi 400 "Please use a valid role: user, model".
-      contents: { role: 'user', parts: imagePart ? [imagePart, { text }] : [{ text }] },
+      contents: { role: 'user', parts: [...imageParts, { text }] },
       config: {
         systemInstruction: buildSystemInstruction(brand.name, referenceText, mustAnswer),
         // MINIMAL là mức thấp nhất model này chấp nhận (thinkingBudget: 0 bị 400).

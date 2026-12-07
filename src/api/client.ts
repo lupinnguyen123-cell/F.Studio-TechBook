@@ -30,7 +30,7 @@ export async function analyzeError(
   brandId: Brand,
   errorDescription: string,
   signal?: AbortSignal,
-  image?: string,
+  images?: string[],
   clarify?: { clarifications: Clarification[]; round: number },
   libraryChecked?: string[]
 ): Promise<AnalyzeResponse> {
@@ -40,7 +40,7 @@ export async function analyzeError(
     body: JSON.stringify({
       brandId,
       errorDescription,
-      ...(image ? { image } : {}),
+      ...(images?.length ? { images } : {}),
       ...(clarify ?? {}),
       ...(libraryChecked?.length ? { libraryChecked } : {}),
     }),
@@ -103,14 +103,14 @@ export async function matchLibrary(
 
 export async function describeImage(
   brandId: Brand,
-  image: string,
+  images: string[],
   note: string,
   signal?: AbortSignal
 ): Promise<string> {
   const res = await fetch('/api/describe-image', {
     method: 'POST',
     headers: aiHeaders(),
-    body: JSON.stringify({ brandId, image, note }),
+    body: JSON.stringify({ brandId, images, note }),
     signal,
   });
 

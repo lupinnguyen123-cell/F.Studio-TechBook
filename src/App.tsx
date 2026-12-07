@@ -19,7 +19,7 @@ import { DetailView } from './components/DetailView';
 import { LibraryView } from './components/LibraryView';
 import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
-import { resizeImageToJpeg } from './lib/imageResize';
+import { MAX_IMAGES, resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
 import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
 
@@ -59,7 +59,8 @@ export default function App() {
   const matchCacheRef = useRef(new Map<string, MatchResponse>());
   // Ảnh đính kèm theo từng hãng (giống ô mô tả) — chỉ nằm trong bộ nhớ phiên, KHÔNG
   // đưa vào Lịch sử/localStorage. Lịch sử chỉ lưu chữ.
-  const [attachedImages, setAttachedImages] = useState<Record<string, { base64: string; previewUrl: string } | null>>({});
+  // Tối đa MAX_IMAGES ảnh mỗi hãng, đã nén ở máy; gửi cùng lúc cho AI.
+  const [attachedImages, setAttachedImages] = useState<Record<string, { base64: string; previewUrl: string }[]>>({});
   const [imagePhase, setImagePhase] = useState<Record<string, 'idle' | 'reading'>>({});
   const [imageErrors, setImageErrors] = useState<Record<string, string | null>>({});
   // Cache đọc ảnh: bấm lại cùng ảnh + cùng ghi chú thì không tốn thêm lượt AI.
@@ -184,7 +185,7 @@ export default function App() {
   const resultSource = resultSources[currentBrand?.id || ''] || 'ai';
   const resultDevice = resultDevices[currentBrand?.id || ''];
   const resultLibraryId = resultLibraryIds[currentBrand?.id || ''];
-  const attachedImage = attachedImages[currentBrand?.id || ''] ?? null;
+  const attachedImageList = attachedImages[currentBrand?.id || ''] ?? [];
   const isReadingImage = imagePhase[currentBrand?.id || ''] === 'reading';
   const imageError = imageErrors[currentBrand?.id || ''] ?? null;
   const clarifyState = clarifyStates[currentBrand?.id || ''] ?? null;
@@ -204,7 +205,7 @@ export default function App() {
   // và không để ảnh của khách này còn lại cho khách sau).
   const clearImageFor = (bid: string | null | undefined) => {
     if (!bid) return;
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setAttachedImages((prev) => ({ ...prev, [bid]: [] }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
   };
@@ -234,7 +235,7 @@ export default function App() {
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
     setClarifyStates((prev) => ({ ...prev, [bid]: null }));
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    setAttachedImages((prev) => ({ ...prev, [bid]: [] }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
     setIsResultModalOpen(false);
   };
@@ -363,7 +364,7 @@ export default function App() {
     const timer = setTimeout(() => controller.abort(), 25000);
 
     try {
-      const response = await analyzeError(bid, description, controller.signal, attachedImages[bid]?.base64, clarify, libraryChecked);
+      const response = await analyzeError(bid, description, controller.signal, (attachedImages[bid] ?? []).map((img) => img.base64), clarify, libraryChecked);
       const libraryHit = response.kind === 'library' ? library.find((item) => item.id === response.libraryId) : undefined;
       if (libraryHit) {
         // Server tra thư viện trước và thấy mục khớp chắc → nhánh 1, nguyên văn "Đã duyệt".
@@ -420,15 +421,15 @@ export default function App() {
     const bid = currentBrand.id;
     // Chặn bấm đúp nhanh khi đang phân tích hoặc đang đọc ảnh
     if (isAnalyzingMap[bid] || imagePhase[bid] === 'reading') return;
-    const image = attachedImages[bid];
+    const images = attachedImages[bid] ?? [];
     // Không có ảnh, hoặc ô nhập đã có dòng ảnh (đã đọc rồi) → chạy luồng cũ, không đọc lại.
-    if (!image || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
+    if (!images.length || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
       await handleMatch();
       return;
     }
 
     const note = stripImageLine(errorDescription);
-    const cacheKey = `${bid}|${image.base64.length}|${image.base64.slice(-64)}|${note}`;
+    const cacheKey = `${bid}|${images.map((img) => `${img.base64.length}:${img.base64.slice(-64)}`).join(',')}|${note}`;
     let description = describeCacheRef.current.get(cacheKey);
     let fallbackToText = false;
 
@@ -439,7 +440,7 @@ export default function App() {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 25000);
       try {
-        description = await describeImage(bid, image.base64, note, controller.signal);
+        description = await describeImage(bid, images.map((img) => img.base64), note, controller.signal);
         describeCacheRef.current.set(cacheKey, description);
       } catch (error: any) {
         if (error instanceof ApiError && error.accessDenied) setAccessPrompt(error.message);
@@ -469,30 +470,48 @@ export default function App() {
     await handleMatch(merged);
   };
 
-  const handlePickImage = async (file: File) => {
-    if (!currentBrand) return;
-    const bid = currentBrand.id;
-    setImageErrors((prev) => ({ ...prev, [bid]: null }));
-    try {
-      const image = await resizeImageToJpeg(file);
-      setAttachedImages((prev) => ({ ...prev, [bid]: image }));
-      // Ảnh mới thì phải đọc lại: bỏ dòng ảnh cũ để lần Hỏi AI sau không dùng lại chữ cũ.
-      setErrorDescriptions((prev) => {
-        const current = prev[bid] || '';
-        const stripped = stripImageLine(current);
-        return stripped === current.trim() ? prev : { ...prev, [bid]: stripped };
-      });
-      setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
-    } catch (error: any) {
-      setImageErrors((prev) => ({ ...prev, [bid]: error?.message || 'Không đọc được ảnh. Vui lòng chọn ảnh khác.' }));
-    }
+  // Bộ ảnh đổi thì phải đọc lại: bỏ dòng "📷 Ảnh: …" cũ để lần Hỏi AI sau không dùng chữ cũ.
+  const invalidateImageLine = (bid: string) => {
+    setErrorDescriptions((prev) => {
+      const current = prev[bid] || '';
+      const stripped = stripImageLine(current);
+      return stripped === current.trim() ? prev : { ...prev, [bid]: stripped };
+    });
+    setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
   };
 
-  const handleRemoveImage = () => {
+  /** Chụp/chọn nhiều ảnh một lần, tối đa MAX_IMAGES ảnh mỗi ca; nén từng ảnh ở máy. */
+  const handlePickImages = async (files: File[]) => {
+    if (!currentBrand || !files.length) return;
+    const bid = currentBrand.id;
+    setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    const room = MAX_IMAGES - (attachedImages[bid]?.length ?? 0);
+    const accepted = files.slice(0, Math.max(0, room));
+    const resized: { base64: string; previewUrl: string }[] = [];
+    let readError: string | null = null;
+    for (const file of accepted) {
+      try {
+        resized.push(await resizeImageToJpeg(file));
+      } catch (error: any) {
+        readError = error?.message || 'Không đọc được ảnh. Vui lòng chọn ảnh khác.';
+      }
+    }
+    if (resized.length) {
+      setAttachedImages((prev) => ({ ...prev, [bid]: [...(prev[bid] ?? []), ...resized].slice(0, MAX_IMAGES) }));
+      invalidateImageLine(bid);
+    }
+    const message = files.length > accepted.length ? `Chỉ gửi được tối đa ${MAX_IMAGES} ảnh mỗi lần.` : readError;
+    if (message) setImageErrors((prev) => ({ ...prev, [bid]: message }));
+  };
+
+  const handleRemoveImage = (index: number) => {
     if (!currentBrand) return;
     const bid = currentBrand.id;
-    setAttachedImages((prev) => ({ ...prev, [bid]: null }));
+    const remaining = (attachedImages[bid] ?? []).filter((_, i) => i !== index);
+    setAttachedImages((prev) => ({ ...prev, [bid]: remaining }));
     setImageErrors((prev) => ({ ...prev, [bid]: null }));
+    // Còn ảnh thì bộ ảnh đã đổi → đọc lại; bỏ hết ảnh thì giữ nguyên chữ như trước.
+    if (remaining.length) invalidateImageLine(bid);
   };
 
   const handleFeedback = (outcome: FeedbackOutcome) => {
@@ -618,10 +637,10 @@ export default function App() {
                     )
                   }
                   onMatch={handleAskWithOptionalImage}
-                  attachedImagePreview={attachedImage?.previewUrl ?? null}
+                  attachedImagePreviews={attachedImageList.map((img) => img.previewUrl)}
                   isReadingImage={isReadingImage}
                   imageError={imageError}
-                  onPickImage={handlePickImage}
+                  onPickImages={handlePickImages}
                   onRemoveImage={handleRemoveImage}
                   matchPanel={matchPanels[currentBrand?.id || ''] ?? null}
                   clarifyState={clarifyState}

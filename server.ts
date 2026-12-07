@@ -111,7 +111,7 @@ async function startServer() {
     },
   ];
 
-  app.all("/api/analyze", apiGuard("analyze"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
+  app.all("/api/analyze", apiGuard("analyze"), ...readJson("6mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
     const result = await analyzeWithGemini(geminiApiKey, req.body ?? {});
 
     if (!result.ok) {
@@ -120,9 +120,9 @@ async function startServer() {
     res.json(result.data);
   });
 
-  app.all("/api/describe-image", apiGuard("describe"), ...readJson("2mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
-    const { brandId, image, note } = req.body ?? {};
-    const result = await describeImageWithGemini(geminiApiKey, brandId, image, note);
+  app.all("/api/describe-image", apiGuard("describe"), ...readJson("6mb", IMAGE_TOO_LARGE_MESSAGE), async (req, res) => {
+    const { brandId, images, image, note } = req.body ?? {};
+    const result = await describeImageWithGemini(geminiApiKey, brandId, images, note, image);
 
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error });

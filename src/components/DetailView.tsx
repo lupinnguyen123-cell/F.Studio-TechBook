@@ -77,10 +77,10 @@ export function DetailView({
   onOpenResultModal,
   onCloseResultModal,
   onFeedback,
-  attachedImagePreview,
+  attachedImagePreviews,
   isReadingImage,
   imageError,
-  onPickImage,
+  onPickImages,
   onRemoveImage,
 }: {
   currentBrand: BrandDetail | undefined;
@@ -107,11 +107,11 @@ export function DetailView({
   onOpenResultModal: () => void;
   onCloseResultModal: () => void;
   onFeedback: (outcome: FeedbackOutcome) => void;
-  attachedImagePreview: string | null;
+  attachedImagePreviews: string[];
   isReadingImage: boolean;
   imageError: string | null;
-  onPickImage: (file: File) => void;
-  onRemoveImage: () => void;
+  onPickImages: (files: File[]) => void;
+  onRemoveImage: (index: number) => void;
 }) {
   const librarySuggestions = useMemo(
     () => findLibraryMatches(errorDescription, currentBrand?.library || [], 5),
@@ -222,10 +222,10 @@ export function DetailView({
                       Đừng nhập tên, số điện thoại, email của khách. Ảnh chỉ dùng để hỏi AI, không được lưu.
                     </p>
                     <ImageAttach
-                      previewUrl={attachedImagePreview}
+                      previewUrls={attachedImagePreviews}
                       disabled={isAnalyzing || isReadingImage}
                       accentColor={currentBrand?.accentColor}
-                      onPick={onPickImage}
+                      onPick={onPickImages}
                       onRemove={onRemoveImage}
                     />
                     {imageError && <p className="text-xs text-red-500">{imageError}</p>}
@@ -266,7 +266,7 @@ export function DetailView({
                   <div className="flex gap-3">
                     <button
                       onClick={onMatch}
-                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreview)}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreviews.length)}
                       className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.98]"
                       style={{
                         background: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
@@ -293,7 +293,7 @@ export function DetailView({
 
                     <button
                       onClick={onResetAnalysis}
-                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreview)}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreviews.length)}
                       className="px-5 bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 disabled:opacity-50 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 rounded-xl transition-all border border-[#d2d2d7] dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
                       title="Làm mới nội dung"
                     >
