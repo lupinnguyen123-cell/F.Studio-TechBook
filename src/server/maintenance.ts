@@ -40,11 +40,25 @@ export interface MaintenanceState {
   /** Tháng → các mốc % đã cảnh báo (mỗi mốc 1 lần/tháng). */
   budgetAlerts: Record<string, number[]>;
   lastRun?: string;
+  /** Lúc có người giành lượt "Kiểm tra ngay" — chặn nhiều lượt chạy cùng lúc. */
+  claimedAt?: string;
 }
 
 export interface StateStore {
   get(): Promise<MaintenanceState | null>;
   set(state: MaintenanceState): Promise<void>;
+  /** Giành lượt chạy thủ công: true nếu chưa ai giành/chạy trong `cooldownMs`. Phải nguyên tử. */
+  claimRun(nowIso: string, cooldownMs: number): Promise<boolean>;
+}
+
+/** Lần gần nhất có lượt chạy hoặc có người giành lượt. */
+export function lastActivity(state: MaintenanceState | null | undefined): number {
+  return Math.max(Date.parse(state?.lastRun ?? '') || 0, Date.parse(state?.claimedAt ?? '') || 0);
+}
+
+function claimOn(state: MaintenanceState | null, nowIso: string, cooldownMs: number): MaintenanceState | null {
+  if (Date.parse(nowIso) - lastActivity(state) <= cooldownMs) return null;
+  return { ...(state ?? emptyState()), claimedAt: nowIso };
 }
 
 export type PingFn = (model: string) => Promise<{ ms: number; costUsd: number }>;
@@ -58,21 +72,39 @@ export function memoryStateStore(): StateStore {
     async set(state) {
       value = structuredClone(state);
     },
+    async claimRun(nowIso, cooldownMs) {
+      // Không có await trước khi ghi → nguyên tử trong 1 tiến trình.
+      const next = claimOn(value, nowIso, cooldownMs);
+      if (next) value = structuredClone(next);
+      return !!next;
+    },
   };
 }
 
 /** Chạy máy (npm run dev): lưu ở file JSON (không commit). */
 export function fileStateStore(path: string): StateStore {
+  const read = async (): Promise<MaintenanceState | null> => {
+    try {
+      return JSON.parse(await fs.readFile(path, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  let lock: Promise<unknown> = Promise.resolve();
   return {
-    async get() {
-      try {
-        return JSON.parse(await fs.readFile(path, 'utf8'));
-      } catch {
-        return null;
-      }
-    },
+    get: read,
     async set(state) {
       await fs.writeFile(path, JSON.stringify(state, null, 2));
+    },
+    claimRun(nowIso, cooldownMs) {
+      // Xếp hàng: đọc–xét–ghi của lượt sau chỉ bắt đầu khi lượt trước xong.
+      const result = lock.then(async () => {
+        const next = claimOn(await read(), nowIso, cooldownMs);
+        if (next) await fs.writeFile(path, JSON.stringify(next, null, 2));
+        return !!next;
+      });
+      lock = result.catch(() => {});
+      return result;
     },
   };
 }
@@ -89,6 +121,17 @@ export function netlifyBlobsStateStore(): StateStore {
     },
     async set(state) {
       await (await store()).setJSON('state', state);
+    },
+    async claimRun(nowIso, cooldownMs) {
+      // Ghi có điều kiện theo ETag: nhiều instance bấm cùng lúc thì chỉ 1 bên ghi được.
+      const s = await store();
+      const current = await s.getWithMetadata('state', { type: 'json' });
+      const next = claimOn((current?.data as MaintenanceState | undefined) ?? null, nowIso, cooldownMs);
+      if (!next) return false;
+      const result = current
+        ? await s.setJSON('state', next, { onlyIfMatch: current.etag! })
+        : await s.setJSON('state', next, { onlyIfNew: true });
+      return result.modified;
     },
   };
 }
@@ -158,7 +201,14 @@ export async function runMaintenance(opts: {
       const r = results[i];
       if (r.status === 'fulfilled') {
         const { ms, costUsd } = r.value;
-        if (costUsd > 0) spent = await budget.add(month, costUsd);
+        if (costUsd > 0) {
+          try {
+            spent = await budget.add(month, costUsd);
+          } catch (error: any) {
+            // Ghi tiền lỗi không được làm hỏng cả lượt bảo trì (vẫn lưu tình trạng model).
+            console.error('[maintenance] không ghi được tiền gọi thử', { message: error?.message });
+          }
+        }
         if (prev && !prev.ok) log('info', `${model} đã hoạt động lại (${ms} ms).`);
         state.models[model] = { ok: true, ms, consecutiveFails: 0, lastCheck: iso };
       } else {

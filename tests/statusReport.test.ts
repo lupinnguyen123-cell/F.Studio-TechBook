@@ -44,3 +44,13 @@ test('báo cáo không chứa khóa hay mã bí mật', async () => {
   const r = await buildStatusReport({ store: memoryStateStore(), budget: memoryBudgetStore(), now: NOW });
   assert.ok(!JSON.stringify(r).includes('KHOA-BI-MAT-123'));
 });
+
+test('review #2: bấm "Kiểm tra ngay" dồn dập cùng lúc → chỉ 1 lượt gọi thử chạy', async () => {
+  const store = memoryStateStore();
+  const budget = memoryBudgetStore();
+  let calls = 0;
+  const ping = async () => { calls++; await new Promise((r) => setTimeout(r, 50)); return { ms: 50, costUsd: 0 }; };
+  const results = await Promise.all(Array.from({ length: 20 }, () => runMaintenanceIfDue({ store, budget, ping, now: NOW })));
+  assert.equal(results.filter((r) => r.ranNow).length, 1);
+  assert.equal(calls, 2); // 2 model, đúng 1 lượt
+});

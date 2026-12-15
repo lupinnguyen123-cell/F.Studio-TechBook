@@ -125,3 +125,32 @@ test('thứ tự đảo + model đứng đầu quá tải → chuyển sang mode
   const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ models: [GEMINI_FALLBACK_MODEL, GEMINI_MODEL] }));
   assert.equal(r.model, GEMINI_MODEL);
 });
+
+/** Kho tiền chậm (giống Netlify Blobs mất 2 vòng gọi) để lộ khe hở giữa "trả lời xong" và "ghi tiền". */
+function slowBudget(ms: number) {
+  const inner = memoryBudgetStore();
+  return { get: inner.get, add: async (m: string, usd: number) => { await sleep(ms); return inner.add(m, usd); } };
+}
+
+test('review #1: model chính xong ngay trước mốc gọi chồng, ghi tiền chậm → KHÔNG gọi thêm dự phòng', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5 }, [GEMINI_FALLBACK_MODEL]: { ms: 5 } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ store: slowBudget(120), hedgeDelayMs: 30 }));
+  assert.equal(r.model, GEMINI_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL]);
+});
+
+test('review #1: dự phòng lỗi trong lúc đang ghi tiền của model chính → vẫn trả lời của model chính', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 60 }, [GEMINI_FALLBACK_MODEL]: { ms: 80, error: overloaded } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ store: slowBudget(100), hedgeDelayMs: 20 }));
+  assert.equal(r.model, GEMINI_MODEL);
+});
+
+test('review #3: hàm gọi model ném lỗi ngay (không qua Promise) → vẫn chuyển dự phòng / vẫn báo lỗi, không treo', async () => {
+  const syncThrow = (err: unknown): GenerateFn => (model, request, timeoutMs) => {
+    if (model === GEMINI_MODEL) throw err;
+    return Promise.resolve({ text: model, usageMetadata: usage } as any);
+  };
+  const r = await generateWithFallback('k', { contents: 'x' }, syncThrow(overloaded), opts({ hedgeDelayMs: 5_000 }));
+  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, syncThrow(badKey), opts({ hedgeDelayMs: 5_000 })), badKey);
+});

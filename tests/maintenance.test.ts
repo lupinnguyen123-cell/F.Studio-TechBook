@@ -107,6 +107,22 @@ test('readModelOrder: đọc thứ tự đã lưu, có bộ nhớ đệm; lỗi 
   await store.set({ order: ['gemini-dat-tien', PRIMARY], models: {}, events: [], budgetAlerts: {} });
   assert.deepEqual(await readModelOrder(store, NOW.getTime() + 10 * MODEL_ORDER_CACHE_MS, cache), [PRIMARY, BACKUP]);
 
-  const broken = { get: async () => { throw new Error('blobs down'); }, set: async () => {} };
+  const broken = { get: async () => { throw new Error('blobs down'); }, set: async () => {}, claimRun: async () => false };
   assert.deepEqual(await readModelOrder(broken, NOW.getTime(), { value: null }), [PRIMARY, BACKUP]);
+});
+
+test('review #5: ghi tiền lỗi (Blobs trục trặc) → vẫn lưu tình trạng model, không làm hỏng cả lượt', async () => {
+  const store = memoryStateStore();
+  const budget = { get: async () => 0, add: async () => { throw new Error('blobs down'); } };
+  const s = await runMaintenance({ store, budget, ping: async () => ({ ms: 10, costUsd: 0.001 }), now: NOW });
+  assert.equal(s.models[PRIMARY].ok, true);
+  assert.ok((await store.get())?.lastRun);
+});
+
+test('claimRun: chỉ 1 người giành được lượt trong 5 phút', async () => {
+  const store = memoryStateStore();
+  const iso = NOW.toISOString();
+  const got = await Promise.all(Array.from({ length: 10 }, () => store.claimRun(iso, 5 * 60_000)));
+  assert.equal(got.filter(Boolean).length, 1);
+  assert.equal(await store.claimRun(at(6).toISOString(), 5 * 60_000), true);
 });

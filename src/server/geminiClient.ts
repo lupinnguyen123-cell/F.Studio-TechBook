@@ -89,16 +89,28 @@ export async function generateWithFallback(
       const ac = new AbortController();
       controllers.set(model, ac);
       pending++;
-      generate(model, { ...request, config: { ...request.config, abortSignal: ac.signal } }, timeoutMs).then(
+      // Promise.resolve().then: hàm gọi model có ném lỗi ngay (không qua Promise) cũng đi vào
+      // nhánh lỗi bên dưới, không treo và không thành lỗi không ai bắt.
+      Promise.resolve()
+        .then(() => generate(model, { ...request, config: { ...request.config, abortSignal: ac.signal } }, timeoutMs))
+        .then(
         async (response) => {
           pending--;
           const costUsd = estimateCostUsd(model, response.usageMetadata);
+          // Chốt bên thắng NGAY (dừng hẹn giờ gọi chồng, hủy bên kia) rồi mới ghi tiền: ghi tiền
+          // trên Netlify Blobs mất 2 vòng gọi, trong lúc đó không được gọi thêm model hay báo lỗi.
+          const won = !settled;
+          if (won) {
+            settled = true;
+            clearTimeout(timer);
+            for (const [other, otherAc] of controllers) if (other !== model) otherAc.abort();
+          }
           try {
             await store.add(month, costUsd);
           } catch (error) {
             console.error('[ai-budget] không ghi được số tiền', { message: (error as any)?.message });
           }
-          if (!settled) finish(() => resolve({ response, model, costUsd }), model);
+          if (won) resolve({ response, model, costUsd });
         },
         (error) => {
           pending--;

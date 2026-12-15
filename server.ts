@@ -82,12 +82,23 @@ async function startServer() {
   });
 
   // Trang /tinh-trang — giống netlify/functions/status.mts.
+  // Express 4 không tự bắt lỗi của hàm async — thiếu try/catch thì lỗi ghi file làm sập máy chủ.
   app.get("/api/status", async (req, res) => {
-    res.set("Cache-Control", "no-store").json(await buildStatusReport());
+    try {
+      res.set("Cache-Control", "no-store").json(await buildStatusReport());
+    } catch (error: any) {
+      console.error("[status]", error?.message);
+      res.status(500).json({ error: "Không đọc được tình trạng lúc này." });
+    }
   });
   app.post("/api/status", async (req, res) => {
     if (!geminiApiKey) return res.status(503).json({ error: "Máy chủ chưa cấu hình GEMINI_API_KEY." });
-    res.json(await runMaintenanceIfDue({ apiKey: geminiApiKey }));
+    try {
+      res.json(await runMaintenanceIfDue({ apiKey: geminiApiKey }));
+    } catch (error: any) {
+      console.error("[status]", error?.message);
+      res.status(500).json({ error: "Không chạy được kiểm tra lúc này." });
+    }
   });
 
   // Tự bảo trì chạy ngầm mỗi giờ (Netlify dùng hàm chạy theo lịch netlify/functions/maintenance.mts).

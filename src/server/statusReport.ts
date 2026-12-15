@@ -9,6 +9,7 @@ import {
   type PingFn,
   type StateStore,
   getStateStore,
+  lastActivity,
   runMaintenance,
 } from './maintenance';
 
@@ -42,15 +43,18 @@ export async function buildStatusReport({ store = getStateStore(), budget = getB
     budget: { month, spentUsd: await budget.get(month), capUsd: MONTHLY_BUDGET_USD },
     library: checkLibrary(VISIBLE_BRANDS.flatMap((b) => b.library ?? [])),
     lastRun,
-    canRunNow: !lastRun || now.getTime() - Date.parse(lastRun) > MANUAL_RUN_COOLDOWN_MS,
+    canRunNow: now.getTime() - lastActivity(state) > MANUAL_RUN_COOLDOWN_MS,
   };
 }
 
 /** Nút "Kiểm tra ngay": chạy bảo trì nếu lần trước đã quá 5 phút, rồi trả báo cáo. */
 export async function runMaintenanceIfDue(deps: Deps & { apiKey?: string; ping?: PingFn } = {}): Promise<{ ranNow: boolean; report: StatusReport }> {
   const now = deps.now ?? new Date();
-  const before = await buildStatusReport({ ...deps, now });
-  if (!before.canRunNow) return { ranNow: false, report: before };
-  await runMaintenance({ ...deps, now });
-  return { ranNow: true, report: await buildStatusReport({ ...deps, now }) };
+  const store = deps.store ?? getStateStore();
+  // Giành lượt TRƯỚC khi gọi thử model: bấm dồn dập / nhiều máy cùng lúc thì chỉ 1 lượt chạy.
+  if (!(await store.claimRun(now.toISOString(), MANUAL_RUN_COOLDOWN_MS))) {
+    return { ranNow: false, report: await buildStatusReport({ ...deps, store, now }) };
+  }
+  await runMaintenance({ ...deps, store, now });
+  return { ranNow: true, report: await buildStatusReport({ ...deps, store, now }) };
 }
