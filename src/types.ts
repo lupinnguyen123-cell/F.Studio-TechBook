@@ -116,6 +116,7 @@ export interface ClarifyState {
 
 // Trạng thái panel kết quả của luồng mới, dùng chung giữa App và DetailView.
 // 'fallback' = AI lỗi/hết lượt, items lấy từ findLibraryMatches chạy trên máy.
+// Từ 15/12/2026 chỉ còn panel hạ về thư viện khi AI lỗi/hết lượt (nút Hỏi AI không còn
+// qua bước AI chọn mục thư viện).
 export type MatchPanelState =
-  | { kind: 'ai'; response: MatchResponse; items: KnowledgeItem[] }      // items theo đúng thứ tự response.matches
   | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable' | 'locked' | 'budget'; items: KnowledgeItem[] };

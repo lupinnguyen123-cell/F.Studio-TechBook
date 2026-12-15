@@ -7,8 +7,8 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { BRANDS, HIDDEN_BRANDS, SINGLE_BRAND_ID, VISIBLE_BRANDS } from './constants';
-import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
-import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, matchLibrary, setAccessCode } from './api/client';
+import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from './types';
+import { AI_REQUEST_TIMEOUT_MS, ApiError, analyzeError, describeImage, getAccessCode, getHealth, setAccessCode } from './api/client';
 import { AccessCodeDialog } from './components/AccessCodeDialog';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
@@ -21,7 +21,7 @@ import { HistoryView } from './components/HistoryView';
 import { MAIN_SCROLL_CONTAINER_ID, getScrollTarget } from './lib/scrollContainer';
 import { MAX_IMAGES, resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
-import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
+import { filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
 
 export default function App() {
   // Chế độ 1 hãng (SINGLE_BRAND_ID): luôn đứng ở trang tra lỗi của hãng đó, không có
@@ -60,7 +60,6 @@ export default function App() {
   const [analyzedDescriptions, setAnalyzedDescriptions] = useState<Record<string, string>>({});
   // Cache trong phiên: hỏi lại đúng mô tả cũ thì không tốn thêm lượt gọi AI — quan
   // trọng vì gói miễn phí giới hạn số lượt/phút cho toàn dự án (dùng chung mọi shop).
-  const matchCacheRef = useRef(new Map<string, MatchResponse>());
   // Ảnh đính kèm theo từng hãng (giống ô mô tả) — chỉ nằm trong bộ nhớ phiên, KHÔNG
   // đưa vào Lịch sử/localStorage. Lịch sử chỉ lưu chữ.
   // Tối đa MAX_IMAGES ảnh mỗi hãng, đã nén ở máy; gửi cùng lúc cho AI.
@@ -271,101 +270,11 @@ export default function App() {
     setIsResultModalOpen(false);
   };
 
-  /** Luồng 2 nhánh — THƯ VIỆN TRƯỚC, AI SAU.
-   *  Nhánh 1: tìm trên máy → Gemini chỉ CHỌN id trong top ứng viên (không viết lại chữ).
-   *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt"). Khớp vừa/thấp → hiện gợi ý
-   *    kèm nút hỏi AI.
-   *  Nhánh 2: không có ứng viên / AI xác nhận không mục nào khớp → handleAnalyze (AI hỏi
-   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, không gắn nhãn).
-   *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để trống. */
-  const handleMatch = async (descOverride?: string) => {
-    // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
-    const description = descOverride ?? errorDescription;
-    if (!currentBrand || !description.trim() || isAnalyzing) return;
-
-    const bid = currentBrand.id;
-    const library = currentBrand.library || [];
-    setClarifyStates((prev) => ({ ...prev, [bid]: null }));
-
-    // Lớp 3: tìm trên máy (cùng hàm, cùng giới hạn với server) không ra ứng viên nào →
-    // không gọi /api/match, chuyển thẳng /api/analyze để AI tự xử lý.
-    if (!findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).length) {
-      setMatchPanels((prev) => ({ ...prev, [bid]: null }));
-      await handleAnalyze(description);
-      return;
-    }
-
-    setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
-    setMatchPanels((prev) => ({ ...prev, [bid]: null }));
-
-    const buildItems = (res: MatchResponse): KnowledgeItem[] =>
-      res.matches
-        .map((m) => library.find((item) => item.id === m.id))
-        .filter((item): item is KnowledgeItem => Boolean(item));
-
-    // AI đối chiếu xong mà thư viện không có mục khớp → chuyển ngay cho AI tự xử lý
-    // (/api/analyze), không bắt nhân viên bấm thêm bước nào.
-    const hasLibraryResult = (res: MatchResponse) => res.verdict !== 'none' && buildItems(res).length > 0;
-
-    // Nhánh 1: khớp cao → mở thẳng nguyên văn mục số 1 (không qua AI viết lại).
-    const showLibrary = (res: MatchResponse) => {
-      const items = buildItems(res);
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: res, items } }));
-      if (res.matches[0]?.confidence === 'high' && items[0]) handleUseLibrarySolution(items[0]);
-    };
-
-    // Các mục Gemini đã đối chiếu (top ứng viên, cùng hàm/giới hạn với server) — nếu Gemini
-    // kết luận không khớp thì /api/analyze không được trả lại các mục này.
-    const checkedIds = findLibraryMatches(description, library, MATCH_CANDIDATE_LIMIT).map((i) => i.id);
-    const cacheKey = `${bid}|${normalize(description.trim())}`;
-    const cached = matchCacheRef.current.get(cacheKey);
-    if (cached) {
-      setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
-      if (!hasLibraryResult(cached)) {
-        await handleAnalyze(description, undefined, checkedIds);
-        return;
-      }
-      showLibrary(cached);
-      return;
-    }
-
-    // AbortSignal.timeout() chưa có trên Safari/iOS cũ — nhân viên dùng iPhone nên
-    // dựng timeout thủ công bằng AbortController + setTimeout.
-    const controller = new AbortController();
-    // 25 giây: đo thật 06/12/2026, Gemini trả /api/match mất 1,6–21,3 giây khi quá tải
-    // (15 giây cũ cắt mất 3/7 lượt). Hết giờ vẫn tự hạ về kết quả thư viện bên dưới.
-    const timer = setTimeout(() => controller.abort(), 25000);
-
-    let notInLibrary = false;
-    try {
-      const response = await matchLibrary(bid, description, controller.signal);
-      matchCacheRef.current.set(cacheKey, response);
-      if (hasLibraryResult(response)) {
-        showLibrary(response);
-      } else {
-        notInLibrary = true;
-      }
-    } catch (error: any) {
-      const reason = fallbackReason(error);
-      setMatchPanels((prev) => ({
-        ...prev,
-        [bid]: { kind: 'fallback', reason, items: findLibraryMatches(description, library, 3) },
-      }));
-    } finally {
-      clearTimeout(timer);
-      setIsAnalyzingMap((prev) => ({ ...prev, [bid]: false }));
-    }
-
-    // Gọi sau finally để nhãn "Đang hỏi AI..." và timer của bước đối chiếu đã được dọn.
-    if (notInLibrary) await handleAnalyze(description, undefined, checkedIds);
-  };
-
   /** Nhánh 2 — AI (Gemini Flash), không gắn nhãn. Thiếu bối cảnh thì AI hỏi lại 2–3
    *  câu (hiện ô trả lời ngay dưới nút Hỏi AI); đủ rồi mới trả lời theo khuôn SOP. */
   const handleAnalyze = async (
     descOverride?: string,
-    clarify?: { clarifications: Clarification[]; round: number },
-    libraryChecked?: string[]
+    clarify?: { clarifications: Clarification[]; round: number }
   ) => {
     const description = descOverride ?? errorDescription;
     if (!description.trim() || !currentBrand) return;
@@ -379,14 +288,15 @@ export default function App() {
     // đang xem 1 mục thư viện) để không gắn nhầm thiết bị cũ vào câu trả lời AI.
     setResultDevices((prev) => ({ ...prev, [bid]: undefined }));
     setResultLibraryIds((prev) => ({ ...prev, [bid]: undefined }));
+    setMatchPanels((prev) => ({ ...prev, [bid]: null }));
 
     // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Dựng tay vì
     // AbortSignal.timeout() chưa có trên Safari/iOS cũ.
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
 
     try {
-      const response = await analyzeError(bid, description, controller.signal, (attachedImages[bid] ?? []).map((img) => img.base64), clarify, libraryChecked);
+      const response = await analyzeError(bid, description, controller.signal, (attachedImages[bid] ?? []).map((img) => img.base64), clarify);
       const libraryHit = response.kind === 'library' ? library.find((item) => item.id === response.libraryId) : undefined;
       if (libraryHit) {
         // Server tra thư viện trước và thấy mục khớp chắc → nhánh 1, nguyên văn "Đã duyệt".
@@ -437,7 +347,10 @@ export default function App() {
   };
 
   /** Nút Hỏi AI ở trang chi tiết: có ảnh thì AI đọc ảnh thành chữ trước (dòng "📷 Ảnh: …"
-   *  ghép vào ô nhập), rồi chạy luồng thư viện như thường. (handleAskAI là của Thư viện.) */
+   *  ghép vào ô nhập), rồi hỏi AI. Từ 15/12/2026 nút này LUÔN hỏi AI, không đối chiếu thư
+   *  viện trước: mục thư viện nhân viên tự chọn ở khối "Có sẵn trong thư viện" (Trung chốt —
+   *  ca giống thư viện mà hướng dẫn chưa thuyết phục vẫn phải hỏi được AI).
+   *  (handleAskAI là của trang Thư viện.) */
   const handleAskWithOptionalImage = async () => {
     if (!currentBrand) return;
     const bid = currentBrand.id;
@@ -446,7 +359,7 @@ export default function App() {
     const images = attachedImages[bid] ?? [];
     // Không có ảnh, hoặc ô nhập đã có dòng ảnh (đã đọc rồi) → chạy luồng cũ, không đọc lại.
     if (!images.length || errorDescription.split(/\r?\n/).some((line) => line.startsWith(IMAGE_LINE_PREFIX))) {
-      await handleMatch();
+      await handleAnalyze();
       return;
     }
 
@@ -460,7 +373,7 @@ export default function App() {
       setImageErrors((prev) => ({ ...prev, [bid]: null }));
       // Dựng timeout bằng AbortController (AbortSignal.timeout chưa có trên Safari/iOS cũ).
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 25000);
+      const timer = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
       try {
         description = await describeImage(bid, images.map((img) => img.base64), note, controller.signal);
         describeCacheRef.current.set(cacheKey, description);
@@ -481,7 +394,7 @@ export default function App() {
         setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
       }
       if (fallbackToText) {
-        if (note.trim()) await handleMatch();
+        if (note.trim()) await handleAnalyze();
         return;
       }
     }
@@ -489,7 +402,7 @@ export default function App() {
     if (description === undefined) return; // đã xử lý ở nhánh lỗi phía trên
     const merged = mergeImageDescription(errorDescription, description);
     setErrorDescriptions((prev) => ({ ...prev, [bid]: merged }));
-    await handleMatch(merged);
+    await handleAnalyze(merged);
   };
 
   // Bộ ảnh đổi thì phải đọc lại: bỏ dòng "📷 Ảnh: …" cũ để lần Hỏi AI sau không dùng chữ cũ.
@@ -654,15 +567,6 @@ export default function App() {
                     setMatchPanels((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                     setClarifyStates((prev) => (prev[bid] ? { ...prev, [bid]: null } : prev));
                   }}
-                  // Bọc lại: onClick truyền SyntheticEvent, không được lọt vào descOverride.
-                  // "Không đúng lỗi này — hỏi AI": nhân viên đã xem gợi ý thư viện và loại.
-                  onAnalyze={() =>
-                    handleAnalyze(
-                      undefined,
-                      undefined,
-                      findLibraryMatches(errorDescription, currentBrand?.library || [], MATCH_CANDIDATE_LIMIT).map((i) => i.id)
-                    )
-                  }
                   onMatch={handleAskWithOptionalImage}
                   attachedImagePreviews={attachedImageList.map((img) => img.previewUrl)}
                   isReadingImage={isReadingImage}

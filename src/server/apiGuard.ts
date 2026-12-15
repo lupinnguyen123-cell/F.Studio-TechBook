@@ -22,11 +22,13 @@ export type ApiRoute = 'match' | 'analyze' | 'describe';
 const WINDOW_MS = 60_000;
 
 // Một shop thường đi chung 1 IP (nhiều nhân viên sau cùng router) — đặt đủ rộng cho
-// giờ cao điểm 1 shop nhưng chặn được vòng lặp gọi liên tục.
+// giờ cao điểm 1 shop nhưng chặn được vòng lặp gọi liên tục. Nâng 15/12/2026 (5 → 15 hỏi AI,
+// 5 → 10 đọc ảnh): mỗi lần AI hỏi lại cũng tính 1 lượt, 5/phút cả shop bị chặn giờ đông khách.
+// Trần chi tiêu $20/tháng (aiBudget.ts) vẫn giữ.
 export const RATE_LIMIT_PER_MINUTE: Record<ApiRoute, number> = {
   match: 10,
-  analyze: 5,
-  describe: 5,
+  analyze: 15,
+  describe: 10,
 };
 
 const MAX_TRACKED_KEYS = 5000;
@@ -146,6 +148,17 @@ export function guardApiRequest(opts: {
     checkRateLimit(`${opts.route}|${ip}`, RATE_LIMIT_PER_MINUTE[opts.route], now) ||
     checkRateLimit(`${opts.route}|code|${digest(code).toString('hex')}`, RATE_LIMIT_PER_CODE_PER_MINUTE[opts.route], now)
   );
+}
+
+/** Trả lại 1 lượt vừa tính (theo IP và theo mã) — dùng khi câu trả lời lấy từ bộ nhớ, không
+ *  gọi AI: cả shop chung 1 IP, lượt miễn phí không được làm nhân viên khác bị chặn. */
+export function refundRateLimit(opts: { route: ApiRoute; ip: string | null | undefined; accessCode: string | null | undefined }): void {
+  const ip = opts.ip || 'unknown';
+  const code = (opts.accessCode || '').trim().slice(0, 200);
+  for (const key of [`${opts.route}|${ip}`, `${opts.route}|code|${digest(code).toString('hex')}`]) {
+    const ts = hits.get(key);
+    if (ts?.length) ts.pop();
+  }
 }
 
 /** Chỉ dùng cho kiểm thử: xóa bộ đếm. */

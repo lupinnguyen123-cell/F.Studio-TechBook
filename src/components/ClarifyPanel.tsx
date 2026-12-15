@@ -33,7 +33,7 @@ export function ClarifyPanel({
           </span>
         </div>
         <p className="text-xs text-gray-700 dark:text-slate-500">
-          Thư viện chưa có mục khớp. Trả lời ngắn các câu dưới đây (không nhập thông tin cá nhân của khách).
+          Trả lời ngắn các câu dưới đây để AI hướng dẫn đúng ca này (không nhập thông tin cá nhân của khách).
         </p>
       </div>
 

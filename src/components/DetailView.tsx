@@ -17,12 +17,12 @@ import {
   Monitor,
   User,
   Library,
-  Search,
   ListChecks,
   Trash2,
 } from 'lucide-react';
 import { TTStar } from './TTStar';
 import { VISIBLE_BRANDS } from '../constants';
+import { WARRANTY_TERMS } from '../lib/warrantyTerms';
 import { Brand, BrandDetail, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from '../types';
 import { deviceShortcuts } from '../lib/deviceGroups';
 import { findLibraryMatches } from '../lib/searchLibrary';
@@ -43,6 +43,8 @@ const IconMap: Record<string, any> = {
   Activity,
   Monitor,
   User,
+  AlertTriangle,
+  FileText,
 };
 
 // Ví dụ trong ô nhập mô tả lỗi cũng phải theo hãng đang xem — trước đây hardcode ví dụ
@@ -63,7 +65,6 @@ export function DetailView({
   onBack,
   onSelectTab,
   onErrorDescriptionChange,
-  onAnalyze,
   onMatch,
   matchPanel,
   clarifyState,
@@ -98,7 +99,6 @@ export function DetailView({
   onBack: () => void;
   onSelectTab: (brandId: Brand) => void;
   onErrorDescriptionChange: (value: string) => void;
-  onAnalyze: () => void;
   onMatch: () => void;
   matchPanel: MatchPanelState | null;
   clarifyState: ClarifyState | null;
@@ -279,18 +279,65 @@ export function DetailView({
                     {imageError && <p className="text-xs text-red-500">{imageError}</p>}
                   </div>
 
-                  {/* opacity-only, không animate height: 'auto' — animation đó cần JS đo
+                  <div className="flex gap-3">
+                    <button
+                      onClick={onMatch}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreviews.length)}
+                      className="flex-1 bg-cobalt-500 hover:bg-cobalt-600 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors"
+                    >
+                      {isReadingImage ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" />
+                          Đang đọc ảnh...
+                        </>
+                      ) : isAnalyzing ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" />
+                          Đang hỏi AI...
+                        </>
+                      ) : (
+                        <>
+                          <TTStar size={18} className="shrink-0" />
+                          Hỏi AI
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={onResetAnalysis}
+                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreviews.length)}
+                      className="px-5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 rounded-lg transition-all border border-gray-300 dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
+                      title="Làm mới nội dung"
+                    >
+                      <RotateCcw size={18} />
+                    </button>
+                  </div>
+
+                  {matchPanel && (
+                    <MatchResultPanel
+                      panel={matchPanel}
+                      onOpenItem={onUseLibrarySolution}
+                    />
+                  )}
+
+                  {clarifyState && (
+                    <ClarifyPanel state={clarifyState} isAnalyzing={isAnalyzing} onSubmit={onSubmitClarify} />
+                  )}
+
+                  {/* Đặt DƯỚI nút Hỏi AI (Trung chốt 15/12/2026): trên điện thoại 5 gợi ý từng đẩy
+                      nút Hỏi AI khỏi màn hình. Cũng dưới ô AI hỏi lại để ô trả lời không bị đẩy xuống. Cuộn tới chỉ dòng tiêu đề (không cả khối) để ô nhập
+                      và nút vẫn trong tầm nhìn khi đang gõ.
+                      opacity-only, không animate height: 'auto' — animation đó cần JS đo
                       kích thước qua requestAnimationFrame, nếu bị trì hoãn (tab nền, máy
                       yếu) phần tử kẹt ở height:0 = ẩn hoàn toàn dù điều kiện render đã
                       đúng. Từng gặp đúng lỗi này khi test — sửa luôn tại đây. */}
                   {librarySuggestions.length > 0 && matchPanel === null && (
                       <motion.div
-                        ref={suggestionsRef}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         className="space-y-2"
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <div ref={suggestionsRef} className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                           <Library size={12} />
                           Có sẵn trong thư viện
                         </div>
@@ -311,52 +358,6 @@ export function DetailView({
                       </motion.div>
                   )}
 
-                  <div className="flex gap-3">
-                    <button
-                      onClick={onMatch}
-                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreviews.length)}
-                      className="flex-1 bg-cobalt-500 hover:bg-cobalt-600 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors"
-                    >
-                      {isReadingImage ? (
-                        <>
-                          <Loader2 size={18} className="animate-spin" />
-                          Đang đọc ảnh...
-                        </>
-                      ) : isAnalyzing ? (
-                        <>
-                          <Loader2 size={18} className="animate-spin" />
-                          Đang tra lỗi...
-                        </>
-                      ) : (
-                        <>
-                          <Search size={18} />
-                          Tra lỗi
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={onResetAnalysis}
-                      disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreviews.length)}
-                      className="px-5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 rounded-lg transition-all border border-gray-300 dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
-                      title="Làm mới nội dung"
-                    >
-                      <RotateCcw size={18} />
-                    </button>
-                  </div>
-
-                  {matchPanel && (
-                    <MatchResultPanel
-                      panel={matchPanel}
-                      isAnalyzing={isAnalyzing}
-                      onOpenItem={onUseLibrarySolution}
-                      onAnalyze={onAnalyze}
-                    />
-                  )}
-
-                  {clarifyState && (
-                    <ClarifyPanel state={clarifyState} isAnalyzing={isAnalyzing} onSubmit={onSubmitClarify} />
-                  )}
 
                   {/* Nội dung kết quả đầy đủ nay hiển thị trong modal (không phải inline
                       như trước) — chỗ này chỉ còn 1 thẻ tóm tắt để mở lại modal sau khi
@@ -471,7 +472,8 @@ export function DetailView({
           {/* Quy trình cố định của hãng (kiểm tra ngoại quan, sao lưu…) giống nhau cho mọi
               ca nên thu gọn thành 1 dòng, chạm để mở — trước đây luôn bày 3 thẻ lớn cuối
               trang (Trung duyệt thu gọn 07/12/2026). */}
-          {currentBrand && currentBrand.processes.length > 0 && (
+          {/* Kèm T&C phiếu biên nhận bảo hành (dùng chung mọi hãng, Trung duyệt 15/12/2026). */}
+          {currentBrand && (
             <section className="rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
               <button
                 onClick={() => setIsProcessOpen((v) => !v)}
@@ -484,7 +486,7 @@ export function DetailView({
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-ink dark:text-slate-200">Nhắc khi nhận máy</h3>
                   <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5 line-clamp-1">
-                    {currentBrand.processes.map((p) => p.title).join(', ')}
+                    {[...currentBrand.processes.map((p) => p.title), 'Điều khoản phiếu biên nhận bảo hành'].join(', ')}
                   </p>
                 </div>
                 <ChevronDown
@@ -493,7 +495,8 @@ export function DetailView({
                 />
               </button>
               {isProcessOpen && (
-                <ul className="divide-y divide-gray-300 dark:divide-slate-800 border-t border-gray-300 dark:border-slate-800">
+                <div className="border-t border-gray-300 dark:border-slate-800">
+                <ul className="divide-y divide-gray-300 dark:divide-slate-800">
                   {currentBrand.processes.map((process) => {
                     const Icon = IconMap[process.icon] || FileText;
                     return (
@@ -507,6 +510,25 @@ export function DetailView({
                     );
                   })}
                 </ul>
+                <div className="border-t border-gray-300 dark:border-slate-800 bg-gray-50 dark:bg-slate-900/70 px-4 py-3">
+                  <h4 className="text-sm font-bold text-ink dark:text-slate-200">Điều khoản phiếu biên nhận bảo hành</h4>
+                  <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5">Khách ký xác nhận các ý này khi gửi máy. Nói trước với khách trước khi lập phiếu.</p>
+                </div>
+                <ul className="divide-y divide-gray-300 dark:divide-slate-800 border-t border-gray-300 dark:border-slate-800">
+                  {WARRANTY_TERMS.map((term) => {
+                    const Icon = IconMap[term.icon] || FileText;
+                    return (
+                      <li key={term.id} className="flex items-start gap-3 p-4">
+                        <Icon size={20} className="shrink-0 mt-0.5" style={{ color: currentBrand.accentColor }} />
+                        <div className="flex-1">
+                          <h4 className="text-sm font-bold text-ink dark:text-slate-200">{term.title}</h4>
+                          <p className="text-sm text-gray-700 dark:text-slate-400 mt-1 leading-relaxed">{term.description}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                </div>
               )}
             </section>
           )}

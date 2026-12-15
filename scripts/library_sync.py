@@ -22,7 +22,7 @@ MD = 'content/loi-thuong-gap/apple.md'
 DEVICES = {'iPhone', 'iPad', 'Mac', 'Apple Watch', 'AirPods', 'Dịch vụ & Tài khoản Apple'}
 
 KB_REM = " Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
-TTBH_REM = " Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi có kết quả — quá hạn máy sẽ vào danh sách thanh lý."
+TTBH_REM = " Trước khi gửi máy: nhắc khách tự backup dữ liệu và đăng xuất/tắt khóa tài khoản cá nhân trên máy (Apple ID/iCloud, Find My, hoặc tài khoản tương ứng theo hãng). Cửa hàng miễn trừ trách nhiệm nếu mất dữ liệu, không cam kết giữ nguyên hiện trạng máy nếu bị từ chối bảo hành, và phiếu biên nhận chỉ có giá trị 30 ngày kể từ khi shop mời khách đến nhận lại máy — quá hạn máy sẽ vào danh sách thanh lý."
 
 # Phải khớp SOLUTION_REGEX trong src/components/SolutionDisplay.tsx
 SOLUTION_REGEX = re.compile(r'🔍 CHẨN ĐOÁN:\s*([\s\S]*?)\n\n🛠️ HƯỚNG DẪN XỬ LÝ:\s*([\s\S]*?)\n\n🚫 TUYỆT ĐỐI KHÔNG ĐƯỢC LÀM:\s*([\s\S]*?)\n\n💬 KỊCH BẢN TƯ VẤN:\s*([\s\S]*?)\n\n📦 LƯU Ý TTBH:\s*([\s\S]*)$')

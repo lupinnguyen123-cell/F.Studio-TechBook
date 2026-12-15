@@ -31,6 +31,8 @@ Quy tắc đã chốt — không được làm mất hoặc viết khác đi khi
 - **Không ép kính riêng tại shop.**
 - **Không hứa khôi phục dữ liệu 100%.**
 - **Chạy Phone Doctor Biz trước khi lập phiếu bảo hành.**
+- **T&C phiếu biên nhận bảo hành** (nguồn: `src/lib/warrantyTerms.ts`): khách tự sao lưu và thoát tài khoản, cửa hàng miễn trừ trách nhiệm dữ liệu; hãng quyết định nhận hay từ chối bảo hành, không hứa chắc chắn được bảo hành, không cam kết trả nguyên trạng; bị từ chối thì chỉ sửa dịch vụ khi khách đồng ý phí; **phiếu có giá trị 30 ngày kể từ khi shop mời khách đến nhận lại máy**, quá hạn vào danh sách thanh lý; tổng đài FPT Shop **18006616**.
+- **Cài đặt lại máy** (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại macOS/firmware, flash ROM, đặt lại cài đặt gốc): nhân viên và khách **ký Biên bản cài đặt thiết bị** trước khi làm. Mục có bước này thì thêm vào phần 🚫 Không được làm: "Không cài đặt lại máy (...) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị."
 
 Không viết lại cả thư viện một lúc: viết lại trước nhóm lỗi hay gặp nhất (chuyển dữ liệu, iCloud / Activation Lock, cập nhật iOS, màn hình, Face ID, sạc không vào, không lên nguồn, mất sóng); mục ít gặp chỉ áp khuôn SOP khi sửa tới. Mục chưa viết lại vẫn giữ khuôn cũ 5 phần và app vẫn hiển thị bình thường.
 

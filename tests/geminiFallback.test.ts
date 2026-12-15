@@ -21,18 +21,22 @@ const usage = { promptTokenCount: 1000, candidatesTokenCount: 100 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Model giả: trả lời sau `ms`, hoặc ném lỗi; ghi lại tín hiệu hủy của từng lượt. */
-function fake(plan: Record<string, { ms: number; error?: unknown }>) {
+type Step = { ms: number; error?: unknown };
+/** plan[model]: 1 kết quả cho mọi lượt, hoặc mảng kết quả theo từng lượt gọi model đó. */
+function fake(plan: Record<string, Step | Step[]>) {
   const calls: { model: string; timeoutMs: number; signal?: AbortSignal }[] = [];
   const generate: GenerateFn = async (model, request, timeoutMs) => {
+    const nth = calls.filter((c) => c.model === model).length;
     calls.push({ model, timeoutMs, signal: request.config?.abortSignal });
-    const p = plan[model];
+    const entry = plan[model];
+    const p = Array.isArray(entry) ? entry[Math.min(nth, entry.length - 1)] : entry;
     await sleep(p.ms);
     if (p.error) throw p.error;
     return { text: model, usageMetadata: usage } as any;
   };
   return { calls, generate };
 }
-const opts = (extra: object = {}) => ({ store: memoryBudgetStore(), now: NOW, hedgeDelayMs: 30, ...extra });
+const opts = (extra: object = {}) => ({ store: memoryBudgetStore(), now: NOW, hedgeDelayMs: 30, retryDelayMs: 10, ...extra });
 
 test('nhận diện lỗi quá tải: 503, 429, hết giờ; không tính lỗi khóa API', () => {
   assert.equal(isOverloadError(overloaded), true);
@@ -42,11 +46,16 @@ test('nhận diện lỗi quá tải: 503, 429, hết giờ; không tính lỗi 
   assert.equal(isOverloadError(badKey), false);
 });
 
-test('thời gian: mỗi lượt gọi ≥ 10 giây (Gemini trả 400 nếu ít hơn), chờ tối đa < 25 giây', () => {
+test('thời gian: mỗi lượt gọi ≥ 10 giây; máy chủ dừng trước app ≥ 5 giây; app ngắt trước Netlify (60 giây)', async () => {
+  const { DEADLINE_MS, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
+  const { AI_REQUEST_TIMEOUT_MS } = await import('../src/api/client');
   assert.ok(PRIMARY_TIMEOUT_MS >= 10_000 && FALLBACK_TIMEOUT_MS >= 10_000);
-  assert.ok(HEDGE_DELAY_MS + FALLBACK_TIMEOUT_MS < 25_000);
-  assert.ok(PRIMARY_TIMEOUT_MS < 25_000);
-  assert.equal(HEDGE_DELAY_MS, 4_000);
+  assert.ok(DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
+  assert.ok(NETLIFY_DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
+  assert.ok(AI_REQUEST_TIMEOUT_MS < 60_000);
+  // Thử tải 15/12/2026: model chính thường mất 5–9 giây → gọi chồng ở giây 4 gần như lượt nào
+  // cũng tốn gấp đôi mà model chính vẫn về trước. Dời sang giây 8.
+  assert.equal(HEDGE_DELAY_MS, 8_000);
 });
 
 test('model chính trả lời nhanh → không gọi dự phòng, ghi tiền vào tháng', async () => {
@@ -153,4 +162,74 @@ test('review #3: hàm gọi model ném lỗi ngay (không qua Promise) → vẫn
   const r = await generateWithFallback('k', { contents: 'x' }, syncThrow(overloaded), opts({ hedgeDelayMs: 5_000 }));
   assert.equal(r.model, GEMINI_FALLBACK_MODEL);
   await assert.rejects(generateWithFallback('k', { contents: 'x' }, syncThrow(badKey), opts({ hedgeDelayMs: 5_000 })), badKey);
+});
+
+// 15/12/2026: Google trả 503 chập chờn (đo 1/4 lượt), lượt sau thường được ngay.
+// Thử tải 15/12/2026: model dự phòng (3.5-lite) hay báo 503 hơn → lần thử lại đầu dùng model chính.
+test('cả 2 model quá tải → thử lại bằng model CHÍNH trước, được thì trả lời', async () => {
+  const f = fake({
+    [GEMINI_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+    [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded },
+  });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
+  assert.equal(r.model, GEMINI_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL]);
+  assert.ok(f.calls[2].timeoutMs >= 10_000);
+});
+
+test('thử lại lần 1 vẫn lỗi → lần 2 bằng model dự phòng', async () => {
+  const f = fake({
+    [GEMINI_MODEL]: { ms: 5, error: overloaded },
+    [GEMINI_FALLBACK_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+  });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
+  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
+});
+
+test('thử lại vẫn quá tải → báo lỗi, thử lại tối đa 2 lần', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded } });
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts()), (e: any) => e.status === 503);
+  assert.equal(f.calls.length, 4);
+});
+
+test('không còn đủ thời gian trước hạn chót → không thử lại', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded } });
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 2_000 })));
+  assert.equal(f.calls.length, 2);
+});
+
+// Netlify gói miễn phí cắt mỗi lượt ở 10 giây (15/12/2026): máy chủ tự dừng trước hạn chót,
+// trả lỗi quá tải gọn gàng (503 tiếng Việt) thay vì bị Netlify cắt ngang.
+test('quá hạn chót → hủy mọi lượt gọi, báo quá tải', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5_000 }, [GEMINI_FALLBACK_MODEL]: { ms: 5_000 } });
+  const t0 = Date.now();
+  await assert.rejects(
+    generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 150 })),
+    (e: any) => isOverloadError(e) && mapGeminiError(e).status === 503
+  );
+  assert.ok(Date.now() - t0 < 1_000);
+  assert.ok(f.calls.every((c) => c.signal?.aborted));
+});
+
+test('hạn chót ngắn vẫn thử lại nhanh khi 2 model báo quá tải ngay', async () => {
+  const f = fake({
+    [GEMINI_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+    [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded },
+  });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 9_500 }));
+  assert.equal(r.model, GEMINI_MODEL);
+  // Gemini báo 400 nếu hạn dưới 10 giây → luôn gửi ≥ 10 giây, máy chủ tự hủy theo hạn chót.
+  assert.ok(f.calls.every((c) => c.timeoutMs >= 10_000));
+});
+
+test('hạn chót mặc định 50 giây, đặt lại được theo gói Netlify', async () => {
+  const { getAiDeadlineMs, setAiDeadlineMs, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
+  assert.equal(getAiDeadlineMs(), 50_000);
+  setAiDeadlineMs(NETLIFY_DEADLINE_MS);
+  // Netlify gói Personal: 60 giây/lượt; app tự ngắt ở giây 55.
+  assert.ok(getAiDeadlineMs() <= 50_000);
+  setAiDeadlineMs(9_500);
+  assert.equal(getAiDeadlineMs(), 9_500);
+  setAiDeadlineMs(50_000);
 });

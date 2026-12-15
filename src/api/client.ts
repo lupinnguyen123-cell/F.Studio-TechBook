@@ -1,7 +1,11 @@
-import { AnalyzeResponse, Brand, Clarification, MatchResponse } from '../types';
+import { AnalyzeResponse, Brand, Clarification } from '../types';
 
 // Mã truy cập AI của shop: nhân viên nhập 1 lần trên mỗi máy, lưu ở localStorage máy đó,
 // gửi kèm header X-Shop-Code cho mọi endpoint AI. Thư viện không cần mã.
+/** App chờ AI tối đa 55 giây rồi tự ngắt (Trung chốt 15/12/2026: "chờ tối đa"). Netlify cắt
+ *  mỗi lượt ở 60 giây; máy chủ tự dừng ở giây 50 (DEADLINE_MS) để còn kịp báo lỗi gọn. */
+export const AI_REQUEST_TIMEOUT_MS = 55_000;
+
 const ACCESS_CODE_KEY = 'sotay-ky-thuat:ma-truy-cap-ai';
 
 export function getAccessCode(): string {
@@ -31,8 +35,7 @@ export async function analyzeError(
   errorDescription: string,
   signal?: AbortSignal,
   images?: string[],
-  clarify?: { clarifications: Clarification[]; round: number },
-  libraryChecked?: string[]
+  clarify?: { clarifications: Clarification[]; round: number }
 ): Promise<AnalyzeResponse> {
   const res = await fetch('/api/analyze', {
     method: 'POST',
@@ -42,7 +45,6 @@ export async function analyzeError(
       errorDescription,
       ...(images?.length ? { images } : {}),
       ...(clarify ?? {}),
-      ...(libraryChecked?.length ? { libraryChecked } : {}),
     }),
     signal,
   });
@@ -81,27 +83,6 @@ export class ApiError extends Error {
     this.accessDenied = accessDenied;
     this.budgetExceeded = budgetExceeded;
   }
-}
-
-export async function matchLibrary(
-  brandId: Brand,
-  errorDescription: string,
-  signal?: AbortSignal
-): Promise<MatchResponse> {
-  const res = await fetch('/api/match', {
-    method: 'POST',
-    headers: aiHeaders(),
-    body: JSON.stringify({ brandId, errorDescription }),
-    signal,
-  });
-
-  const data = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE', data?.code === 'AI_BUDGET');
-  }
-
-  return data as MatchResponse;
 }
 
 export async function describeImage(

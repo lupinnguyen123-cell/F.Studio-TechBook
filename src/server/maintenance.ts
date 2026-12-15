@@ -1,4 +1,5 @@
 import { promises as fs } from 'node:fs';
+import { dirname } from 'node:path';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { MONTHLY_BUDGET_USD, type BudgetStore, estimateCostUsd, getBudgetStore, monthKey } from './aiBudget';
 import { CANDIDATE_MODELS } from './models';
@@ -94,13 +95,17 @@ export function fileStateStore(path: string): StateStore {
   return {
     get: read,
     async set(state) {
+      await fs.mkdir(dirname(path), { recursive: true });
       await fs.writeFile(path, JSON.stringify(state, null, 2));
     },
     claimRun(nowIso, cooldownMs) {
       // Xếp hàng: đọc–xét–ghi của lượt sau chỉ bắt đầu khi lượt trước xong.
       const result = lock.then(async () => {
         const next = claimOn(await read(), nowIso, cooldownMs);
-        if (next) await fs.writeFile(path, JSON.stringify(next, null, 2));
+        if (next) {
+          await fs.mkdir(dirname(path), { recursive: true });
+          await fs.writeFile(path, JSON.stringify(next, null, 2));
+        }
         return !!next;
       });
       lock = result.catch(() => {});
