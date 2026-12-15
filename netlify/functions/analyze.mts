@@ -1,10 +1,10 @@
 import type { Context, Config } from '@netlify/functions';
 import { analyzeWithGemini } from '../../src/server/geminiAnalysis';
 import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
-import { netlifyBlobsBudgetStore, setBudgetStore } from '../../src/server/aiBudget';
+import { useNetlifyStores } from '../../src/server/netlifyStores';
 
-// Trần $20/tháng: mọi instance function cộng tiền vào cùng 1 chỗ (Netlify Blobs).
-setBudgetStore(netlifyBlobsBudgetStore());
+// Trần $20/tháng + thứ tự model do bộ tự bảo trì quyết định — dùng chung qua Netlify Blobs.
+useNetlifyStores();
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {

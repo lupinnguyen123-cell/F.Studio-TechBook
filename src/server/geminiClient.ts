@@ -8,17 +8,9 @@ import {
   monthKey,
 } from './aiBudget';
 
-// Ưu tiên model RẺ (Trung chốt 15/12/2026). Giá trả phí /1 triệu token vào–ra, đọc tại
-// aistudio.google.com/docs/pricing ngày 15/12/2026:
-//   gemini-3.1-flash-lite  $0.25 / $1.50   ← model chính
-//   gemini-3.5-flash-lite  $0.30 / $2.50   ← dự phòng khi model chính quá tải
-//   gemini-3.6-flash       $0.75 / $3.75   (gấp đôi từ 01/01/2027) — đắt, lại hay quá tải
-//   gemini-2.5-flash-lite  $0.10 / $0.40   — rẻ nhất nhưng trả 404 "no longer available
-//                                           to new users" với khóa API này.
-// Đo thật 15/12/2026 (6 lượt: tra lỗi, hỏi lại, trả lời SOP): 3.1-lite đạt 5/6, 1–5 giây;
-// 3.5-lite đạt 3/6 (hay trả thiếu phần SOP bắt buộc). Đổi model: sửa 2 hằng dưới đây.
-export const GEMINI_MODEL = 'gemini-3.1-flash-lite';
-export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+import { CANDIDATE_MODELS, GEMINI_FALLBACK_MODEL, GEMINI_MODEL } from './models';
+export { CANDIDATE_MODELS, GEMINI_FALLBACK_MODEL, GEMINI_MODEL };
+import { getModelOrder } from './maintenance';
 
 // Mỗi model chỉ gọi 1 lần (tắt thử lại của SDK). Không đặt hạn dưới 10 giây: Gemini trả
 // 400 Bad Request ngay khi hạn chót dưới 10 giây (đo 15/12/2026).
@@ -52,6 +44,8 @@ export interface GenerateOptions {
   store?: BudgetStore;
   now?: Date;
   hedgeDelayMs?: number;
+  /** [đầu, dự phòng]. Mặc định: thứ tự bộ tự bảo trì quyết định (maintenance.ts). */
+  models?: readonly string[];
 }
 
 /** Gọi Gemini có trần tiền tháng và gọi chồng:
@@ -70,6 +64,7 @@ export async function generateWithFallback(
   const month = monthKey(options.now ?? new Date());
   const spent = await store.get(month);
   if (spent >= MONTHLY_BUDGET_USD) throw new BudgetExceededError(spent);
+  const [firstModel, backupModel] = options.models ?? (await getModelOrder());
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -87,7 +82,7 @@ export async function generateWithFallback(
     const startFallback = () => {
       if (fallbackStarted || settled) return;
       fallbackStarted = true;
-      run(GEMINI_FALLBACK_MODEL, FALLBACK_TIMEOUT_MS);
+      run(backupModel, FALLBACK_TIMEOUT_MS);
     };
 
     const run = (model: string, timeoutMs: number) => {
@@ -108,7 +103,7 @@ export async function generateWithFallback(
         (error) => {
           pending--;
           if (settled) return;
-          if (model === GEMINI_MODEL && !fallbackStarted) {
+          if (model === firstModel && !fallbackStarted) {
             if (!isOverloadError(error)) return finish(() => reject(error));
             console.warn('[gemini] model chính lỗi, chuyển ngay sang dự phòng', { status: error?.status ?? error?.code });
             return startFallback();
@@ -122,6 +117,6 @@ export async function generateWithFallback(
       if (!settled) console.warn('[gemini] model chính chậm, gọi chồng model dự phòng');
       startFallback();
     }, options.hedgeDelayMs ?? HEDGE_DELAY_MS);
-    run(GEMINI_MODEL, PRIMARY_TIMEOUT_MS);
+    run(firstModel, PRIMARY_TIMEOUT_MS);
   });
 }

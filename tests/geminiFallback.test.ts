@@ -111,3 +111,17 @@ test('sang tháng mới → AI mở lại', async () => {
   const r = await generateWithFallback('k', { contents: 'x' }, f.generate, o);
   assert.equal(r.model, GEMINI_MODEL);
 });
+
+test('bộ bảo trì đã đảo thứ tự → model dự phòng được gọi trước, model chính thành dự phòng', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5 }, [GEMINI_FALLBACK_MODEL]: { ms: 5 } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ models: [GEMINI_FALLBACK_MODEL, GEMINI_MODEL] }));
+  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_FALLBACK_MODEL]);
+  assert.equal(f.calls[0].timeoutMs, PRIMARY_TIMEOUT_MS);
+});
+
+test('thứ tự đảo + model đứng đầu quá tải → chuyển sang model chính gốc', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5 }, [GEMINI_FALLBACK_MODEL]: { ms: 1, error: overloaded } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ models: [GEMINI_FALLBACK_MODEL, GEMINI_MODEL] }));
+  assert.equal(r.model, GEMINI_MODEL);
+});
