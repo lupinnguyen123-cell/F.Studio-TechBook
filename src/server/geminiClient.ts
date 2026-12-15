@@ -14,12 +14,20 @@ import { getModelOrder } from './maintenance';
 
 // Mỗi model chỉ gọi 1 lần (tắt thử lại của SDK). Không đặt hạn dưới 10 giây: Gemini trả
 // 400 Bad Request ngay khi hạn chót dưới 10 giây (đo 15/12/2026).
-export const PRIMARY_TIMEOUT_MS = 10_000;
-export const FALLBACK_TIMEOUT_MS = 12_000;
+// Nới 15/12/2026 (10/12 giây → 20/19 giây): lúc Gemini chậm, cả 2 model đều hết giờ ở giây
+// 16 dù app còn chờ tới giây 25 → nhân viên thấy "AI không khả dụng" oan. Giờ chờ tối đa
+// 4 + 19 = 23 giây, chừa 2 giây cho mạng và ghi tiền trước khi app tự ngắt ở giây 25.
+export const PRIMARY_TIMEOUT_MS = 20_000;
+export const FALLBACK_TIMEOUT_MS = 19_000;
 // Gọi chồng (Trung chọn 15/12/2026): model chính chưa xong sau 4 giây thì gọi thêm model
-// dự phòng song song, lấy bên xong trước, hủy bên kia. Chờ tối đa 4 + 12 = 16 giây
-// (app tự ngắt ở giây 25). Đổi lại, lượt chậm có thể bị tính tiền cả 2 model.
+// dự phòng song song, lấy bên xong trước, hủy bên kia. Đổi lại, lượt chậm có thể bị tính
+// tiền cả 2 model.
 export const HEDGE_DELAY_MS = 4_000;
+// Thử lại 1 lần khi cả 2 model báo quá tải (Google trả 503 chập chờn, đo 15/12/2026: 1/4
+// lượt; lượt sau thường được ngay) — chỉ khi còn ≥ 10 giây trước hạn chót 23 giây.
+export const RETRY_DELAY_MS = 1_000;
+export const DEADLINE_MS = 23_000;
+const MIN_CALL_MS = 10_000;
 
 export type GenerateRequest = Omit<GenerateContentParameters, 'model'>;
 export type GenerateFn = (model: string, request: GenerateRequest, timeoutMs: number) => Promise<GenerateContentResponse>;
@@ -44,6 +52,8 @@ export interface GenerateOptions {
   store?: BudgetStore;
   now?: Date;
   hedgeDelayMs?: number;
+  retryDelayMs?: number;
+  deadlineMs?: number;
   /** [đầu, dự phòng]. Mặc định: thứ tự bộ tự bảo trì quyết định (maintenance.ts). */
   models?: readonly string[];
 }
@@ -66,9 +76,14 @@ export async function generateWithFallback(
   if (spent >= MONTHLY_BUDGET_USD) throw new BudgetExceededError(spent);
   const [firstModel, backupModel] = options.models ?? (await getModelOrder());
 
+  const startedAt = Date.now();
+  const retryDelay = options.retryDelayMs ?? RETRY_DELAY_MS;
+  const deadline = options.deadlineMs ?? DEADLINE_MS;
+
   return new Promise((resolve, reject) => {
     let settled = false;
     let fallbackStarted = false;
+    let retried = false;
     let pending = 0;
     const controllers = new Map<string, AbortController>();
 
@@ -120,7 +135,17 @@ export async function generateWithFallback(
             console.warn('[gemini] model chính lỗi, chuyển ngay sang dự phòng', { status: error?.status ?? error?.code });
             return startFallback();
           }
-          if (pending === 0) finish(() => reject(error));
+          if (pending > 0) return;
+          const remaining = deadline - (Date.now() - startedAt) - retryDelay;
+          if (!retried && isOverloadError(error) && remaining >= MIN_CALL_MS) {
+            retried = true;
+            console.warn('[gemini] cả 2 model quá tải, thử lại 1 lần', { status: error?.status ?? error?.code });
+            setTimeout(() => {
+              if (!settled) run(backupModel, Math.min(FALLBACK_TIMEOUT_MS, remaining));
+            }, retryDelay);
+            return;
+          }
+          finish(() => reject(error));
         }
       );
     };
