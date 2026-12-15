@@ -187,6 +187,7 @@ export function DetailView({
   return (
     <motion.div
       key="detail"
+      data-page="detail"
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}

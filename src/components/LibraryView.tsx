@@ -5,6 +5,7 @@ import { Brand, LibraryEntry } from '../types';
 import { VISIBLE_BRANDS } from '../constants';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { groupByDevice } from '../lib/deviceGroups';
+import { getScrollTarget } from '../lib/scrollContainer';
 
 export function LibraryView({
   filteredLibrary,
@@ -47,10 +48,22 @@ export function LibraryView({
       return next;
     });
     setCollapsed({});
-    const t = setTimeout(() => {
-      document.querySelector(`[data-device-group="${CSS.escape(focusDevice)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Trang tra lỗi (data-page="detail") còn nằm phía trên trong lúc animation thoát
+    // chạy (AnimatePresence không dùng mode="wait"), nên vị trí nhóm chỉ đúng khi trang
+    // đó đã gỡ hẳn. Chờ tới lúc đó (tối đa ~1,2s) rồi mới cuộn tức thì, đặt đầu nhóm ngay
+    // dưới thanh tìm kiếm dính trên cùng của Thư viện.
+    let tries = 0;
+    const t = setInterval(() => {
+      if (document.querySelector('[data-page="detail"]') && ++tries < 24) return;
+      clearInterval(t);
+      const el = document.querySelector<HTMLElement>(`[data-device-group="${CSS.escape(focusDevice)}"]`);
+      const scroller = getScrollTarget();
+      if (!el || !scroller) return;
+      const header = el.closest('[data-page="library"]')?.querySelector<HTMLElement>('.sticky');
+      const offset = (header?.getBoundingClientRect().height ?? 0) + 12;
+      scroller.scrollTo({ top: scroller.scrollTop + el.getBoundingClientRect().top - offset });
     }, 50);
-    return () => clearTimeout(t);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusDevice]);
 
@@ -60,6 +73,7 @@ export function LibraryView({
   return (
     <motion.div
       key="library"
+      data-page="library"
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
