@@ -4,27 +4,7 @@ import { ChevronLeft, ChevronRight, Database, Search, X, Info, ChevronDown, Spar
 import { Brand, LibraryEntry } from '../types';
 import { VISIBLE_BRANDS } from '../constants';
 import { ScrollToTopButton } from './ScrollToTopButton';
-
-// Thứ tự hiển thị thiết bị mong muốn trong mỗi hãng — thiết bị không nằm trong danh
-// sách này (ví dụ do dữ liệu mới thêm) sẽ tự động xếp cuối theo bảng chữ cái.
-const DEVICE_ORDER: Record<Brand, string[]> = {
-  Apple: ['iPhone', 'iPad', 'Mac', 'Apple Watch', 'AirPods'],
-  Garmin: ['Đồng hồ (Fenix/Forerunner)', 'Edge (xe đạp)'],
-  Android: ['Samsung', 'Xiaomi', 'Oppo', 'Vivo', 'Pixel', 'Chung (mọi hãng)'],
-};
-
-function groupByDevice(items: LibraryEntry[], brandId: Brand): { device: string; items: LibraryEntry[] }[] {
-  const order = DEVICE_ORDER[brandId] || [];
-  const buckets = new Map<string, LibraryEntry[]>();
-  for (const item of items) {
-    const list = buckets.get(item.device) || [];
-    list.push(item);
-    buckets.set(item.device, list);
-  }
-  const known = order.filter((d) => buckets.has(d));
-  const unknown = [...buckets.keys()].filter((d) => !order.includes(d)).sort();
-  return [...known, ...unknown].map((device) => ({ device, items: buckets.get(device)! }));
-}
+import { groupByDevice } from '../lib/deviceGroups';
 
 export function LibraryView({
   filteredLibrary,

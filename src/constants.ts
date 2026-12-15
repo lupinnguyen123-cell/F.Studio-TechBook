@@ -1,4 +1,5 @@
 import { Brand, BrandDetail } from './types';
+import { singleBrandId } from './lib/deviceGroups';
 
 export const BRANDS: BrandDetail[] = [
   {
@@ -2593,3 +2594,6 @@ export const HIDDEN_BRANDS: Brand[] = ['Garmin', 'Android'];
 
 /** Các hãng hiện trên giao diện (Trang chủ, tab hãng, Thư viện, tìm kiếm). */
 export const VISIBLE_BRANDS: BrandDetail[] = BRANDS.filter((b) => !HIDDEN_BRANDS.includes(b.id));
+
+/** Chỉ còn 1 hãng hiển thị → id hãng đó (app vào thẳng trang tra lỗi); nhiều hãng → null. */
+export const SINGLE_BRAND_ID: Brand | null = singleBrandId(VISIBLE_BRANDS);
