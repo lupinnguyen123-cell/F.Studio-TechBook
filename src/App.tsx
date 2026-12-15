@@ -6,7 +6,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { BRANDS, HIDDEN_BRANDS, VISIBLE_BRANDS } from './constants';
+import { BRANDS, HIDDEN_BRANDS, SINGLE_BRAND_ID, VISIBLE_BRANDS } from './constants';
 import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, MatchResponse, ResultSource } from './types';
 import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, matchLibrary, setAccessCode } from './api/client';
 import { AccessCodeDialog } from './components/AccessCodeDialog';
@@ -18,15 +18,19 @@ import { HomeView } from './components/HomeView';
 import { DetailView } from './components/DetailView';
 import { LibraryView } from './components/LibraryView';
 import { HistoryView } from './components/HistoryView';
-import { MAIN_SCROLL_CONTAINER_ID } from './lib/scrollContainer';
+import { MAIN_SCROLL_CONTAINER_ID, getScrollTarget } from './lib/scrollContainer';
 import { MAX_IMAGES, resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
 import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
 
 export default function App() {
-  const [currentBrandId, setCurrentBrandId] = useState<Brand | null>(null);
-  const [activeTab, setActiveTab] = useState<Brand>('Apple');
+  // Chế độ 1 hãng (SINGLE_BRAND_ID): luôn đứng ở trang tra lỗi của hãng đó, không có
+  // trang chọn hãng — currentBrandId không bao giờ về null.
+  const [currentBrandId, setCurrentBrandId] = useState<Brand | null>(SINGLE_BRAND_ID);
+  const [activeTab, setActiveTab] = useState<Brand>(SINGLE_BRAND_ID ?? 'Apple');
   const [view, setView] = useState<'docs' | 'history' | 'library'>('docs');
+  // Thiết bị cần mở sẵn khi vào Thư viện từ chip "Theo thiết bị".
+  const [libraryFocusDevice, setLibraryFocusDevice] = useState<string | null>(null);
   const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
@@ -212,8 +216,11 @@ export default function App() {
     setImagePhase((prev) => ({ ...prev, [bid]: 'idle' }));
   };
 
+  const scrollToTop = () => getScrollTarget()?.scrollTo({ top: 0, behavior: 'smooth' });
+
   const handleBack = () => {
     clearImageFor(currentBrandId);
+    if (SINGLE_BRAND_ID) return scrollToTop();
     setCurrentBrandId(null);
   };
 
@@ -223,7 +230,19 @@ export default function App() {
   const handleGoHome = () => {
     clearImageFor(currentBrandId);
     setView('docs');
+    setLibraryFocusDevice(null);
+    if (SINGLE_BRAND_ID) return scrollToTop();
     setCurrentBrandId(null);
+  };
+
+  const handleOpenDevice = (device: string) => {
+    setLibraryFocusDevice(device);
+    setView('library');
+  };
+
+  const handleShowLibrary = () => {
+    setLibraryFocusDevice(null);
+    setView('library');
   };
 
   const resetAnalysis = () => {
@@ -603,7 +622,7 @@ export default function App() {
                   docSearchTerm={docSearchTerm}
                   onDocSearchChange={setDocSearchTerm}
                   onOpenBrand={handleOpenBrand}
-                  onShowLibrary={() => setView('library')}
+                  onShowLibrary={handleShowLibrary}
                   onQuickAccess={handleQuickAccess}
                 />
               ) : (
@@ -615,6 +634,11 @@ export default function App() {
                   isAnalyzing={isAnalyzing}
                   dynamicWarnings={dynamicWarnings}
                   onBack={handleBack}
+                  singleBrand={SINGLE_BRAND_ID !== null}
+                  isConnected={isOnline}
+                  onOpenDevice={handleOpenDevice}
+                  onQuickAccess={handleQuickAccess}
+                  onShowLibrary={handleShowLibrary}
                   onSelectTab={(brandId) => {
                     setActiveTab(brandId);
                     setCurrentBrandId(brandId);
@@ -664,7 +688,11 @@ export default function App() {
                 filteredLibrary={filteredLibrary}
                 librarySearchTerm={librarySearchTerm}
                 onLibrarySearchChange={setLibrarySearchTerm}
-                onBack={() => setView('docs')}
+                focusDevice={libraryFocusDevice}
+                onBack={() => {
+                  setLibraryFocusDevice(null);
+                  setView('docs');
+                }}
                 onOpenEntry={handleQuickAccess}
                 onAskAI={handleAskAI}
               />
@@ -700,8 +728,8 @@ export default function App() {
 
         {/* Bottom Navigation */}
         <nav className="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto z-50 bg-white/90 dark:bg-[#101922]/90 backdrop-blur-xl border-t border-[#d2d2d7] dark:border-slate-800 pb-6 pt-2 px-4 flex justify-around items-center">
-          <NavItem icon={<Home size={24} />} label="Trang chủ" active={view === 'docs' && !currentBrandId} onClick={handleGoHome} />
-          <NavItem icon={<Library size={24} />} label="Thư viện" active={view === 'library'} onClick={() => setView('library')} />
+          <NavItem icon={<Home size={24} />} label="Trang chủ" active={view === 'docs' && (SINGLE_BRAND_ID !== null || !currentBrandId)} onClick={handleGoHome} />
+          <NavItem icon={<Library size={24} />} label="Thư viện" active={view === 'library'} onClick={handleShowLibrary} />
           <NavItem icon={<HistoryIcon size={24} />} label="Lịch sử" active={view === 'history'} onClick={() => setView('history')} />
           <NavItem
             icon={theme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}

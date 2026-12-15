@@ -23,7 +23,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { VISIBLE_BRANDS } from '../constants';
-import { Brand, BrandDetail, ClarifyState, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
+import { Brand, BrandDetail, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from '../types';
+import { deviceShortcuts } from '../lib/deviceGroups';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import { DemoGuideSection } from './DemoGuideSection';
 import { FeedbackButtons, ReviewBadge } from './ResultTrust';
@@ -82,6 +83,11 @@ export function DetailView({
   imageError,
   onPickImages,
   onRemoveImage,
+  singleBrand = false,
+  isConnected = true,
+  onOpenDevice,
+  onQuickAccess,
+  onShowLibrary,
 }: {
   currentBrand: BrandDetail | undefined;
   activeTab: Brand;
@@ -112,7 +118,27 @@ export function DetailView({
   imageError: string | null;
   onPickImages: (files: File[]) => void;
   onRemoveImage: (index: number) => void;
+  /** Chỉ còn 1 hãng: đây là trang chủ — không nút quay lại/tab hãng, có chip thiết bị + lỗi thường gặp. */
+  singleBrand?: boolean;
+  isConnected?: boolean;
+  onOpenDevice?: (device: string) => void;
+  onQuickAccess?: (item: LibraryEntry) => void;
+  onShowLibrary?: () => void;
 }) {
+  const shortcuts = useMemo(() => (currentBrand ? deviceShortcuts(currentBrand) : []), [currentBrand]);
+  const commonErrors = useMemo<LibraryEntry[]>(
+    () =>
+      currentBrand
+        ? (currentBrand.library || []).slice(0, 3).map((item) => ({
+            ...item,
+            brandId: currentBrand.id,
+            brandName: currentBrand.name,
+            brandColor: currentBrand.accentColor,
+          }))
+        : [],
+    [currentBrand]
+  );
+
   const librarySuggestions = useMemo(
     () => findLibraryMatches(errorDescription, currentBrand?.library || [], 5),
     [errorDescription, currentBrand]
@@ -166,7 +192,20 @@ export function DetailView({
       exit={{ opacity: 0, x: -20 }}
       className="flex flex-col"
     >
-      {/* Tabs with Back Button */}
+      {singleBrand ? (
+        <div className="px-4 pt-4 flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold">Sổ tay kỹ thuật {currentBrand?.name}</h1>
+            <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Mô tả lỗi để tra cách xử lý</p>
+          </div>
+          {!isConnected && (
+            <div role="status" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border bg-red-500/10 border-red-500/20 shrink-0">
+              <div className="size-1.5 rounded-full bg-red-500" />
+              <span className="text-xs font-bold text-red-500">Mất kết nối</span>
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="flex items-center border-b border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-[#101922] sticky top-0 z-50">
         <button
           onClick={onBack}
@@ -193,6 +232,7 @@ export function DetailView({
           ))}
         </div>
       </div>
+      )}
 
       {/* Brand Detail Content */}
       <div className="p-4 relative">
@@ -200,10 +240,12 @@ export function DetailView({
           <div>
             <div className="space-y-8">
               <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles size={20} style={{ color: currentBrand?.accentColor }} />
-                  <h2 className="text-xl font-bold tracking-tight">Tra lỗi &amp; Hỏi AI</h2>
-                </div>
+                {!singleBrand && (
+                  <div className="flex items-center gap-2">
+                    <Sparkles size={20} style={{ color: currentBrand?.accentColor }} />
+                    <h2 className="text-xl font-bold tracking-tight">Tra lỗi &amp; Hỏi AI</h2>
+                  </div>
+                )}
                 <div className="bg-white dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 space-y-4 shadow-sm dark:shadow-inner">
                   <div className="space-y-3">
                     <textarea
@@ -281,12 +323,12 @@ export function DetailView({
                       ) : isAnalyzing ? (
                         <>
                           <Loader2 size={18} className="animate-spin" />
-                          Đang hỏi AI...
+                          Đang tra lỗi...
                         </>
                       ) : (
                         <>
                           <Sparkles size={18} />
-                          Hỏi AI
+                          Tra lỗi
                         </>
                       )}
                     </button>
@@ -377,6 +419,50 @@ export function DetailView({
                   </div>
                 </motion.div>
               ))}
+            </section>
+          )}
+
+          {singleBrand && shortcuts.length > 0 && (
+            <section className="space-y-3" aria-labelledby="theo-thiet-bi">
+              <h3 id="theo-thiet-bi" className="text-lg font-bold tracking-tight">Theo thiết bị</h3>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+                {shortcuts.map((s) => (
+                  <button
+                    key={s.device}
+                    onClick={() => onOpenDevice?.(s.device)}
+                    aria-label={`Mở thư viện ${s.device}, ${s.count} lỗi`}
+                    className="shrink-0 min-h-[44px] px-4 flex items-center gap-2 rounded-full border border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-slate-900/50 text-sm font-semibold text-[#1d1d1f] dark:text-slate-200 hover:border-blue-500/50 active:scale-[0.98] transition-all"
+                  >
+                    {s.label}
+                    <span className="text-xs font-bold text-[#6e6e73] dark:text-slate-500">{s.count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Ẩn khi đang gõ mô tả: lúc đó gợi ý "Có sẵn trong thư viện" đã thay chỗ. */}
+          {singleBrand && !errorDescription.trim() && commonErrors.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold tracking-tight">Lỗi thường gặp</h3>
+                <button onClick={onShowLibrary} className="min-h-[44px] px-2 -mr-2 text-sm font-bold text-blue-500 hover:underline">
+                  Xem tất cả
+                </button>
+              </div>
+              <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                {commonErrors.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onQuickAccess?.(item)}
+                    className="text-left min-h-[56px] bg-white dark:bg-slate-900/40 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 shadow-sm dark:shadow-none hover:border-blue-500/50 transition-all group"
+                  >
+                    <span className="text-[11px] font-bold text-[#6e6e73] dark:text-slate-400">{item.device}</span>
+                    <h4 className="mt-1 text-sm font-bold text-[#1d1d1f] dark:text-slate-200 line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.symptom}</h4>
+                    <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-1 line-clamp-2">{item.diagnosis}</p>
+                  </button>
+                ))}
+              </div>
             </section>
           )}
 
