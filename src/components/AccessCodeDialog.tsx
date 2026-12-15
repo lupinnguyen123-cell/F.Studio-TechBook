@@ -54,7 +54,7 @@ export function AccessCodeDialog({
           disabled={!canSave}
           className="w-full min-h-[44px] rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
         >
-          Lưu mã, rồi bấm Tra lỗi lại
+          Lưu mã, rồi bấm Hỏi AI lại
         </button>
       </div>
     </div>

@@ -17,7 +17,6 @@ import {
   Monitor,
   User,
   Library,
-  Search,
   ListChecks,
   Trash2,
 } from 'lucide-react';
@@ -63,7 +62,6 @@ export function DetailView({
   onBack,
   onSelectTab,
   onErrorDescriptionChange,
-  onAnalyze,
   onMatch,
   matchPanel,
   clarifyState,
@@ -98,7 +96,6 @@ export function DetailView({
   onBack: () => void;
   onSelectTab: (brandId: Brand) => void;
   onErrorDescriptionChange: (value: string) => void;
-  onAnalyze: () => void;
   onMatch: () => void;
   matchPanel: MatchPanelState | null;
   clarifyState: ClarifyState | null;
@@ -325,12 +322,12 @@ export function DetailView({
                       ) : isAnalyzing ? (
                         <>
                           <Loader2 size={18} className="animate-spin" />
-                          Đang tra lỗi...
+                          Đang hỏi AI...
                         </>
                       ) : (
                         <>
-                          <Search size={18} />
-                          Tra lỗi
+                          <TTStar size={18} className="shrink-0" />
+                          Hỏi AI
                         </>
                       )}
                     </button>
@@ -348,9 +345,7 @@ export function DetailView({
                   {matchPanel && (
                     <MatchResultPanel
                       panel={matchPanel}
-                      isAnalyzing={isAnalyzing}
                       onOpenItem={onUseLibrarySolution}
-                      onAnalyze={onAnalyze}
                     />
                   )}
 

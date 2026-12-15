@@ -146,7 +146,7 @@ export function validateAnalyzePayload(
   const escalate = clean(a.escalate, 1200);
   const doNot = clean(a.doNot, 1200);
   if (!steps.length || !escalate || !doNot) {
-    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Tra lỗi lại.' };
+    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Hỏi AI lại.' };
   }
   const sources = cleanList(a.sources, 200).filter((s) => {
     const ids = s.match(/lib-(?:a|an|g)\d+/g) || [];
