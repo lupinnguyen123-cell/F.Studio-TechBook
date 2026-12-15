@@ -16,8 +16,10 @@ import { fileStateStore, runMaintenance, setStateStore } from "./src/server/main
 import { buildStatusReport, runMaintenanceIfDue } from "./src/server/statusReport";
 
 // Chạy máy: số tiền AI đã tiêu trong tháng lưu ở file (không commit) để khởi động lại không mất.
-setBudgetStore(fileBudgetStore(".ai-budget.json"));
-setStateStore(fileStateStore(".maintenance.json"));
+// Để trong .data/ (vite.config.ts bỏ qua thư mục này): file đổi ở thư mục gốc làm Vite tải
+// lại cả trang mỗi lượt AI, mất kết quả vừa tra.
+setBudgetStore(fileBudgetStore(".data/ai-budget.json"));
+setStateStore(fileStateStore(".data/maintenance.json"));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

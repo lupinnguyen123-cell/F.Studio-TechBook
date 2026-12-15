@@ -9,7 +9,5 @@ coverage/
 .netlify/
 public/so-tay-ky-thuat.zip
 
-# Số tiền AI đã tiêu khi chạy máy (npm run dev)
-.ai-budget.json
-# Trạng thái tự bảo trì khi chạy máy
-.maintenance.json
+# Số tiền AI + trạng thái tự bảo trì khi chạy máy (npm run dev)
+.data/

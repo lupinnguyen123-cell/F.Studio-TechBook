@@ -151,8 +151,9 @@ export function MatchResultPanel({
   if (response.verdict === 'none' || !items.length) return null;
 
   const metaById = new Map(response.matches.map((m) => [m.id, m]));
-  // "Khớp cao" = nhánh 1: App đã tự mở nguyên văn mục số 1. Không khớp cao = chỉ là gợi ý,
-  // nhân viên đối chiếu hoặc chuyển sang nhánh 2 (hỏi AI).
+  // "Khớp cao" = nhánh 1: App đã tự mở nguyên văn mục số 1. Từ 15/12/2026 App chỉ hiện bảng
+  // này khi khớp cao (lib/matchDecision.ts) — khớp vừa/thấp tự chuyển sang hỏi AI, nên khối
+  // !topIsHigh bên dưới chỉ còn là lưới an toàn (ví dụ dữ liệu lịch sử cũ).
   const topIsHigh = metaById.get(items[0].id)?.confidence === 'high';
 
   return wrap(

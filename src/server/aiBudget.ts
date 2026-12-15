@@ -1,4 +1,5 @@
 import { promises as fs } from 'node:fs';
+import { dirname } from 'node:path';
 
 /** Trần chi tiêu AI mỗi tháng (USD) — Trung chốt 15/12/2026, tiền túi Trung trả.
  *  Đây là trần app TỰ ĐẾM từ số token Gemini báo về × bảng giá: có thể lệch vài cent so
@@ -82,6 +83,7 @@ export function fileBudgetStore(path: string): BudgetStore {
     async add(month, usd) {
       const all = await read();
       all[month] = (all[month] ?? 0) + usd;
+      await fs.mkdir(dirname(path), { recursive: true });
       await fs.writeFile(path, JSON.stringify(all, null, 2));
       return all[month];
     },

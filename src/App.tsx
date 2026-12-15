@@ -22,6 +22,7 @@ import { MAIN_SCROLL_CONTAINER_ID, getScrollTarget } from './lib/scrollContainer
 import { MAX_IMAGES, resizeImageToJpeg } from './lib/imageResize';
 import { IMAGE_LINE_PREFIX, mergeImageDescription, stripImageLine } from './lib/imageDescription';
 import { MATCH_CANDIDATE_LIMIT, filterLibrary, findLibraryMatches, normalize } from './lib/searchLibrary';
+import { decideMatchOutcome } from './lib/matchDecision';
 
 export default function App() {
   // Chế độ 1 hãng (SINGLE_BRAND_ID): luôn đứng ở trang tra lỗi của hãng đó, không có
@@ -273,10 +274,10 @@ export default function App() {
 
   /** Luồng 2 nhánh — THƯ VIỆN TRƯỚC, AI SAU.
    *  Nhánh 1: tìm trên máy → Gemini chỉ CHỌN id trong top ứng viên (không viết lại chữ).
-   *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt"). Khớp vừa/thấp → hiện gợi ý
-   *    kèm nút hỏi AI.
-   *  Nhánh 2: không có ứng viên / AI xác nhận không mục nào khớp → handleAnalyze (AI hỏi
-   *    lại khi thiếu bối cảnh, đủ rồi mới trả lời, không gắn nhãn).
+   *    Khớp cao → mở NGUYÊN VĂN mục đã duyệt (nhãn "Đã duyệt").
+   *  Nhánh 2: không có ứng viên / khớp vừa hoặc thấp / không mục nào khớp → tự gọi
+   *    handleAnalyze, không bắt nhân viên tự đối chiếu gợi ý (Trung chốt 15/12/2026).
+   *    AI hỏi lại khi thiếu bối cảnh, đủ rồi mới trả lời, không gắn nhãn.
    *  Mọi lỗi đều tự hạ về tìm kiếm thư viện chạy trên máy — app không bao giờ để trống. */
   const handleMatch = async (descOverride?: string) => {
     // descOverride: mô tả vừa ghép dòng ảnh — state chưa kịp cập nhật trong lần gọi này.
@@ -298,20 +299,16 @@ export default function App() {
     setIsAnalyzingMap((prev) => ({ ...prev, [bid]: true }));
     setMatchPanels((prev) => ({ ...prev, [bid]: null }));
 
-    const buildItems = (res: MatchResponse): KnowledgeItem[] =>
-      res.matches
-        .map((m) => library.find((item) => item.id === m.id))
-        .filter((item): item is KnowledgeItem => Boolean(item));
-
-    // AI đối chiếu xong mà thư viện không có mục khớp → chuyển ngay cho AI tự xử lý
-    // (/api/analyze), không bắt nhân viên bấm thêm bước nào.
-    const hasLibraryResult = (res: MatchResponse) => res.verdict !== 'none' && buildItems(res).length > 0;
+    // Chỉ khớp CAO mới mở mục thư viện; còn lại chuyển thẳng cho AI (/api/analyze).
+    const hasLibraryResult = (res: MatchResponse) => decideMatchOutcome(res, library).kind === 'library';
 
     // Nhánh 1: khớp cao → mở thẳng nguyên văn mục số 1 (không qua AI viết lại).
     const showLibrary = (res: MatchResponse) => {
-      const items = buildItems(res);
-      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response: res, items } }));
-      if (res.matches[0]?.confidence === 'high' && items[0]) handleUseLibrarySolution(items[0]);
+      const outcome = decideMatchOutcome(res, library);
+      if (outcome.kind !== 'library') return;
+      const response = { ...res, matches: res.matches.filter((m) => m.confidence === 'high') };
+      setMatchPanels((prev) => ({ ...prev, [bid]: { kind: 'ai', response, items: outcome.items } }));
+      handleUseLibrarySolution(outcome.item);
     };
 
     // Các mục Gemini đã đối chiếu (top ứng viên, cùng hàm/giới hạn với server) — nếu Gemini
