@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { TTStar } from './TTStar';
 import { VISIBLE_BRANDS } from '../constants';
+import { WARRANTY_TERMS } from '../lib/warrantyTerms';
 import { Brand, BrandDetail, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from '../types';
 import { deviceShortcuts } from '../lib/deviceGroups';
 import { findLibraryMatches } from '../lib/searchLibrary';
@@ -42,6 +43,8 @@ const IconMap: Record<string, any> = {
   Activity,
   Monitor,
   User,
+  AlertTriangle,
+  FileText,
 };
 
 // Ví dụ trong ô nhập mô tả lỗi cũng phải theo hãng đang xem — trước đây hardcode ví dụ
@@ -466,7 +469,8 @@ export function DetailView({
           {/* Quy trình cố định của hãng (kiểm tra ngoại quan, sao lưu…) giống nhau cho mọi
               ca nên thu gọn thành 1 dòng, chạm để mở — trước đây luôn bày 3 thẻ lớn cuối
               trang (Trung duyệt thu gọn 07/12/2026). */}
-          {currentBrand && currentBrand.processes.length > 0 && (
+          {/* Kèm T&C phiếu biên nhận bảo hành (dùng chung mọi hãng, Trung duyệt 15/12/2026). */}
+          {currentBrand && (
             <section className="rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
               <button
                 onClick={() => setIsProcessOpen((v) => !v)}
@@ -479,7 +483,7 @@ export function DetailView({
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-ink dark:text-slate-200">Nhắc khi nhận máy</h3>
                   <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5 line-clamp-1">
-                    {currentBrand.processes.map((p) => p.title).join(', ')}
+                    {[...currentBrand.processes.map((p) => p.title), 'Điều khoản phiếu biên nhận bảo hành'].join(', ')}
                   </p>
                 </div>
                 <ChevronDown
@@ -488,7 +492,8 @@ export function DetailView({
                 />
               </button>
               {isProcessOpen && (
-                <ul className="divide-y divide-gray-300 dark:divide-slate-800 border-t border-gray-300 dark:border-slate-800">
+                <div className="border-t border-gray-300 dark:border-slate-800">
+                <ul className="divide-y divide-gray-300 dark:divide-slate-800">
                   {currentBrand.processes.map((process) => {
                     const Icon = IconMap[process.icon] || FileText;
                     return (
@@ -502,6 +507,25 @@ export function DetailView({
                     );
                   })}
                 </ul>
+                <div className="border-t border-gray-300 dark:border-slate-800 bg-gray-50 dark:bg-slate-900/70 px-4 py-3">
+                  <h4 className="text-sm font-bold text-ink dark:text-slate-200">Điều khoản phiếu biên nhận bảo hành</h4>
+                  <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5">Khách ký xác nhận các ý này khi gửi máy. Nói trước với khách trước khi lập phiếu.</p>
+                </div>
+                <ul className="divide-y divide-gray-300 dark:divide-slate-800 border-t border-gray-300 dark:border-slate-800">
+                  {WARRANTY_TERMS.map((term) => {
+                    const Icon = IconMap[term.icon] || FileText;
+                    return (
+                      <li key={term.id} className="flex items-start gap-3 p-4">
+                        <Icon size={20} className="shrink-0 mt-0.5" style={{ color: currentBrand.accentColor }} />
+                        <div className="flex-1">
+                          <h4 className="text-sm font-bold text-ink dark:text-slate-200">{term.title}</h4>
+                          <p className="text-sm text-gray-700 dark:text-slate-400 mt-1 leading-relaxed">{term.description}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                </div>
               )}
             </section>
           )}

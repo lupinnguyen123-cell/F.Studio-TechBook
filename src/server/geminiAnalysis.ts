@@ -6,6 +6,7 @@ import { parseImageInputs } from './imageInput';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import type { KnowledgeItem } from '../types';
 import { buildSopSolution } from '../lib/solutionText';
+import { WARRANTY_AI_RULES } from '../lib/warrantyTerms';
 
 // Model + cơ chế chuyển model dự phòng khi quá tải: xem geminiClient.ts.
 export { GEMINI_MODEL };
@@ -28,13 +29,14 @@ export type AnalyzeData =
 export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 // Quy tắc đã chốt của F.Studio — AI không được làm trái, không được viết khác đi.
-const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ nguyên ý, không viết khác đi):
+export const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ nguyên ý, không viết khác đi):
 - Tổng đài Apple: 18001127.
 - Cập nhật iOS: giữ tối thiểu 30% dung lượng trống, dưới 25GB trống thường cập nhật lỗi.
 - Không ép kính riêng tại shop.
 - Không hứa khôi phục dữ liệu 100%.
 - Chạy Phone Doctor Biz trước khi lập phiếu bảo hành.
-- Câu chuẩn khi gửi bảo hành: "đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý."`;
+- Câu chuẩn khi gửi bảo hành: "đề xuất khách nhận bảo hành; thiết bị sẽ được gửi về Trung tâm bảo hành (TTBH) để kiểm tra và có phương án xử lý."
+${WARRANTY_AI_RULES}`;
 
 function buildSystemInstruction(brandName: string, references: string, mustAnswer: boolean): string {
   return `Bạn là chuyên gia kỹ thuật ${brandName} hỗ trợ nhân viên cửa hàng F.Studio. Nhân viên đã xem thư viện đã duyệt của shop nhưng vẫn cần bạn hỗ trợ: thư viện có thể chưa có mục đúng ca này, hoặc có mục gần giống nhưng hướng dẫn chưa đủ rõ/đủ thuyết phục. Nếu một mục trong TƯ LIỆU THAM KHẢO đúng ca này, dựa vào nó, giải thích rõ hơn và bổ sung chỗ còn thiếu, không mâu thuẫn với nó trừ khi mô tả của nhân viên cho thấy ca khác.
