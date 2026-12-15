@@ -28,11 +28,12 @@ export const HEDGE_DELAY_MS = 4_000;
 export const RETRY_DELAY_MS = 1_000;
 const MIN_RETRY_WINDOW_MS = 3_000;
 // Hạn chót cả lượt: hết giờ thì hủy mọi lượt gọi và báo quá tải (503 tiếng Việt).
-//  - Chạy máy (server.ts): 23 giây, chừa 2 giây trước khi app tự ngắt ở giây 25.
-//  - Netlify gói miễn phí cắt cứng mỗi lượt ở 10 giây (kiểm tra 15/12/2026, không nâng được
-//    nếu không lên gói trả phí) → 9,5 giây, đặt trong useNetlifyStores().
+// 23 giây, chừa 2 giây trước khi app tự ngắt ở giây 25. Netlify (gói Personal, Trung đăng ký
+// 15/12/2026): tài liệu docs.netlify.com/build/functions/configuration ghi giới hạn mỗi lượt
+// 60 giây, không đổi được → dùng chung 23 giây. Nếu sau này về gói có giới hạn thấp hơn, đặt
+// NETLIFY_DEADLINE_MS thấp hơn giới hạn đó (useNetlifyStores() áp dụng).
 export const DEADLINE_MS = 23_000;
-export const NETLIFY_DEADLINE_MS = 9_500;
+export const NETLIFY_DEADLINE_MS = 23_000;
 let aiDeadlineMs = DEADLINE_MS;
 export function setAiDeadlineMs(ms: number): void {
   aiDeadlineMs = ms;

@@ -209,10 +209,13 @@ test('hạn chót ngắn (Netlify) vẫn thử lại nhanh khi 2 model báo quá
   assert.ok(f.calls.every((c) => c.timeoutMs >= 10_000));
 });
 
-test('hạn chót mặc định: 23 giây khi chạy máy, đặt lại được cho Netlify', async () => {
+test('hạn chót mặc định 23 giây, đặt lại được theo gói Netlify', async () => {
   const { getAiDeadlineMs, setAiDeadlineMs, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
   assert.equal(getAiDeadlineMs(), 23_000);
   setAiDeadlineMs(NETLIFY_DEADLINE_MS);
-  assert.ok(getAiDeadlineMs() < 10_000);
+  // Netlify gói Personal: 60 giây/lượt; app tự ngắt ở giây 25 → hạn chót phải dưới 25 giây.
+  assert.ok(getAiDeadlineMs() <= 23_000);
+  setAiDeadlineMs(9_500);
+  assert.equal(getAiDeadlineMs(), 9_500);
   setAiDeadlineMs(23_000);
 });

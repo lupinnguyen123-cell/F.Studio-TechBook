@@ -9,6 +9,6 @@ export function useNetlifyStores(): void {
   setBudgetStore(netlifyBlobsBudgetStore());
   setStateStore(netlifyBlobsStateStore());
   setAnswerCache(netlifyBlobsAnswerCache());
-  // Netlify gói miễn phí cắt mỗi lượt ở 10 giây: AI phải xong (hoặc báo lỗi gọn) trước đó.
+  // Hạn chót AI phải thấp hơn giới hạn mỗi lượt của gói Netlify (xem geminiClient.ts).
   setAiDeadlineMs(NETLIFY_DEADLINE_MS);
 }
