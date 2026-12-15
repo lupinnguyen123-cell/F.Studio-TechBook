@@ -279,38 +279,6 @@ export function DetailView({
                     {imageError && <p className="text-xs text-red-500">{imageError}</p>}
                   </div>
 
-                  {/* opacity-only, không animate height: 'auto' — animation đó cần JS đo
-                      kích thước qua requestAnimationFrame, nếu bị trì hoãn (tab nền, máy
-                      yếu) phần tử kẹt ở height:0 = ẩn hoàn toàn dù điều kiện render đã
-                      đúng. Từng gặp đúng lỗi này khi test — sửa luôn tại đây. */}
-                  {librarySuggestions.length > 0 && matchPanel === null && (
-                      <motion.div
-                        ref={suggestionsRef}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="space-y-2"
-                      >
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                          <Library size={12} />
-                          Có sẵn trong thư viện
-                        </div>
-                        {librarySuggestions.map((item) => (
-                          <button
-                            key={item.id}
-                            onClick={() => onUseLibrarySolution(item)}
-                            className="w-full min-h-[48px] text-left p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 transition-all group"
-                          >
-                            <div className="flex items-center gap-2">
-                              <Library size={16} className="text-emerald-500 shrink-0" />
-                              <span className="text-sm font-bold text-ink dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
-                                {item.symptom}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </motion.div>
-                  )}
-
                   <div className="flex gap-3">
                     <button
                       onClick={onMatch}
@@ -355,6 +323,41 @@ export function DetailView({
                   {clarifyState && (
                     <ClarifyPanel state={clarifyState} isAnalyzing={isAnalyzing} onSubmit={onSubmitClarify} />
                   )}
+
+                  {/* Đặt DƯỚI nút Hỏi AI (Trung chốt 15/12/2026): trên điện thoại 5 gợi ý từng đẩy
+                      nút Hỏi AI khỏi màn hình. Cũng dưới ô AI hỏi lại để ô trả lời không bị đẩy xuống. Cuộn tới chỉ dòng tiêu đề (không cả khối) để ô nhập
+                      và nút vẫn trong tầm nhìn khi đang gõ.
+                      opacity-only, không animate height: 'auto' — animation đó cần JS đo
+                      kích thước qua requestAnimationFrame, nếu bị trì hoãn (tab nền, máy
+                      yếu) phần tử kẹt ở height:0 = ẩn hoàn toàn dù điều kiện render đã
+                      đúng. Từng gặp đúng lỗi này khi test — sửa luôn tại đây. */}
+                  {librarySuggestions.length > 0 && matchPanel === null && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="space-y-2"
+                      >
+                        <div ref={suggestionsRef} className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          <Library size={12} />
+                          Có sẵn trong thư viện
+                        </div>
+                        {librarySuggestions.map((item) => (
+                          <button
+                            key={item.id}
+                            onClick={() => onUseLibrarySolution(item)}
+                            className="w-full min-h-[48px] text-left p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 transition-all group"
+                          >
+                            <div className="flex items-center gap-2">
+                              <Library size={16} className="text-emerald-500 shrink-0" />
+                              <span className="text-sm font-bold text-ink dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
+                                {item.symptom}
+                              </span>
+                            </div>
+                          </button>
+                        ))}
+                      </motion.div>
+                  )}
+
 
                   {/* Nội dung kết quả đầy đủ nay hiển thị trong modal (không phải inline
                       như trước) — chỗ này chỉ còn 1 thẻ tóm tắt để mở lại modal sau khi
