@@ -195,16 +195,21 @@ export function DetailView({
     >
       {singleBrand ? (
         <div className="px-4 pt-4 flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold">Sổ tay kỹ thuật {currentBrand?.name}</h1>
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-xl max-[359px]:text-lg sm:text-2xl font-bold">Sổ tay kỹ thuật {currentBrand?.name}</h1>
             <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Mô tả lỗi để tra cách xử lý</p>
           </div>
-          {!isConnected && (
-            <div role="status" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border bg-red-500/10 border-red-500/20 shrink-0">
-              <div className="size-1.5 rounded-full bg-red-500" />
-              <span className="text-xs font-bold text-red-500">Mất kết nối</span>
-            </div>
-          )}
+          <div className="flex flex-col items-end gap-2 shrink-0 pt-1.5 sm:pt-2">
+            {/* Logo F.Studio: bản chữ đen cho nền sáng, bản chữ trắng cho chế độ tối (giữ màu FPT). */}
+            <img src="/brand/fstudio-logo.png" alt="F.Studio by FPT" width={720} height={130} className="h-5 max-[359px]:h-4 sm:h-6 w-auto select-none dark:hidden" draggable={false} />
+            <img src="/brand/fstudio-logo-dark.png" alt="F.Studio by FPT" width={720} height={130} className="h-5 max-[359px]:h-4 sm:h-6 w-auto select-none hidden dark:block" draggable={false} />
+            {!isConnected && (
+              <div role="status" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border bg-red-500/10 border-red-500/20">
+                <div className="size-1.5 rounded-full bg-red-500" />
+                <span className="text-xs font-bold text-red-500">Mất kết nối</span>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
       <div className="flex items-center border-b border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-[#101922] sticky top-0 z-50">
