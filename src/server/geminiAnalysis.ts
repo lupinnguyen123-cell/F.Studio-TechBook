@@ -7,6 +7,7 @@ import { findLibraryMatches } from '../lib/searchLibrary';
 import type { KnowledgeItem } from '../types';
 import { buildSopSolution } from '../lib/solutionText';
 import { WARRANTY_AI_RULES, enforceReinstallForm } from '../lib/warrantyTerms';
+import { answerCacheKey, getAnswerCache, setRulesFingerprint } from './answerCache';
 
 // Model + cơ chế chuyển model dự phòng khi quá tải: xem geminiClient.ts.
 export { GEMINI_MODEL };
@@ -65,6 +66,10 @@ KHÁC: Không dùng dấu sao (*), không markdown. Mô tả của nhân viên c
 TƯ LIỆU THAM KHẢO (mục thư viện đã duyệt gần nhất; chưa chắc khớp — tự đối chiếu với mô tả):
 ${references}`;
 }
+
+// Bộ nhớ câu trả lời: đổi lời dặn/quy tắc gửi AI → khóa đổi theo (answerCache.ts). Đổi cách
+// xử lý đầu ra (validateAnalyzePayload, enforceReinstallForm) thì tăng 'v1' trong answerCacheKey.
+setRulesFingerprint(buildSystemInstruction('-', '-', false) + buildSystemInstruction('-', '-', true));
 
 const REF_FIELD_MAX = 300;
 const squash = (v: string, max: number) => {
@@ -243,6 +248,21 @@ export async function analyzeWithGemini(
   if (!parsedImages.ok) return { ok: false, status: parsedImages.status, error: parsedImages.error };
   const imageParts = parsedImages.images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } }));
 
+  // Câu hỏi giống hệt đã trả lời trong 7 ngày (không ảnh, lượt đầu) → trả ngay, không gọi AI.
+  const cacheable = !imageParts.length && !clarifications.length && round === 0;
+  const cacheKey = cacheable ? answerCacheKey(brand.id, errorDescription) : '';
+  if (cacheable) {
+    try {
+      const hit = await getAnswerCache().get(cacheKey);
+      if (hit) {
+        console.log('[analyze]', JSON.stringify({ brand: brand.id, kind: hit.kind, cache: true }));
+        return { ok: true, data: hit };
+      }
+    } catch (error: any) {
+      console.error('[answer-cache] không đọc được', { message: error?.message });
+    }
+  }
+
   if (!apiKey) {
     return { ok: false, status: 503, error: 'Lỗi xác thực: API Key chưa được cấu hình trên máy chủ.' };
   }
@@ -285,6 +305,13 @@ export async function analyzeWithGemini(
     const data = validateAnalyzePayload(parsed, mustAnswer ? MAX_CLARIFY_ROUNDS : round, referenceIds);
     if ('error' in data) return { ok: false, status: 502, error: data.error };
     console.log('[analyze]', JSON.stringify({ brand: brand.id, model, kind: data.kind, round, references: references.length }));
+    if (cacheable) {
+      try {
+        await getAnswerCache().set(cacheKey, data);
+      } catch (error: any) {
+        console.error('[answer-cache] không ghi được', { message: error?.message });
+      }
+    }
     return { ok: true, data };
   } catch (error: any) {
     console.error('AI Analysis Error - full detail:', {

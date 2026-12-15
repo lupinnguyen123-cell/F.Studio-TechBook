@@ -12,11 +12,16 @@ const CODES = 'shop-q1-abc123, shop-hn-xyz789';
 const req = (ip: string, now: number, accessCode: string | null = 'shop-q1-abc123', allowedCodes: string | undefined = CODES) =>
   guardApiRequest({ route: 'describe', method: 'POST', contentType: 'application/json', ip, now, accessCode, allowedCodes });
 
-test('describe limit is 5/min per IP', () => {
+// Nâng 15/12/2026 (Trung duyệt Gói 1): cả shop đi chung 1 IP, mỗi lần AI hỏi lại cũng tính 1 lượt.
+test('giới hạn mỗi IP: hỏi AI 15/phút, đọc ảnh 10/phút', () => {
+  assert.equal(RATE_LIMIT_PER_MINUTE.analyze, 15);
+  assert.equal(RATE_LIMIT_PER_MINUTE.describe, 10);
+});
+
+test('describe limit is 10/min per IP', () => {
   resetRateLimitForTests();
-  assert.equal(RATE_LIMIT_PER_MINUTE.describe, 5);
   const now = 1_000_000;
-  for (let i = 0; i < 5; i++) assert.equal(req('1.1.1.1', now + i), null);
+  for (let i = 0; i < 10; i++) assert.equal(req('1.1.1.1', now + i), null);
   const blocked = req('1.1.1.1', now + 10);
   assert.equal(blocked?.status, 429);
   assert.ok(typeof blocked?.retryAfterSec === 'number' && blocked.retryAfterSec > 0);
@@ -38,8 +43,8 @@ test('khóa: có đặt SHOP_ACCESS_CODES nhưng không mã nào hợp lệ → 
 
 test('vẫn giới hạn số lượt mỗi phút khi AI mở', () => {
   resetRateLimitForTests();
-  for (let i = 0; i < 5; i++) assert.equal(req('9.9.9.9', i, null, ''), null);
-  assert.equal(req('9.9.9.9', 10, null, '')?.status, 429);
+  for (let i = 0; i < RATE_LIMIT_PER_MINUTE.describe; i++) assert.equal(req('9.9.9.9', i, null, ''), null);
+  assert.equal(req("9.9.9.9", 20, null, '')?.status, 429);
 });
 
 test('khóa: thiếu mã / sai mã → 401 kèm code ACCESS_CODE; đúng mã (bất kỳ shop) → qua', () => {

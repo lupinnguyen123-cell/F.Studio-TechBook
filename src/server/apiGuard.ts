@@ -22,11 +22,13 @@ export type ApiRoute = 'match' | 'analyze' | 'describe';
 const WINDOW_MS = 60_000;
 
 // Một shop thường đi chung 1 IP (nhiều nhân viên sau cùng router) — đặt đủ rộng cho
-// giờ cao điểm 1 shop nhưng chặn được vòng lặp gọi liên tục.
+// giờ cao điểm 1 shop nhưng chặn được vòng lặp gọi liên tục. Nâng 15/12/2026 (5 → 15 hỏi AI,
+// 5 → 10 đọc ảnh): mỗi lần AI hỏi lại cũng tính 1 lượt, 5/phút cả shop bị chặn giờ đông khách.
+// Trần chi tiêu $20/tháng (aiBudget.ts) vẫn giữ.
 export const RATE_LIMIT_PER_MINUTE: Record<ApiRoute, number> = {
   match: 10,
-  analyze: 5,
-  describe: 5,
+  analyze: 15,
+  describe: 10,
 };
 
 const MAX_TRACKED_KEYS = 5000;

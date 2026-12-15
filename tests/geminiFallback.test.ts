@@ -179,8 +179,40 @@ test('thử lại vẫn quá tải → báo lỗi, chỉ thử lại đúng 1 l�
   assert.equal(f.calls.length, 3);
 });
 
-test('không còn đủ ≥ 10 giây trước hạn chót → không thử lại', async () => {
+test('không còn đủ thời gian trước hạn chót → không thử lại', async () => {
   const f = fake({ [GEMINI_MODEL]: { ms: 5, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded } });
-  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 5_000 })));
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 2_000 })));
   assert.equal(f.calls.length, 2);
+});
+
+// Netlify gói miễn phí cắt mỗi lượt ở 10 giây (15/12/2026): máy chủ tự dừng trước hạn chót,
+// trả lỗi quá tải gọn gàng (503 tiếng Việt) thay vì bị Netlify cắt ngang.
+test('quá hạn chót → hủy mọi lượt gọi, báo quá tải', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5_000 }, [GEMINI_FALLBACK_MODEL]: { ms: 5_000 } });
+  const t0 = Date.now();
+  await assert.rejects(
+    generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 150 })),
+    (e: any) => isOverloadError(e) && mapGeminiError(e).status === 503
+  );
+  assert.ok(Date.now() - t0 < 1_000);
+  assert.ok(f.calls.every((c) => c.signal?.aborted));
+});
+
+test('hạn chót ngắn (Netlify) vẫn thử lại nhanh khi 2 model báo quá tải ngay', async () => {
+  const f = fake({
+    [GEMINI_MODEL]: { ms: 5, error: overloaded },
+    [GEMINI_FALLBACK_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+  });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 9_500 }));
+  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  // Gemini báo 400 nếu hạn dưới 10 giây → luôn gửi ≥ 10 giây, máy chủ tự hủy theo hạn chót.
+  assert.ok(f.calls.every((c) => c.timeoutMs >= 10_000));
+});
+
+test('hạn chót mặc định: 23 giây khi chạy máy, đặt lại được cho Netlify', async () => {
+  const { getAiDeadlineMs, setAiDeadlineMs, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
+  assert.equal(getAiDeadlineMs(), 23_000);
+  setAiDeadlineMs(NETLIFY_DEADLINE_MS);
+  assert.ok(getAiDeadlineMs() < 10_000);
+  setAiDeadlineMs(23_000);
 });

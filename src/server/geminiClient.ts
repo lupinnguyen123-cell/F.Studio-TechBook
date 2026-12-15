@@ -24,9 +24,24 @@ export const FALLBACK_TIMEOUT_MS = 19_000;
 // tiền cả 2 model.
 export const HEDGE_DELAY_MS = 4_000;
 // Thử lại 1 lần khi cả 2 model báo quá tải (Google trả 503 chập chờn, đo 15/12/2026: 1/4
-// lượt; lượt sau thường được ngay) — chỉ khi còn ≥ 10 giây trước hạn chót 23 giây.
+// lượt; lượt sau thường được ngay) — chỉ khi còn ≥ MIN_RETRY_WINDOW_MS trước hạn chót.
 export const RETRY_DELAY_MS = 1_000;
+const MIN_RETRY_WINDOW_MS = 3_000;
+// Hạn chót cả lượt: hết giờ thì hủy mọi lượt gọi và báo quá tải (503 tiếng Việt).
+//  - Chạy máy (server.ts): 23 giây, chừa 2 giây trước khi app tự ngắt ở giây 25.
+//  - Netlify gói miễn phí cắt cứng mỗi lượt ở 10 giây (kiểm tra 15/12/2026, không nâng được
+//    nếu không lên gói trả phí) → 9,5 giây, đặt trong useNetlifyStores().
 export const DEADLINE_MS = 23_000;
+export const NETLIFY_DEADLINE_MS = 9_500;
+let aiDeadlineMs = DEADLINE_MS;
+export function setAiDeadlineMs(ms: number): void {
+  aiDeadlineMs = ms;
+}
+export function getAiDeadlineMs(): number {
+  return aiDeadlineMs;
+}
+// Gemini trả 400 nếu hạn gửi kèm dưới 10 giây → luôn gửi ≥ 10 giây; hạn thật do máy chủ
+// tự hủy theo hạn chót.
 const MIN_CALL_MS = 10_000;
 
 export type GenerateRequest = Omit<GenerateContentParameters, 'model'>;
@@ -78,7 +93,8 @@ export async function generateWithFallback(
 
   const startedAt = Date.now();
   const retryDelay = options.retryDelayMs ?? RETRY_DELAY_MS;
-  const deadline = options.deadlineMs ?? DEADLINE_MS;
+  const deadline = options.deadlineMs ?? aiDeadlineMs;
+  const left = () => deadline - (Date.now() - startedAt);
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -90,6 +106,7 @@ export async function generateWithFallback(
     const finish = (fn: () => void, keep?: string) => {
       settled = true;
       clearTimeout(timer);
+      clearTimeout(deadlineTimer);
       for (const [model, ac] of controllers) if (model !== keep) ac.abort();
       fn();
     };
@@ -107,7 +124,13 @@ export async function generateWithFallback(
       // Promise.resolve().then: hàm gọi model có ném lỗi ngay (không qua Promise) cũng đi vào
       // nhánh lỗi bên dưới, không treo và không thành lỗi không ai bắt.
       Promise.resolve()
-        .then(() => generate(model, { ...request, config: { ...request.config, abortSignal: ac.signal } }, timeoutMs))
+        .then(() =>
+          generate(
+            model,
+            { ...request, config: { ...request.config, abortSignal: ac.signal } },
+            Math.max(MIN_CALL_MS, Math.min(timeoutMs, left()))
+          )
+        )
         .then(
         async (response) => {
           pending--;
@@ -118,6 +141,7 @@ export async function generateWithFallback(
           if (won) {
             settled = true;
             clearTimeout(timer);
+            clearTimeout(deadlineTimer);
             for (const [other, otherAc] of controllers) if (other !== model) otherAc.abort();
           }
           try {
@@ -136,8 +160,8 @@ export async function generateWithFallback(
             return startFallback();
           }
           if (pending > 0) return;
-          const remaining = deadline - (Date.now() - startedAt) - retryDelay;
-          if (!retried && isOverloadError(error) && remaining >= MIN_CALL_MS) {
+          const remaining = left() - retryDelay;
+          if (!retried && isOverloadError(error) && remaining >= MIN_RETRY_WINDOW_MS) {
             retried = true;
             console.warn('[gemini] cả 2 model quá tải, thử lại 1 lần', { status: error?.status ?? error?.code });
             setTimeout(() => {
@@ -154,6 +178,11 @@ export async function generateWithFallback(
       if (!settled) console.warn('[gemini] model chính chậm, gọi chồng model dự phòng');
       startFallback();
     }, options.hedgeDelayMs ?? HEDGE_DELAY_MS);
+    const deadlineTimer = setTimeout(() => {
+      if (settled) return;
+      console.warn('[gemini] hết hạn chót cả lượt, dừng', { deadlineMs: deadline });
+      finish(() => reject(Object.assign(new Error('DEADLINE_EXCEEDED: AI trả lời quá lâu'), { status: 504 })));
+    }, deadline);
     run(firstModel, PRIMARY_TIMEOUT_MS);
   });
 }
