@@ -67,18 +67,23 @@ test('buildSopSolution không kèm nguồn vẫn đọc được bằng parseSop
   assert.deepEqual(extractSources(s), []);
 });
 
-test('analyze tra thư viện trước: khớp chắc → trả id mục, không gọi AI (key rỗng vẫn trả)', async () => {
+test('analyze luôn hỏi AI (15/12/2026): mô tả khớp chắc mục thư viện vẫn không trả mục thư viện', async () => {
   const { analyzeWithGemini } = await import('../src/server/geminiAnalysis');
   const r = await analyzeWithGemini('', { brandId: 'Apple', errorDescription: 'iphone báo sos mất sóng' });
-  assert.ok(r.ok && r.data.kind === 'library');
-  assert.equal(r.data.libraryId, 'lib-a24');
+  // Đi vào nhánh AI; key rỗng nên báo chưa cấu hình.
+  assert.ok(!r.ok && r.status === 503);
 });
 
-test('analyze: mục đã được đối chiếu và loại (libraryChecked) thì không trả lại', async () => {
-  const { analyzeWithGemini } = await import('../src/server/geminiAnalysis');
-  const r = await analyzeWithGemini('', { brandId: 'Apple', errorDescription: 'iphone báo sos mất sóng', libraryChecked: ['lib-a24'] });
-  // Không còn mục khớp chắc → sang nhánh AI; key rỗng nên báo chưa cấu hình.
-  assert.ok(!r.ok && r.status === 503);
+test('tư liệu cho AI có chẩn đoán + cách xử lý của mục thư viện, mục dài bị cắt', async () => {
+  const { buildReferenceText } = await import('../src/server/geminiAnalysis');
+  const { BRANDS } = await import('../src/constants');
+  const item = (BRANDS[0].library ?? []).find((i) => i.id === 'lib-a24')!;
+  const text = buildReferenceText([item]);
+  assert.ok(text.includes('lib-a24'));
+  assert.ok(text.includes(item.diagnosis.slice(0, 20).replace(/\s+/g, ' ').trim().slice(0, 10)));
+  const long = buildReferenceText([{ ...item, diagnosis: 'x'.repeat(5000), solution: 'y'.repeat(5000) }]);
+  assert.ok(long.length < 1000, String(long.length));
+  assert.equal(buildReferenceText([]), '(không có)');
 });
 
 test('analyze: câu mơ hồ không bị ép vào mục thư viện', async () => {
