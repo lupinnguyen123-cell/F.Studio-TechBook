@@ -38,7 +38,7 @@ export function ScrollToTopButton() {
         onClick={() => getScrollTarget()?.scrollTo({ top: 0, behavior: 'smooth' })}
         title="Về đầu trang"
         aria-label="Về đầu trang"
-        className="pointer-events-auto size-11 rounded-full flex items-center justify-center shadow-lg border border-[#d2d2d7] dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md text-[#1d1d1f] dark:text-slate-200 hover:bg-[#f5f5f7] dark:hover:bg-slate-700 active:scale-95 transition-all"
+        className="pointer-events-auto size-11 rounded-full flex items-center justify-center border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:scale-95 transition-all"
       >
         <ArrowUp size={20} />
       </button>

@@ -11,6 +11,13 @@ import { IMAGE_TOO_LARGE_MESSAGE } from "./src/server/imageInput";
 import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
 import { ACCESS_CODE_HEADER, guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
+import { fileBudgetStore, setBudgetStore } from "./src/server/aiBudget";
+import { fileStateStore, runMaintenance, setStateStore } from "./src/server/maintenance";
+import { buildStatusReport, runMaintenanceIfDue } from "./src/server/statusReport";
+
+// Chạy máy: số tiền AI đã tiêu trong tháng lưu ở file (không commit) để khởi động lại không mất.
+setBudgetStore(fileBudgetStore(".ai-budget.json"));
+setStateStore(fileStateStore(".maintenance.json"));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,6 +81,33 @@ async function startServer() {
     // Không trả thông tin nào về mã truy cập ở đây — /api/health để công khai.
   });
 
+  // Trang /tinh-trang — giống netlify/functions/status.mts.
+  // Express 4 không tự bắt lỗi của hàm async — thiếu try/catch thì lỗi ghi file làm sập máy chủ.
+  app.get("/api/status", async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store").json(await buildStatusReport());
+    } catch (error: any) {
+      console.error("[status]", error?.message);
+      res.status(500).json({ error: "Không đọc được tình trạng lúc này." });
+    }
+  });
+  app.post("/api/status", async (req, res) => {
+    if (!geminiApiKey) return res.status(503).json({ error: "Máy chủ chưa cấu hình GEMINI_API_KEY." });
+    try {
+      res.json(await runMaintenanceIfDue({ apiKey: geminiApiKey }));
+    } catch (error: any) {
+      console.error("[status]", error?.message);
+      res.status(500).json({ error: "Không chạy được kiểm tra lúc này." });
+    }
+  });
+
+  // Tự bảo trì chạy ngầm mỗi giờ (Netlify dùng hàm chạy theo lịch netlify/functions/maintenance.mts).
+  if (geminiApiKey) {
+    const tick = () =>
+      runMaintenance({ apiKey: geminiApiKey }).catch((error) => console.error("[maintenance]", error?.message));
+    setInterval(tick, 60 * 60_000).unref();
+  }
+
   // Cùng lớp chặn với Netlify Functions (production) — xem src/server/apiGuard.ts.
   // Thứ tự giống production: chặn (method/Content-Type/rate limit) → đọc JSON → gọi AI.
   const apiGuard = (route: ApiRoute): express.RequestHandler => (req, res, next) => {
@@ -114,7 +148,7 @@ async function startServer() {
     const result = await analyzeWithGemini(geminiApiKey, req.body ?? {});
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json(result.data);
   });
@@ -124,7 +158,7 @@ async function startServer() {
     const result = await describeImageWithGemini(geminiApiKey, brandId, images, note, image);
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json({ description: result.description });
   });
@@ -134,7 +168,7 @@ async function startServer() {
     const result = await matchWithGemini(geminiApiKey, brandId, errorDescription);
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json(result.data);
   });

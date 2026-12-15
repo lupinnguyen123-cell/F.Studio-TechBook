@@ -4,3 +4,9 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Trang tình trạng tự bảo trì (không có nút trên menu) — app 1 trang nên trả index.html.
+[[redirects]]
+  from = "/tinh-trang"
+  to = "/index.html"
+  status = 200

@@ -6,7 +6,6 @@ import {
   ChevronDown,
   FileText,
   ShieldCheck,
-  Sparkles,
   Loader2,
   RotateCcw,
   X,
@@ -18,12 +17,14 @@ import {
   Monitor,
   User,
   Library,
-  Zap,
+  Search,
   ListChecks,
   Trash2,
 } from 'lucide-react';
+import { TTStar } from './TTStar';
 import { VISIBLE_BRANDS } from '../constants';
-import { Brand, BrandDetail, ClarifyState, KnowledgeItem, MatchPanelState, ResultSource } from '../types';
+import { Brand, BrandDetail, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from '../types';
+import { deviceShortcuts } from '../lib/deviceGroups';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import { DemoGuideSection } from './DemoGuideSection';
 import { FeedbackButtons, ReviewBadge } from './ResultTrust';
@@ -82,6 +83,11 @@ export function DetailView({
   imageError,
   onPickImages,
   onRemoveImage,
+  singleBrand = false,
+  isConnected = true,
+  onOpenDevice,
+  onQuickAccess,
+  onShowLibrary,
 }: {
   currentBrand: BrandDetail | undefined;
   activeTab: Brand;
@@ -112,7 +118,27 @@ export function DetailView({
   imageError: string | null;
   onPickImages: (files: File[]) => void;
   onRemoveImage: (index: number) => void;
+  /** Chỉ còn 1 hãng: đây là trang chủ — không nút quay lại/tab hãng, có chip thiết bị + lỗi thường gặp. */
+  singleBrand?: boolean;
+  isConnected?: boolean;
+  onOpenDevice?: (device: string) => void;
+  onQuickAccess?: (item: LibraryEntry) => void;
+  onShowLibrary?: () => void;
 }) {
+  const shortcuts = useMemo(() => (currentBrand ? deviceShortcuts(currentBrand) : []), [currentBrand]);
+  const commonErrors = useMemo<LibraryEntry[]>(
+    () =>
+      currentBrand
+        ? (currentBrand.library || []).slice(0, 3).map((item) => ({
+            ...item,
+            brandId: currentBrand.id,
+            brandName: currentBrand.name,
+            brandColor: currentBrand.accentColor,
+          }))
+        : [],
+    [currentBrand]
+  );
+
   const librarySuggestions = useMemo(
     () => findLibraryMatches(errorDescription, currentBrand?.library || [], 5),
     [errorDescription, currentBrand]
@@ -154,24 +180,43 @@ export function DetailView({
   }, [librarySuggestions.length]);
 
   const isLibraryResult = resultSource === 'library';
-  const resultAccent = isLibraryResult ? '#10b981' : '#8b5cf6';
-  const ResultIcon = isLibraryResult ? Library : Sparkles;
+  const resultAccent = isLibraryResult ? '#0E9F6E' : '#2B4BF2';
+  const ResultIcon = isLibraryResult ? Library : TTStar;
   const resultTitle = isLibraryResult ? 'Kết quả từ Thư viện' : 'Kết quả từ AI';
 
   return (
     <motion.div
       key="detail"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
+      data-page="detail"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       className="flex flex-col"
     >
-      {/* Tabs with Back Button */}
-      <div className="flex items-center border-b border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-[#101922] sticky top-0 z-50">
+      {singleBrand ? (
+        <div className="px-4 pt-4 flex items-start justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-xl max-[359px]:text-lg sm:text-2xl font-bold">Sổ tay kỹ thuật {currentBrand?.name}<span className="tt-star" aria-hidden="true">*</span></h1>
+            <p className="text-gray-700 dark:text-slate-400 text-sm font-medium">Mô tả lỗi để tra cách xử lý</p>
+          </div>
+          <div className="flex flex-col items-end gap-2 shrink-0 pt-1.5 sm:pt-2">
+            {/* Logo F.Studio: bản chữ đen cho nền sáng, bản chữ trắng cho chế độ tối (giữ màu FPT). */}
+            <img src="/brand/fstudio-logo.png" alt="F.Studio by FPT" width={720} height={130} className="h-5 max-[359px]:h-4 sm:h-6 w-auto select-none dark:hidden" draggable={false} />
+            <img src="/brand/fstudio-logo-dark.png" alt="F.Studio by FPT" width={720} height={130} className="h-5 max-[359px]:h-4 sm:h-6 w-auto select-none hidden dark:block" draggable={false} />
+            {!isConnected && (
+              <div role="status" className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border bg-red-500/10 border-red-500/20">
+                <div className="size-1.5 rounded-full bg-red-500" />
+                <span className="text-xs font-bold text-red-500">Mất kết nối</span>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+      <div className="flex items-center border-b border-gray-300 dark:border-slate-800 bg-white dark:bg-ink sticky top-0 z-50">
         <button
           onClick={onBack}
           aria-label="Quay lại Trang chủ"
-          className="min-w-[48px] min-h-[48px] flex items-center justify-center text-[#6e6e73] dark:text-slate-500 hover:text-[#1d1d1f] dark:hover:text-slate-100 transition-colors border-r border-[#d2d2d7] dark:border-slate-800 hover:bg-[#f5f5f7] dark:hover:bg-slate-800/50"
+          className="min-w-[48px] min-h-[48px] flex items-center justify-center text-gray-700 dark:text-slate-500 hover:text-ink dark:hover:text-slate-100 transition-colors border-r border-gray-300 dark:border-slate-800 hover:bg-gray-100 dark:hover:bg-slate-800/50"
           title="Quay lại Trang chủ"
         >
           <ChevronLeft size={20} />
@@ -181,8 +226,8 @@ export function DetailView({
             <button
               key={brand.id}
               onClick={() => onSelectTab(brand.id)}
-              className={`px-3 pb-3 pt-4 min-h-[48px] shrink-0 text-sm font-semibold tracking-wide border-b-2 transition-all flex items-center gap-2 ${
-                activeTab === brand.id ? 'text-[#1d1d1f] dark:text-slate-100' : 'border-transparent text-[#6e6e73] dark:text-slate-500 hover:text-[#1d1d1f] dark:hover:text-slate-300'
+              className={`px-3 pb-3 pt-4 min-h-[48px] shrink-0 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                activeTab === brand.id ? 'text-ink dark:text-slate-100' : 'border-transparent text-gray-700 dark:text-slate-500 hover:text-ink dark:hover:text-slate-300'
               }`}
               style={{
                 borderBottomColor: activeTab === brand.id ? brand.accentColor : 'transparent',
@@ -193,6 +238,7 @@ export function DetailView({
           ))}
         </div>
       </div>
+      )}
 
       {/* Brand Detail Content */}
       <div className="p-4 relative">
@@ -200,11 +246,13 @@ export function DetailView({
           <div>
             <div className="space-y-8">
               <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles size={20} style={{ color: currentBrand?.accentColor }} />
-                  <h2 className="text-xl font-bold tracking-tight">Tra lỗi &amp; Hỏi AI</h2>
-                </div>
-                <div className="bg-white dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 space-y-4 shadow-sm dark:shadow-inner">
+                {!singleBrand && (
+                  <div className="flex items-center gap-2">
+                    <TTStar size={20} style={{ color: currentBrand?.accentColor }} />
+                    <h2 className="text-xl font-bold tracking-tight">Tra lỗi &amp; Hỏi AI<span className="tt-star" aria-hidden="true">*</span></h2>
+                  </div>
+                )}
+                <div className="bg-white dark:bg-slate-900/50 border border-gray-300 dark:border-slate-800 rounded-lg p-4 space-y-4">
                   <div className="space-y-3">
                     <textarea
                       ref={textareaRef}
@@ -215,10 +263,10 @@ export function DetailView({
                         (currentBrand && BRAND_ERROR_PLACEHOLDER[currentBrand.id]) ||
                         'Mô tả tình trạng lỗi của thiết bị...'
                       }
-                      className="w-full bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg p-3 text-base text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[112px] disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full bg-gray-100 dark:bg-slate-800/50 border border-gray-300 dark:border-slate-700 rounded-lg p-3 text-base text-ink dark:text-slate-200 placeholder:text-gray-600 dark:placeholder:text-slate-500 focus:ring-2 focus:border-transparent transition-all resize-none min-h-[112px] disabled:opacity-60 disabled:cursor-not-allowed"
                       style={{ '--tw-ring-color': `${currentBrand?.accentColor}80` } as React.CSSProperties}
                     />
-                    <p className="text-xs text-[#6e6e73] dark:text-slate-500">
+                    <p className="text-xs text-gray-700 dark:text-slate-500">
                       Đừng nhập tên, số điện thoại, email của khách. Ảnh chỉ dùng để hỏi AI, không được lưu.
                     </p>
                     <ImageAttach
@@ -243,7 +291,7 @@ export function DetailView({
                         className="space-y-2"
                       >
                         <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                          <Zap size={12} />
+                          <Library size={12} />
                           Có sẵn trong thư viện
                         </div>
                         {librarySuggestions.map((item) => (
@@ -254,7 +302,7 @@ export function DetailView({
                           >
                             <div className="flex items-center gap-2">
                               <Library size={16} className="text-emerald-500 shrink-0" />
-                              <span className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
+                              <span className="text-sm font-bold text-ink dark:text-slate-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
                                 {item.symptom}
                               </span>
                             </div>
@@ -267,11 +315,7 @@ export function DetailView({
                     <button
                       onClick={onMatch}
                       disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !attachedImagePreviews.length)}
-                      className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.98]"
-                      style={{
-                        background: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
-                        boxShadow: '0 10px 20px -8px #8b5cf699',
-                      }}
+                      className="flex-1 bg-cobalt-500 hover:bg-cobalt-600 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors"
                     >
                       {isReadingImage ? (
                         <>
@@ -281,12 +325,12 @@ export function DetailView({
                       ) : isAnalyzing ? (
                         <>
                           <Loader2 size={18} className="animate-spin" />
-                          Đang hỏi AI...
+                          Đang tra lỗi...
                         </>
                       ) : (
                         <>
-                          <Sparkles size={18} />
-                          Hỏi AI
+                          <Search size={18} />
+                          Tra lỗi
                         </>
                       )}
                     </button>
@@ -294,7 +338,7 @@ export function DetailView({
                     <button
                       onClick={onResetAnalysis}
                       disabled={isAnalyzing || isReadingImage || (!errorDescription.trim() && !analysisResult && !attachedImagePreviews.length)}
-                      className="px-5 bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 disabled:opacity-50 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 rounded-xl transition-all border border-[#d2d2d7] dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
+                      className="px-5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 rounded-lg transition-all border border-gray-300 dark:border-slate-700 flex items-center justify-center active:scale-[0.98]"
                       title="Làm mới nội dung"
                     >
                       <RotateCcw size={18} />
@@ -322,11 +366,11 @@ export function DetailView({
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="pt-4 border-t border-[#d2d2d7] dark:border-slate-800"
+                        className="pt-4 border-t border-gray-300 dark:border-slate-800"
                       >
                         <button
                           onClick={onOpenResultModal}
-                          className="w-full flex items-center gap-3 p-4 rounded-xl border transition-all text-left group"
+                          className="w-full flex items-center gap-3 p-4 rounded-lg border transition-all text-left group"
                           style={{ backgroundColor: `${resultAccent}0d`, borderColor: `${resultAccent}33` }}
                         >
                           <div
@@ -337,12 +381,12 @@ export function DetailView({
                           </div>
                           <div className="flex-1 min-w-0">
                             <span className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold uppercase tracking-widest" style={{ color: resultAccent }}>
+                              <span className="text-xs font-bold" style={{ color: resultAccent }}>
                                 {resultTitle}
                               </span>
                               <ReviewBadge source={resultSource} size="sm" />
                             </span>
-                            <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-0.5 line-clamp-1">
+                            <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5 line-clamp-1">
                               {analysisResult}
                             </p>
                           </div>
@@ -369,14 +413,58 @@ export function DetailView({
                   key={`dyn-warn-${idx}`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="p-4 rounded-xl border border-red-500/30 bg-red-500/10"
+                  className="p-4 rounded-lg border border-red-500/30 bg-red-500/10"
                 >
                   <div className="flex items-start gap-3">
                     <AlertTriangle size={18} className="text-red-500 shrink-0 mt-0.5" />
-                    <p className="text-sm font-bold text-red-600 dark:text-red-400 leading-relaxed">{warning.message}</p>
+                    <p className="text-sm font-medium text-red-700 dark:text-red-400 leading-relaxed">{warning.message.replace(/^\s*⚠️\s*/, '')}</p>
                   </div>
                 </motion.div>
               ))}
+            </section>
+          )}
+
+          {singleBrand && shortcuts.length > 0 && (
+            <section className="space-y-3" aria-labelledby="theo-thiet-bi">
+              <h3 id="theo-thiet-bi" className="text-lg font-bold tracking-tight">Theo thiết bị</h3>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
+                {shortcuts.map((s) => (
+                  <button
+                    key={s.device}
+                    onClick={() => onOpenDevice?.(s.device)}
+                    aria-label={`Mở thư viện ${s.device}, ${s.count} lỗi`}
+                    className="shrink-0 min-h-[44px] px-4 flex items-center gap-2 rounded-full border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900/50 text-sm font-semibold text-ink dark:text-slate-200 hover:border-blue-500/50 active:scale-[0.98] transition-all"
+                  >
+                    {s.label}
+                    <span className="text-xs font-bold text-gray-700 dark:text-slate-500">{s.count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Ẩn khi đang gõ mô tả: lúc đó gợi ý "Có sẵn trong thư viện" đã thay chỗ. */}
+          {singleBrand && !errorDescription.trim() && commonErrors.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold tracking-tight">Lỗi thường gặp</h3>
+                <button onClick={onShowLibrary} className="min-h-[44px] px-2 -mr-2 text-sm font-bold text-blue-500 hover:underline">
+                  Xem tất cả
+                </button>
+              </div>
+              <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                {commonErrors.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onQuickAccess?.(item)}
+                    className="text-left min-h-[56px] bg-white dark:bg-slate-900/40 border border-gray-300 dark:border-slate-800 rounded-lg p-4 hover:border-blue-500/50 transition-all group"
+                  >
+                    <span className="text-xs font-semibold text-gray-700 dark:text-slate-400">{item.device}</span>
+                    <h4 className="mt-1 text-sm font-bold text-ink dark:text-slate-200 line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.symptom}</h4>
+                    <p className="text-xs text-gray-700 dark:text-slate-500 mt-1 line-clamp-2">{item.diagnosis}</p>
+                  </button>
+                ))}
+              </div>
             </section>
           )}
 
@@ -384,36 +472,36 @@ export function DetailView({
               ca nên thu gọn thành 1 dòng, chạm để mở — trước đây luôn bày 3 thẻ lớn cuối
               trang (Trung duyệt thu gọn 07/12/2026). */}
           {currentBrand && currentBrand.processes.length > 0 && (
-            <section className="rounded-xl border border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
+            <section className="rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
               <button
                 onClick={() => setIsProcessOpen((v) => !v)}
                 aria-expanded={isProcessOpen}
-                className="w-full min-h-[56px] flex items-center gap-3 p-4 text-left hover:bg-[#f5f5f7] dark:hover:bg-slate-800 transition-colors"
+                className="w-full min-h-[56px] flex items-center gap-3 p-4 text-left hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <div className="size-10 rounded-lg flex items-center justify-center shrink-0 bg-red-500/10 text-red-500">
                   <AlertTriangle size={20} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200">Nhắc khi nhận máy</h3>
-                  <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-0.5 line-clamp-1">
-                    {currentBrand.processes.map((p) => p.title).join(' · ')}
+                  <h3 className="text-sm font-bold text-ink dark:text-slate-200">Nhắc khi nhận máy</h3>
+                  <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5 line-clamp-1">
+                    {currentBrand.processes.map((p) => p.title).join(', ')}
                   </p>
                 </div>
                 <ChevronDown
                   size={18}
-                  className={`text-[#6e6e73] dark:text-slate-500 shrink-0 transition-transform ${isProcessOpen ? 'rotate-180' : ''}`}
+                  className={`text-gray-700 dark:text-slate-500 shrink-0 transition-transform ${isProcessOpen ? 'rotate-180' : ''}`}
                 />
               </button>
               {isProcessOpen && (
-                <ul className="divide-y divide-[#d2d2d7] dark:divide-slate-800 border-t border-[#d2d2d7] dark:border-slate-800">
+                <ul className="divide-y divide-gray-300 dark:divide-slate-800 border-t border-gray-300 dark:border-slate-800">
                   {currentBrand.processes.map((process) => {
                     const Icon = IconMap[process.icon] || FileText;
                     return (
                       <li key={process.id} className="flex items-start gap-3 p-4">
                         <Icon size={20} className="shrink-0 mt-0.5" style={{ color: currentBrand.accentColor }} />
                         <div className="flex-1">
-                          <h4 className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200">{process.title}</h4>
-                          <p className="text-sm text-[#6e6e73] dark:text-slate-400 mt-1 leading-relaxed">{process.description}</p>
+                          <h4 className="text-sm font-bold text-ink dark:text-slate-200">{process.title}</h4>
+                          <p className="text-sm text-gray-700 dark:text-slate-400 mt-1 leading-relaxed">{process.description}</p>
                         </div>
                       </li>
                     );
@@ -428,7 +516,7 @@ export function DetailView({
           {currentBrand?.demoGuide && currentBrand.demoGuide.length > 0 && (
             <button
               onClick={() => setIsDemoModalOpen(true)}
-              className="w-full flex items-center gap-3 p-4 min-h-[56px] rounded-xl border border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm dark:shadow-none hover:border-[#c7c7cc] dark:hover:border-slate-600 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 transition-all text-left group"
+              className="w-full flex items-center gap-3 p-4 min-h-[56px] rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-gray-400 dark:hover:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-800 transition-all text-left group"
             >
               <div
                 className="size-10 rounded-lg flex items-center justify-center shrink-0"
@@ -437,14 +525,14 @@ export function DetailView({
                 <ListChecks size={20} />
               </div>
               <div className="flex-1">
-                <h4 className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200">Hướng dẫn cài đặt Demo</h4>
+                <h4 className="text-sm font-bold text-ink dark:text-slate-200">Hướng dẫn cài đặt Demo</h4>
                 {/* Danh sách thiết bị lấy từ chính dữ liệu demoGuide, không hardcode tên
                     thiết bị Apple — nếu sau này hãng khác có demoGuide sẽ tự hiện đúng. */}
-                <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-0.5 line-clamp-1">
+                <p className="text-xs text-gray-700 dark:text-slate-500 mt-0.5 line-clamp-1">
                   {currentBrand.demoGuide.map((d) => d.name).join(', ')}
                 </p>
               </div>
-              <ChevronRight size={18} className="text-[#6e6e73] dark:text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <ChevronRight size={18} className="text-gray-700 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
             </button>
           )}
         </div>
@@ -462,17 +550,17 @@ export function DetailView({
         >
           <div className="absolute inset-0 bg-black/50 dark:bg-black/70" />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full sm:max-w-3xl max-h-[85vh] rounded-2xl bg-white dark:bg-[#101922] border border-[#d2d2d7] dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col"
+            className="relative w-full sm:max-w-3xl max-h-[85vh] rounded-xl bg-white dark:bg-ink border border-gray-300 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col"
           >
-            <div className="flex justify-end p-2 border-b border-[#d2d2d7] dark:border-slate-800 shrink-0">
+            <div className="flex justify-end p-2 border-b border-gray-300 dark:border-slate-800 shrink-0">
               <button
                 onClick={() => setIsDemoModalOpen(false)}
                 aria-label="Đóng"
-                className="size-11 flex items-center justify-center rounded-full hover:bg-[#f5f5f7] dark:hover:bg-slate-800 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 transition-colors"
+                className="size-11 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 transition-colors"
                 title="Đóng"
               >
                 <X size={20} />
@@ -495,11 +583,11 @@ export function DetailView({
         >
           <div className="absolute inset-0 bg-black/50 dark:bg-black/70" />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full sm:max-w-3xl max-h-[85vh] rounded-2xl bg-white dark:bg-[#101922] border border-[#d2d2d7] dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col"
+            className="relative w-full sm:max-w-3xl max-h-[85vh] rounded-xl bg-white dark:bg-ink border border-gray-300 dark:border-slate-800 shadow-xl overflow-hidden flex flex-col"
           >
             <div
               className="flex items-center gap-2 p-4 border-b shrink-0"
@@ -512,7 +600,7 @@ export function DetailView({
                 <ResultIcon size={16} className="text-white" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: resultAccent }}>
+                <span className="text-xs font-bold block mb-1" style={{ color: resultAccent }}>
                   {resultTitle}
                 </span>
                 <ReviewBadge source={resultSource} />
@@ -526,7 +614,7 @@ export function DetailView({
                     ẩn nên màu là thứ duy nhất cho biết đang xác nhận thao tác nào. */}
                 {confirming === 'reset' ? (
                   <div className="flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-md bg-amber-500/10 border border-amber-500/30">
-                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-500 uppercase tracking-widest hidden sm:inline">
+                    <span className="text-xs font-semibold text-amber-600 dark:text-amber-500 hidden sm:inline">
                       Làm mới?
                     </span>
                     <button
@@ -534,7 +622,7 @@ export function DetailView({
                         onResetAnalysis();
                         setConfirming(null);
                       }}
-                      className="min-h-[44px] px-3 rounded-md text-xs font-bold uppercase text-white bg-amber-500 hover:bg-amber-600 transition-colors"
+                      className="min-h-[44px] px-3 rounded-md text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 transition-colors"
                       title="Xác nhận làm mới tất cả"
                       aria-label="Xác nhận làm mới tất cả"
                     >
@@ -542,7 +630,7 @@ export function DetailView({
                     </button>
                     <button
                       onClick={() => setConfirming(null)}
-                      className="min-h-[44px] px-3 rounded-md text-xs font-bold uppercase text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 transition-colors"
+                      className="min-h-[44px] px-3 rounded-md text-xs font-bold text-gray-700 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
                       title="Hủy làm mới"
                       aria-label="Hủy làm mới"
                     >
@@ -552,7 +640,7 @@ export function DetailView({
                 ) : confirming === null ? (
                   <button
                     onClick={() => setConfirming('reset')}
-                    className="size-11 flex items-center justify-center hover:bg-amber-500/10 rounded-lg transition-colors text-[#6e6e73] dark:text-slate-500 hover:text-amber-500"
+                    className="size-11 flex items-center justify-center hover:bg-amber-500/10 rounded-lg transition-colors text-gray-700 dark:text-slate-500 hover:text-amber-500"
                     title="Làm mới tất cả"
                     aria-label="Làm mới tất cả"
                   >
@@ -562,13 +650,13 @@ export function DetailView({
 
                 {confirming === 'clear' ? (
                   <div className="flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-md bg-red-500/10 border border-red-500/30">
-                    <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest hidden sm:inline">Xóa?</span>
+                    <span className="text-xs font-semibold text-red-500 hidden sm:inline">Xóa?</span>
                     <button
                       onClick={() => {
                         onClearResult();
                         setConfirming(null);
                       }}
-                      className="min-h-[44px] px-3 rounded-md text-xs font-bold uppercase text-white bg-red-500 hover:bg-red-600 transition-colors"
+                      className="min-h-[44px] px-3 rounded-md text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition-colors"
                       title="Xác nhận xóa kết quả"
                       aria-label="Xác nhận xóa kết quả"
                     >
@@ -576,7 +664,7 @@ export function DetailView({
                     </button>
                     <button
                       onClick={() => setConfirming(null)}
-                      className="min-h-[44px] px-3 rounded-md text-xs font-bold uppercase text-[#6e6e73] dark:text-slate-400 hover:bg-[#f5f5f7] dark:hover:bg-slate-800 transition-colors"
+                      className="min-h-[44px] px-3 rounded-md text-xs font-bold text-gray-700 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
                       title="Hủy xóa"
                       aria-label="Hủy xóa"
                     >
@@ -586,7 +674,7 @@ export function DetailView({
                 ) : confirming === null ? (
                   <button
                     onClick={() => setConfirming('clear')}
-                    className="size-11 flex items-center justify-center hover:bg-red-500/10 rounded-lg transition-colors text-[#6e6e73] dark:text-slate-500 hover:text-red-500"
+                    className="size-11 flex items-center justify-center hover:bg-red-500/10 rounded-lg transition-colors text-gray-700 dark:text-slate-500 hover:text-red-500"
                     title="Xóa kết quả"
                     aria-label="Xóa kết quả"
                   >
@@ -596,7 +684,7 @@ export function DetailView({
 
                 <button
                   onClick={onCloseResultModal}
-                  className="size-11 flex items-center justify-center rounded-full hover:bg-[#f5f5f7] dark:hover:bg-slate-800 text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 transition-colors"
+                  className="size-11 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 transition-colors"
                   title="Đóng"
                   aria-label="Đóng"
                 >
@@ -606,7 +694,7 @@ export function DetailView({
             </div>
             <div className="overflow-y-auto p-5 space-y-4">
               <SolutionDisplay content={analysisResult} accentColor={currentBrand?.accentColor} device={resultDevice} />
-              <div className="pt-4 border-t border-[#d2d2d7] dark:border-slate-800">
+              <div className="pt-4 border-t border-gray-300 dark:border-slate-800">
                 <FeedbackButtons onFeedback={onFeedback} resetKey={`${resultSource}|${analysisResult}`} />
               </div>
             </div>

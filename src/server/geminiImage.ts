@@ -1,11 +1,12 @@
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { ThinkingLevel, Type } from '@google/genai';
+import { generateWithFallback } from './geminiClient';
 import { BRANDS } from '../constants';
-import { GEMINI_MODEL, MAX_ERROR_DESCRIPTION_LENGTH, mapGeminiError } from './geminiAnalysis';
+import { MAX_ERROR_DESCRIPTION_LENGTH, mapGeminiError } from './geminiAnalysis';
 import { parseImageInputs } from './imageInput';
 
 const MAX_DESCRIPTION_LENGTH = 500;
 
-export type DescribeImageResult = { ok: true; description: string } | { ok: false; status: number; error: string };
+export type DescribeImageResult = { ok: true; description: string } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 function buildSystemInstruction(brandName: string): string {
   return `Bạn đọc các ảnh (1 đến 5 ảnh, cùng 1 ca) thiết bị hãng ${brandName} do nhân viên cửa hàng chụp để mô tả lỗi.
@@ -62,9 +63,7 @@ export async function describeImageWithGemini(
   const started = Date.now();
   const bytes = parsed.images.reduce((n, img) => n + Math.floor((img.data.length * 3) / 4), 0);
   try {
-    const genAI = new GoogleGenAI({ apiKey });
-    const response = await genAI.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(apiKey, {
       // API bắt buộc có `role` (xem geminiAnalysis.ts)
       contents: {
         role: 'user',
@@ -93,6 +92,7 @@ export async function describeImageWithGemini(
     // Chỉ log số đo kỹ thuật — không log ảnh, ghi chú hay mô tả
     const logBase = {
       brand: brand.id,
+      model,
       images: parsed.images.length,
       ms: Date.now() - started,
       bytes,

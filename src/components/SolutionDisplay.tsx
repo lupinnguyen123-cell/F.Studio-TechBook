@@ -173,11 +173,11 @@ function renderHighlighted(text: string, keyPrefix: string): React.ReactNode {
 function CollapsibleNote({ label, text }: { label: string; text: string }) {
   return (
     <details className="group mt-2.5">
-      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[11px] font-semibold text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-slate-200 transition-colors flex items-center gap-1 select-none">
+      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs font-semibold text-gray-700 dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 transition-colors flex items-center gap-1 select-none">
         <ChevronRight size={12} className="shrink-0 transition-transform group-open:rotate-90" />
         {label}
       </summary>
-      <p className="mt-1.5 pl-4 text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed border-l-2 border-[#d2d2d7] dark:border-slate-700">
+      <p className="mt-1.5 pl-4 text-xs text-gray-700 dark:text-slate-400 leading-relaxed border-l-2 border-gray-300 dark:border-slate-700">
         {renderHighlighted(text, 'note')}
       </p>
     </details>
@@ -189,10 +189,10 @@ function DeviceBadge({ device }: { device?: string }) {
   const DeviceIcon = getDeviceIcon(device);
   return (
     <div className="flex items-center gap-1.5 min-w-0">
-      <span className="flex items-center justify-center size-6 rounded-full bg-[#f5f5f7] dark:bg-slate-800 text-[#6e6e73] dark:text-slate-400 shrink-0">
+      <span className="flex items-center justify-center size-6 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-400 shrink-0">
         {DeviceIcon && <DeviceIcon size={13} />}
       </span>
-      <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 truncate">
+      <span className="text-xs font-semibold text-gray-700 dark:text-slate-400 truncate">
         {device}
       </span>
     </div>
@@ -201,10 +201,10 @@ function DeviceBadge({ device }: { device?: string }) {
 
 function SafetyBanner() {
   return (
-    <div className="flex items-start gap-3 p-4 rounded-xl border-2 border-red-500 bg-red-500/10 shadow-lg shadow-red-500/10">
+    <div className="flex items-start gap-3 p-4 rounded-lg border-2 border-red-500 bg-red-500/10">
       <ShieldAlert size={22} className="text-red-500 shrink-0 mt-0.5" />
       <div>
-        <p className="text-sm font-black text-red-500 uppercase tracking-wide">Cảnh báo an toàn</p>
+        <p className="text-sm font-bold text-red-500">Cảnh báo an toàn</p>
         <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
           Đọc kỹ mục "Không được làm" bên dưới trước khi thao tác.
         </p>
@@ -225,9 +225,9 @@ function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: st
           const [title, ...lead] = step.split('\n');
           return (
             <li key={i} className={`space-y-1 ${i > 0 ? 'pt-2' : ''}`}>
-              <p className="text-sm font-bold text-[#1d1d1f] dark:text-slate-100">{title}</p>
+              <p className="text-sm font-bold text-ink dark:text-slate-100">{title}</p>
               {lead.length > 0 && (
-                <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+                <p className="text-sm text-ink dark:text-slate-300 leading-relaxed">
                   {renderHighlighted(lead.join(' '), `${keyPrefix}-${i}-lead`)}
                 </p>
               )}
@@ -243,7 +243,7 @@ function NumberedSteps({ steps, color, keyPrefix }: { steps: string[]; color: st
           >
             {n}
           </span>
-          <span className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+          <span className="text-sm text-ink dark:text-slate-300 leading-relaxed">
             {renderHighlighted(step, `${keyPrefix}-${i}`)}
           </span>
         </li>
@@ -263,8 +263,8 @@ function RichText({ text, keyPrefix, className }: { text: string; keyPrefix: str
         if (b.type === 'p') return <p key={key} className={className}>{renderHighlighted(b.text, key)}</p>;
         if (b.type === 'table') {
           return (
-            <div key={key} className="overflow-x-auto rounded-lg border border-[#d2d2d7] dark:border-slate-700">
-              <table className="w-full text-left text-[13px] leading-snug text-[#1d1d1f] dark:text-slate-300">
+            <div key={key} className="overflow-x-auto rounded-lg border border-gray-300 dark:border-slate-700">
+              <table className="w-full text-left text-[13px] leading-snug text-ink dark:text-slate-300">
                 <thead className="bg-black/5 dark:bg-white/5">
                   <tr>
                     {b.header.map((h, j) => (
@@ -274,7 +274,7 @@ function RichText({ text, keyPrefix, className }: { text: string; keyPrefix: str
                 </thead>
                 <tbody>
                   {b.rows.map((row, r) => (
-                    <tr key={r} className="border-t border-[#d2d2d7] dark:border-slate-700">
+                    <tr key={r} className="border-t border-gray-300 dark:border-slate-700">
                       {row.map((c, j) => (
                         <td key={j} className="px-2.5 py-2 align-top">{renderHighlighted(c, `${key}-${r}-${j}`)}</td>
                       ))}
@@ -337,14 +337,14 @@ function SopDisplay({
       {isSafetyCritical(content) && <SafetyBanner />}
 
       {sources.length > 0 && (
-        <div className="p-4 rounded-xl border border-[#d2d2d7] dark:border-slate-700 bg-[#f5f5f7] dark:bg-slate-800/50">
+        <div className="p-4 rounded-lg border border-gray-300 dark:border-slate-700 bg-gray-100 dark:bg-slate-800/50">
           <div className="flex items-center gap-2 mb-2">
-            <BookOpen size={16} className="text-[#6e6e73] dark:text-slate-400 shrink-0" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400">
+            <BookOpen size={16} className="text-gray-700 dark:text-slate-400 shrink-0" />
+            <span className="text-xs font-semibold text-gray-700 dark:text-slate-400">
               Nguồn tham chiếu
             </span>
           </div>
-          <ul className="space-y-1 list-disc pl-5 text-sm text-[#1d1d1f] dark:text-slate-300">
+          <ul className="space-y-1 list-disc pl-5 text-sm text-ink dark:text-slate-300">
             {sources.map((src, i) => (
               <li key={i}>{src}</li>
             ))}
@@ -352,61 +352,61 @@ function SopDisplay({
         </div>
       )}
 
-      <div className="p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
+      <div className="p-4 rounded-lg border border-sky-500/20 bg-sky-500/5">
         <div className="flex items-center gap-2 mb-2">
           <Timer size={16} className="text-sky-600 dark:text-sky-500 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-500">
-            1 · Kiểm tra nhanh 30 giây
+          <span className="text-xs font-semibold text-sky-600 dark:text-sky-500">
+            1. Kiểm tra nhanh 30 giây
           </span>
         </div>
-        <RichText text={sop.quickCheck} keyPrefix="quick" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
+        <RichText text={sop.quickCheck} keyPrefix="quick" className="text-sm text-ink dark:text-slate-300 leading-relaxed" />
       </div>
 
-      <div className="p-4 rounded-xl border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
+      <div className="p-4 rounded-lg border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
         <div className="flex items-center gap-2 mb-3">
           <Wrench size={16} style={{ color: accentColor }} className="shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>
-            2 · Các bước làm
+          <span className="text-xs font-semibold" style={{ color: accentColor }}>
+            2. Các bước làm
           </span>
         </div>
         <NumberedSteps steps={sop.steps} color={accentColor} keyPrefix="step" />
       </div>
 
-      <div className="p-4 rounded-xl border border-[#d2d2d7] dark:border-slate-700 bg-[#f5f5f7] dark:bg-slate-800/50">
+      <div className="p-4 rounded-lg border border-gray-300 dark:border-slate-700 bg-gray-100 dark:bg-slate-800/50">
         <div className="flex items-center gap-2 mb-3">
-          <RotateCcw size={16} className="text-[#6e6e73] dark:text-slate-400 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400">
-            3 · Nếu vẫn lỗi
+          <RotateCcw size={16} className="text-gray-700 dark:text-slate-400 shrink-0" />
+          <span className="text-xs font-semibold text-gray-700 dark:text-slate-400">
+            3. Nếu vẫn lỗi
           </span>
         </div>
-        <NumberedSteps steps={sop.ifStill} color="#6e6e73" keyPrefix="still" />
+        <NumberedSteps steps={sop.ifStill} color="#4A4A4A" keyPrefix="still" />
       </div>
 
-      <div className={`p-4 rounded-xl border ${toneClasses.border} ${toneClasses.bg}`}>
+      <div className={`p-4 rounded-lg border ${toneClasses.border} ${toneClasses.bg}`}>
         <div className="flex items-center gap-2 mb-2">
           <Package size={16} className={`${toneClasses.text} shrink-0`} />
-          <span className={`text-[11px] font-bold uppercase tracking-widest ${toneClasses.text}`}>
-            4 · Dừng và gửi hãng
+          <span className={`text-xs font-semibold ${toneClasses.text}`}>
+            4. Dừng và gửi hãng
           </span>
         </div>
-        <RichText text={escMain} keyPrefix="esc" className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed" />
+        <RichText text={escMain} keyPrefix="esc" className="text-sm text-ink dark:text-slate-300 leading-relaxed" />
         {escNote && <CollapsibleNote label="Quy trình bàn giao TTBH chuẩn (bấm để xem)" text={escNote} />}
       </div>
 
-      <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10">
+      <div className="p-4 rounded-lg border border-red-500/30 bg-red-500/10">
         <div className="flex items-center gap-2 mb-2">
           <Ban size={16} className="text-red-500 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-red-500">5 · Không được làm</span>
+          <span className="text-xs font-semibold text-red-500">5. Không được làm</span>
         </div>
         <RichText text={sop.doNot} keyPrefix="donot" className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed" />
       </div>
 
-      <div className="p-4 rounded-xl border border-violet-500/20 bg-violet-500/5">
+      <div className="p-4 rounded-lg border border-violet-500/20 bg-violet-500/5">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0">
             <MessageSquareQuote size={16} className="text-violet-600 dark:text-violet-500 shrink-0" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500">
-              6 · Câu nói với khách
+            <span className="text-xs font-semibold text-violet-600 dark:text-violet-500">
+              6. Câu nói với khách
             </span>
           </div>
           <button
@@ -418,7 +418,7 @@ function SopDisplay({
             {copied ? 'Đã copy' : 'Copy'}
           </button>
         </div>
-        <p className="text-sm italic text-[#1d1d1f] dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-3">
+        <p className="text-sm text-ink dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-3">
           "{renderHighlighted(sayMain, 'say')}"
         </p>
         {sayNote && <CollapsibleNote label="Câu nhắc khách trước khi gửi máy (bấm để xem)" text={sayNote} />}
@@ -429,7 +429,7 @@ function SopDisplay({
 
 export function SolutionDisplay({
   content,
-  accentColor = '#137fec',
+  accentColor = '#2B4BF2',
   device,
 }: {
   content: string;
@@ -448,7 +448,7 @@ export function SolutionDisplay({
     // Fallback: nội dung không khớp khuôn 5 phần (thường là câu trả lời tự do của AI) —
     // giữ nguyên cách hiển thị cũ, không được để trắng màn hình hay lỗi.
     return (
-      <div className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+      <div className="text-sm text-ink dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
         {content}
       </div>
     );
@@ -462,9 +462,9 @@ export function SolutionDisplay({
       : tone === 'send'
         ? { border: 'border-amber-500/30', bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-500' }
         : {
-            border: 'border-[#d2d2d7] dark:border-slate-800',
-            bg: 'bg-[#f5f5f7] dark:bg-slate-800/50',
-            text: 'text-[#6e6e73] dark:text-slate-400',
+            border: 'border-gray-300 dark:border-slate-800',
+            bg: 'bg-gray-100 dark:bg-slate-800/50',
+            text: 'text-gray-700 dark:text-slate-400',
           };
 
   const DeviceIcon = getDeviceIcon(device);
@@ -486,20 +486,20 @@ export function SolutionDisplay({
     <div className="space-y-3">
       {device && (
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="flex items-center justify-center size-6 rounded-full bg-[#f5f5f7] dark:bg-slate-800 text-[#6e6e73] dark:text-slate-400 shrink-0">
+          <span className="flex items-center justify-center size-6 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-400 shrink-0">
             {DeviceIcon && <DeviceIcon size={13} />}
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#6e6e73] dark:text-slate-400 truncate">
+          <span className="text-xs font-semibold text-gray-700 dark:text-slate-400 truncate">
             {device}
           </span>
         </div>
       )}
 
       {safety && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border-2 border-red-500 bg-red-500/10 shadow-lg shadow-red-500/10">
+        <div className="flex items-start gap-3 p-4 rounded-lg border-2 border-red-500 bg-red-500/10">
           <ShieldAlert size={22} className="text-red-500 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-black text-red-500 uppercase tracking-wide">Cảnh báo an toàn</p>
+            <p className="text-sm font-bold text-red-500">Cảnh báo an toàn</p>
             <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
               Đọc kỹ mục "Không được làm" bên dưới trước khi thao tác.
             </p>
@@ -507,20 +507,20 @@ export function SolutionDisplay({
         </div>
       )}
 
-      <div className="p-4 rounded-xl border border-sky-500/20 bg-sky-500/5">
+      <div className="p-4 rounded-lg border border-sky-500/20 bg-sky-500/5">
         <div className="flex items-center gap-2 mb-2">
           <Search size={16} className="text-sky-600 dark:text-sky-500 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-sky-600 dark:text-sky-500">Chẩn đoán</span>
+          <span className="text-xs font-semibold text-sky-600 dark:text-sky-500">Chẩn đoán</span>
         </div>
-        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+        <p className="text-sm text-ink dark:text-slate-300 leading-relaxed">
           {renderHighlighted(parsed.chanDoan, 'chandoan')}
         </p>
       </div>
 
-      <div className="p-4 rounded-xl border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
+      <div className="p-4 rounded-lg border" style={{ borderColor: `${accentColor}33`, backgroundColor: `${accentColor}0d` }}>
         <div className="flex items-center gap-2 mb-3">
           <Wrench size={16} style={{ color: accentColor }} className="shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: accentColor }}>
+          <span className="text-xs font-semibold" style={{ color: accentColor }}>
             Hướng dẫn xử lý
           </span>
         </div>
@@ -533,7 +533,7 @@ export function SolutionDisplay({
               >
                 {i + 1}
               </span>
-              <span className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+              <span className="text-sm text-ink dark:text-slate-300 leading-relaxed">
                 {renderHighlighted(step, `step-${i}`)}
               </span>
             </li>
@@ -541,21 +541,21 @@ export function SolutionDisplay({
         </ol>
       </div>
 
-      <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10">
+      <div className="p-4 rounded-lg border border-red-500/30 bg-red-500/10">
         <div className="flex items-center gap-2 mb-2">
           <Ban size={16} className="text-red-500 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-red-500">Không được làm</span>
+          <span className="text-xs font-semibold text-red-500">Không được làm</span>
         </div>
         <p className="text-sm font-semibold text-red-700 dark:text-red-400 leading-relaxed">
           {renderHighlighted(parsed.khongDuocLam, 'khongduoclam')}
         </p>
       </div>
 
-      <div className="p-4 rounded-xl border border-violet-500/20 bg-violet-500/5">
+      <div className="p-4 rounded-lg border border-violet-500/20 bg-violet-500/5">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0">
             <MessageSquareQuote size={16} className="text-violet-600 dark:text-violet-500 shrink-0" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-500">
+            <span className="text-xs font-semibold text-violet-600 dark:text-violet-500">
               Kịch bản tư vấn
             </span>
           </div>
@@ -568,7 +568,7 @@ export function SolutionDisplay({
             {copied ? 'Đã copy' : 'Copy'}
           </button>
         </div>
-        <p className="text-sm italic text-[#1d1d1f] dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-3">
+        <p className="text-sm text-ink dark:text-slate-300 leading-relaxed border-l-2 border-violet-500/40 pl-3">
           "{renderHighlighted(parsed.kichBanMain, 'kichban')}"
         </p>
         {parsed.kichBanNote && (
@@ -576,12 +576,12 @@ export function SolutionDisplay({
         )}
       </div>
 
-      <div className={`p-4 rounded-xl border ${toneClasses.border} ${toneClasses.bg}`}>
+      <div className={`p-4 rounded-lg border ${toneClasses.border} ${toneClasses.bg}`}>
         <div className="flex items-center gap-2 mb-2">
           <Package size={16} className={`${toneClasses.text} shrink-0`} />
-          <span className={`text-[11px] font-bold uppercase tracking-widest ${toneClasses.text}`}>Lưu ý TTBH</span>
+          <span className={`text-xs font-semibold ${toneClasses.text}`}>Lưu ý TTBH</span>
         </div>
-        <p className="text-sm text-[#1d1d1f] dark:text-slate-300 leading-relaxed">
+        <p className="text-sm text-ink dark:text-slate-300 leading-relaxed">
           {renderHighlighted(parsed.ttbhMain, 'ttbh')}
         </p>
         {parsed.ttbhNote && (

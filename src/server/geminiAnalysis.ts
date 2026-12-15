@@ -1,15 +1,13 @@
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { ThinkingLevel, Type } from '@google/genai';
+import { BudgetExceededError, MONTHLY_BUDGET_USD } from './aiBudget';
+import { GEMINI_MODEL, generateWithFallback, isOverloadError } from './geminiClient';
 import { BRANDS } from '../constants';
 import { parseImageInputs } from './imageInput';
 import { findLibraryMatches, findStrongLibraryMatch } from '../lib/searchLibrary';
 import { buildSopSolution } from '../lib/solutionText';
 
-// Model ổn định hiện hành (thay cho bản preview cũ) — kiểm tra lại tại
-// ai.google.dev/gemini-api/docs/models nếu sau này lại gặp lỗi model không tồn tại.
-// Lưu ý: bản mới nhất "gemini-3.7-flash" tại thời điểm sửa đang bị Google báo quá tải
-// (503 UNAVAILABLE) khi test trực tiếp — dùng "gemini-3.6-flash" (bản liền trước, đã
-// xác nhận hoạt động ổn định) thay vì mù quáng lấy bản mới nhất theo docs.
-export const GEMINI_MODEL = 'gemini-3.6-flash';
+// Model + cơ chế chuyển model dự phòng khi quá tải: xem geminiClient.ts.
+export { GEMINI_MODEL };
 export const MAX_ERROR_DESCRIPTION_LENGTH = 4000;
 
 export const MAX_CLARIFY_ROUNDS = 2;
@@ -26,7 +24,7 @@ export type AnalyzeData =
   | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
   | { kind: 'answer'; result: string; source: 'ai' };
 
-export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string };
+export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 // Quy tắc đã chốt của F.Studio — AI không được làm trái, không được viết khác đi.
 const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ nguyên ý, không viết khác đi):
@@ -65,26 +63,45 @@ TƯ LIỆU THAM KHẢO (mục thư viện gần nhất, chỉ để tham chiếu
 ${references}`;
 }
 
-const ANALYZE_SCHEMA = {
-  type: Type.OBJECT,
-  properties: {
-    needMoreInfo: { type: Type.BOOLEAN },
-    questions: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
-    answer: {
-      type: Type.OBJECT,
-      properties: {
-        sources: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
-        quickCheck: { type: Type.STRING },
-        steps: { type: Type.ARRAY, items: { type: Type.STRING } },
-        ifStill: { type: Type.ARRAY, items: { type: Type.STRING } },
-        escalate: { type: Type.STRING },
-        doNot: { type: Type.STRING },
-        say: { type: Type.STRING },
-      },
+const SOP_FIELDS = ['quickCheck', 'steps', 'ifStill', 'escalate', 'doNot', 'say'];
+
+/** Khuôn JSON cho Gemini. Mọi phần SOP đều BẮT BUỘC và theo thứ tự cố định: model rẻ
+ *  (flash-lite) bỏ sót escalate/doNot khi chúng là tùy chọn (đo 15/12/2026: hỏng 4/5 lượt).
+ *  Lượt bắt buộc trả lời thì bỏ hẳn `questions` và bắt buộc `answer`. */
+export function buildAnalyzeSchema(mustAnswer: boolean) {
+  const answer = {
+    type: Type.OBJECT,
+    properties: {
+      sources: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
+      quickCheck: { type: Type.STRING },
+      steps: { type: Type.ARRAY, minItems: '1', items: { type: Type.STRING } },
+      ifStill: { type: Type.ARRAY, items: { type: Type.STRING } },
+      escalate: { type: Type.STRING },
+      doNot: { type: Type.STRING },
+      say: { type: Type.STRING },
     },
-  },
-  required: ['needMoreInfo'],
-};
+    required: SOP_FIELDS,
+    propertyOrdering: ['sources', ...SOP_FIELDS],
+  };
+  if (mustAnswer) {
+    return {
+      type: Type.OBJECT,
+      properties: { needMoreInfo: { type: Type.BOOLEAN }, answer },
+      required: ['needMoreInfo', 'answer'],
+      propertyOrdering: ['needMoreInfo', 'answer'],
+    };
+  }
+  return {
+    type: Type.OBJECT,
+    properties: {
+      needMoreInfo: { type: Type.BOOLEAN },
+      questions: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
+      answer,
+    },
+    required: ['needMoreInfo'],
+    propertyOrdering: ['needMoreInfo', 'questions', 'answer'],
+  };
+}
 
 const clean = (v: unknown, max = 600): string =>
   typeof v === 'string' ? v.replace(/[*`#]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -110,7 +127,7 @@ export function validateAnalyzePayload(
   const escalate = clean(a.escalate, 1200);
   const doNot = clean(a.doNot, 1200);
   if (!steps.length || !escalate || !doNot) {
-    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Hỏi AI lại.' };
+    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Tra lỗi lại.' };
   }
   const sources = cleanList(a.sources, 200).filter((s) => {
     const ids = s.match(/lib-(?:a|an|g)\d+/g) || [];
@@ -131,8 +148,17 @@ export function validateAnalyzePayload(
 /** Ánh xạ lỗi từ SDK Gemini sang { status, error } hiển thị cho nhân viên.
  *  Dùng chung cho /api/analyze và /api/match — giữ nguyên thông báo tiếng Việt và mã
  *  trạng thái đã dùng từ trước, đừng đổi câu chữ nếu không có lý do rõ ràng. */
-export function mapGeminiError(error: any): { ok: false; status: number; error: string } {
+export function mapGeminiError(error: any): { ok: false; status: number; error: string; code?: 'AI_BUDGET' } {
   const message = String(error?.message || '');
+
+  if (error instanceof BudgetExceededError) {
+    return {
+      ok: false,
+      status: 429,
+      code: 'AI_BUDGET',
+      error: `Đã hết hạn mức AI tháng này ($${MONTHLY_BUDGET_USD}). AI tự mở lại từ ngày 1 tháng sau — trong lúc chờ, dùng kết quả thư viện.`,
+    };
+  }
 
   if (message.includes('SAFETY')) {
     return { ok: false, status: 500, error: 'Nội dung bị chặn do quy tắc an toàn. Vui lòng điều chỉnh mô tả lỗi.' };
@@ -143,7 +169,7 @@ export function mapGeminiError(error: any): { ok: false; status: number; error: 
   if (message.includes('API_KEY_INVALID') || message.includes('PERMISSION_DENIED') || message.includes('401') || message.includes('403')) {
     return { ok: false, status: 401, error: 'API Key không hợp lệ hoặc đã bị thu hồi. Vui lòng kiểm tra lại cấu hình.' };
   }
-  if (message.includes('UNAVAILABLE') || message.includes('503') || message.includes('DEADLINE_EXCEEDED')) {
+  if (isOverloadError(error)) {
     return { ok: false, status: 503, error: 'Dịch vụ Gemini đang quá tải hoặc phản hồi chậm. Vui lòng thử lại sau ít phút.' };
   }
 
@@ -222,9 +248,7 @@ export async function analyzeWithGemini(
   const mustAnswer = round >= MAX_CLARIFY_ROUNDS || clarifications.length > 0;
 
   try {
-    const genAI = new GoogleGenAI({ apiKey });
-    const response = await genAI.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(apiKey, {
       // API hiện bắt buộc phải có `role` dù kiểu khai báo của SDK ghi là optional —
       // thiếu role gây lỗi 400 "Please use a valid role: user, model".
       contents: { role: 'user', parts: [...imageParts, { text }] },
@@ -234,7 +258,7 @@ export async function analyzeWithGemini(
         thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
         maxOutputTokens: 2048,
         responseMimeType: 'application/json',
-        responseSchema: ANALYZE_SCHEMA,
+        responseSchema: buildAnalyzeSchema(mustAnswer),
       },
     });
 
@@ -248,7 +272,7 @@ export async function analyzeWithGemini(
 
     const data = validateAnalyzePayload(parsed, mustAnswer ? MAX_CLARIFY_ROUNDS : round, referenceIds);
     if ('error' in data) return { ok: false, status: 502, error: data.error };
-    console.log('[analyze]', JSON.stringify({ brand: brand.id, kind: data.kind, round, references: references.length }));
+    console.log('[analyze]', JSON.stringify({ brand: brand.id, model, kind: data.kind, round, references: references.length }));
     return { ok: true, data };
   } catch (error: any) {
     console.error('AI Analysis Error - full detail:', {

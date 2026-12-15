@@ -1,6 +1,10 @@
 import type { Context, Config } from '@netlify/functions';
 import { describeImageWithGemini } from '../../src/server/geminiImage';
 import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
+import { useNetlifyStores } from '../../src/server/netlifyStores';
+
+// Trần $20/tháng + thứ tự model do bộ tự bảo trì quyết định — dùng chung qua Netlify Blobs.
+useNetlifyStores();
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
@@ -37,7 +41,7 @@ export default async (req: Request, context: Context) => {
   const result = await describeImageWithGemini(apiKey, body?.brandId, body?.images, body?.note, body?.image);
 
   if (!result.ok) {
-    return json({ error: result.error }, result.status);
+    return json({ error: result.error, ...(result.code ? { code: result.code } : {}) }, result.status);
   }
 
   return json({ description: result.description }, 200);
