@@ -67,6 +67,10 @@ function codeMatches(given: string, allowed: string[]): boolean {
 }
 
 function checkAccess(code: string, allowedRaw: string | null | undefined, ip: string, now: number): GuardError | null {
+  // Thí điểm (Trung chốt 15/12/2026): chưa đặt SHOP_ACCESS_CODES → AI mở cho mọi người.
+  // Vẫn còn giới hạn lượt/phút theo IP và trần chi tiêu $20/tháng (aiBudget.ts).
+  // Muốn khóa lại: đặt SHOP_ACCESS_CODES trên Netlify, app tự hiện hộp nhập mã.
+  if (!(allowedRaw || '').trim()) return null;
   const allowed = parseAccessCodes(allowedRaw);
   if (!allowed.length) {
     return { status: 503, error: 'Máy chủ chưa cấu hình mã truy cập AI. Báo quản trị viên. Thư viện vẫn tra cứu được bình thường.' };

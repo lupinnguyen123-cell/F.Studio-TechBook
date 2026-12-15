@@ -23,10 +23,23 @@ test('describe limit is 5/min per IP', () => {
   assert.equal(req('2.2.2.2', now + 10), null);
 });
 
-test('khóa: chưa cấu hình SHOP_ACCESS_CODES thì chặn hẳn (503), không mở công khai', () => {
+test('thí điểm: chưa đặt SHOP_ACCESS_CODES → AI mở, không cần mã (vẫn có giới hạn lượt và trần $20)', () => {
+  // Trung chốt 15/12/2026: giai đoạn thí điểm để AI tự do.
   resetRateLimitForTests();
-  assert.equal(req('1.1.1.1', 0, 'shop-q1-abc123', '')?.status, 503);
+  assert.equal(req('1.1.1.1', 0, null, ''), null);
+  assert.equal(req('1.1.1.2', 0, null, '\n'), null); // (undefined thì hàm req tự dùng mã mặc định)
+  assert.equal(req('1.1.1.3', 0, 'ma-bat-ky', '  '), null);
+});
+
+test('khóa: có đặt SHOP_ACCESS_CODES nhưng không mã nào hợp lệ → chặn (503), không lỡ tay mở công khai', () => {
+  resetRateLimitForTests();
   assert.equal(req('1.1.1.1', 0, 'shop-q1-abc123', 'ngan')?.status, 503); // mã dưới 6 ký tự bị bỏ
+});
+
+test('vẫn giới hạn số lượt mỗi phút khi AI mở', () => {
+  resetRateLimitForTests();
+  for (let i = 0; i < 5; i++) assert.equal(req('9.9.9.9', i, null, ''), null);
+  assert.equal(req('9.9.9.9', 10, null, '')?.status, 429);
 });
 
 test('khóa: thiếu mã / sai mã → 401 kèm code ACCESS_CODE; đúng mã (bất kỳ shop) → qua', () => {
