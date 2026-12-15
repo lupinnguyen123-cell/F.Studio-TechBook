@@ -118,4 +118,4 @@ export interface ClarifyState {
 // 'fallback' = AI lỗi/hết lượt, items lấy từ findLibraryMatches chạy trên máy.
 export type MatchPanelState =
   | { kind: 'ai'; response: MatchResponse; items: KnowledgeItem[] }      // items theo đúng thứ tự response.matches
-  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable' | 'locked'; items: KnowledgeItem[] };
+  | { kind: 'fallback'; reason: 'rate_limit' | 'unavailable' | 'locked' | 'budget'; items: KnowledgeItem[] };

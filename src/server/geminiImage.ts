@@ -6,7 +6,7 @@ import { parseImageInputs } from './imageInput';
 
 const MAX_DESCRIPTION_LENGTH = 500;
 
-export type DescribeImageResult = { ok: true; description: string } | { ok: false; status: number; error: string };
+export type DescribeImageResult = { ok: true; description: string } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 function buildSystemInstruction(brandName: string): string {
   return `Bạn đọc các ảnh (1 đến 5 ảnh, cùng 1 ca) thiết bị hãng ${brandName} do nhân viên cửa hàng chụp để mô tả lỗi.

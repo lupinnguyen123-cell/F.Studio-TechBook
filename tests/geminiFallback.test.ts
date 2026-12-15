@@ -1,16 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FALLBACK_TIMEOUT_MS,
   GEMINI_FALLBACK_MODEL,
   GEMINI_MODEL,
+  HEDGE_DELAY_MS,
+  PRIMARY_TIMEOUT_MS,
   generateWithFallback,
   isOverloadError,
+  type GenerateFn,
 } from '../src/server/geminiClient';
+import { BudgetExceededError, memoryBudgetStore, monthKey } from '../src/server/aiBudget';
 import { mapGeminiError } from '../src/server/geminiAnalysis';
 
 const overloaded = Object.assign(new Error('Retryable HTTP Error: Service Unavailable'), { status: 503 });
 const busy429 = Object.assign(new Error('RESOURCE_EXHAUSTED'), { status: 429 });
 const badKey = Object.assign(new Error('API_KEY_INVALID'), { status: 400 });
+const NOW = new Date('2026-12-15T05:00:00Z');
+const usage = { promptTokenCount: 1000, candidatesTokenCount: 100 };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Model giả: trả lời sau `ms`, hoặc ném lỗi; ghi lại tín hiệu hủy của từng lượt. */
+function fake(plan: Record<string, { ms: number; error?: unknown }>) {
+  const calls: { model: string; timeoutMs: number; signal?: AbortSignal }[] = [];
+  const generate: GenerateFn = async (model, request, timeoutMs) => {
+    calls.push({ model, timeoutMs, signal: request.config?.abortSignal });
+    const p = plan[model];
+    await sleep(p.ms);
+    if (p.error) throw p.error;
+    return { text: model, usageMetadata: usage } as any;
+  };
+  return { calls, generate };
+}
+const opts = (extra: object = {}) => ({ store: memoryBudgetStore(), now: NOW, hedgeDelayMs: 30, ...extra });
 
 test('nhận diện lỗi quá tải: 503, 429, hết giờ; không tính lỗi khóa API', () => {
   assert.equal(isOverloadError(overloaded), true);
@@ -20,48 +42,72 @@ test('nhận diện lỗi quá tải: 503, 429, hết giờ; không tính lỗi 
   assert.equal(isOverloadError(badKey), false);
 });
 
-test('model chính trả lời được → không gọi model dự phòng', async () => {
-  const calls: string[] = [];
-  const r = await generateWithFallback('k', { contents: 'x' }, async (model) => {
-    calls.push(model);
-    return { text: 'ok' } as any;
-  });
-  assert.deepEqual(calls, [GEMINI_MODEL]);
+test('thời gian: mỗi lượt gọi ≥ 10 giây (Gemini trả 400 nếu ít hơn), chờ tối đa < 25 giây', () => {
+  assert.ok(PRIMARY_TIMEOUT_MS >= 10_000 && FALLBACK_TIMEOUT_MS >= 10_000);
+  assert.ok(HEDGE_DELAY_MS + FALLBACK_TIMEOUT_MS < 25_000);
+  assert.ok(PRIMARY_TIMEOUT_MS < 25_000);
+  assert.equal(HEDGE_DELAY_MS, 4_000);
+});
+
+test('model chính trả lời nhanh → không gọi dự phòng, ghi tiền vào tháng', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 5 }, [GEMINI_FALLBACK_MODEL]: { ms: 5 } });
+  const o = opts();
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, o);
   assert.equal(r.model, GEMINI_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL]);
+  assert.ok(r.costUsd > 0);
+  assert.equal(await o.store.get(monthKey(NOW)), r.costUsd);
 });
 
-test('model chính quá tải → chuyển ngay sang model dự phòng, mỗi model chỉ gọi 1 lần', async () => {
-  const calls: { model: string; timeoutMs: number }[] = [];
-  const r = await generateWithFallback('k', { contents: 'x' }, async (model, _req, timeoutMs) => {
-    calls.push({ model, timeoutMs });
-    if (model === GEMINI_MODEL) throw overloaded;
-    return { text: 'ok' } as any;
-  });
-  assert.deepEqual(calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
+test('gọi chồng: model chính chậm quá mốc chờ → gọi thêm dự phòng, lấy bên xong trước, hủy bên kia', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 200 }, [GEMINI_FALLBACK_MODEL]: { ms: 10 } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
   assert.equal(r.model, GEMINI_FALLBACK_MODEL);
-  // Tổng thời gian chờ tối đa phải dưới 25 giây (app tự ngắt ở giây 25).
-  assert.ok(calls.reduce((s, c) => s + c.timeoutMs, 0) < 25_000);
-  // Gemini trả 400 Bad Request ngay nếu giới hạn thời gian dưới 10 giây (đo 15/12/2026).
-  for (const c of calls) assert.ok(c.timeoutMs >= 10_000, `${c.model}: ${c.timeoutMs}ms < 10s`);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
+  assert.equal(f.calls[0].signal?.aborted, true);
 });
 
-test('lỗi không phải quá tải (khóa API sai) → không thử model dự phòng, ném lỗi gốc', async () => {
-  const calls: string[] = [];
-  await assert.rejects(
-    generateWithFallback('k', { contents: 'x' }, async (model) => {
-      calls.push(model);
-      throw badKey;
-    }),
-    badKey
-  );
-  assert.deepEqual(calls, [GEMINI_MODEL]);
+test('gọi chồng: model chính vẫn về trước dù dự phòng đã chạy → dùng model chính', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 50 }, [GEMINI_FALLBACK_MODEL]: { ms: 300 } });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
+  assert.equal(r.model, GEMINI_MODEL);
+  assert.equal(f.calls[1].signal?.aborted, true);
 });
 
-test('cả 2 model quá tải → ném lỗi, báo người dùng là Gemini quá tải', async () => {
-  await assert.rejects(
-    generateWithFallback('k', { contents: 'x' }, async () => {
-      throw overloaded;
-    }),
-    (e: any) => mapGeminiError(e).status === 503
-  );
+test('model chính báo quá tải ngay → gọi dự phòng liền, không chờ mốc gọi chồng', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 1, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 5 } });
+  const t = Date.now();
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ hedgeDelayMs: 5_000 }));
+  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  assert.ok(Date.now() - t < 1_000);
+});
+
+test('lỗi không phải quá tải (khóa API sai) → ném lỗi gốc, không gọi dự phòng', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 1, error: badKey }, [GEMINI_FALLBACK_MODEL]: { ms: 5 } });
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts()), badKey);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL]);
+});
+
+test('cả 2 model quá tải → báo Gemini quá tải (503)', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 1, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 1, error: overloaded } });
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts()), (e: any) => mapGeminiError(e).status === 503);
+});
+
+test('hết 20 đô trong tháng → không gọi Gemini, báo hết hạn mức', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 1 }, [GEMINI_FALLBACK_MODEL]: { ms: 1 } });
+  const o = opts();
+  await o.store.add(monthKey(NOW), 20);
+  await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, o), BudgetExceededError);
+  assert.equal(f.calls.length, 0);
+  const mapped = mapGeminiError(new BudgetExceededError(20));
+  assert.equal(mapped.code, 'AI_BUDGET');
+  assert.match(mapped.error, /hạn mức AI/);
+});
+
+test('sang tháng mới → AI mở lại', async () => {
+  const f = fake({ [GEMINI_MODEL]: { ms: 1 }, [GEMINI_FALLBACK_MODEL]: { ms: 1 } });
+  const o = opts();
+  await o.store.add('2026-11', 25);
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, o);
+  assert.equal(r.model, GEMINI_MODEL);
 });

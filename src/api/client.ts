@@ -50,7 +50,7 @@ export async function analyzeError(
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
+    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE', data?.code === 'AI_BUDGET');
   }
 
   if (data?.kind === 'library' && typeof data.libraryId === 'string') {
@@ -73,10 +73,13 @@ export async function getHealth(): Promise<{ status: string; aiConfigured: boole
 export class ApiError extends Error {
   status: number;
   accessDenied: boolean;
-  constructor(message: string, status: number, accessDenied = false) {
+  /** Máy chủ đã chạm trần chi tiêu AI của tháng (MONTHLY_BUDGET_USD). */
+  budgetExceeded: boolean;
+  constructor(message: string, status: number, accessDenied = false, budgetExceeded = false) {
     super(message);
     this.status = status;
     this.accessDenied = accessDenied;
+    this.budgetExceeded = budgetExceeded;
   }
 }
 
@@ -95,7 +98,7 @@ export async function matchLibrary(
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
+    throw new ApiError(data?.error || 'Đã có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE', data?.code === 'AI_BUDGET');
   }
 
   return data as MatchResponse;
@@ -117,7 +120,7 @@ export async function describeImage(
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new ApiError(data?.error || 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE');
+    throw new ApiError(data?.error || 'Không đọc được ảnh lúc này. Vui lòng thử lại sau.', res.status, data?.code === 'ACCESS_CODE', data?.code === 'AI_BUDGET');
   }
 
   return String(data.description ?? '');

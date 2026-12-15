@@ -11,6 +11,10 @@ import { IMAGE_TOO_LARGE_MESSAGE } from "./src/server/imageInput";
 import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
 import { ACCESS_CODE_HEADER, guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
+import { fileBudgetStore, setBudgetStore } from "./src/server/aiBudget";
+
+// Chạy máy: số tiền AI đã tiêu trong tháng lưu ở file (không commit) để khởi động lại không mất.
+setBudgetStore(fileBudgetStore(".ai-budget.json"));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -114,7 +118,7 @@ async function startServer() {
     const result = await analyzeWithGemini(geminiApiKey, req.body ?? {});
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json(result.data);
   });
@@ -124,7 +128,7 @@ async function startServer() {
     const result = await describeImageWithGemini(geminiApiKey, brandId, images, note, image);
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json({ description: result.description });
   });
@@ -134,7 +138,7 @@ async function startServer() {
     const result = await matchWithGemini(geminiApiKey, brandId, errorDescription);
 
     if (!result.ok) {
-      return res.status(result.status).json({ error: result.error });
+      return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
     res.json(result.data);
   });

@@ -5,7 +5,7 @@ import { MATCH_CANDIDATE_LIMIT, findLibraryMatches } from '../lib/searchLibrary'
 import { MatchConfidence, MatchItem, MatchResponse } from '../types';
 import { MAX_ERROR_DESCRIPTION_LENGTH, mapGeminiError } from './geminiAnalysis';
 
-export type MatchResult = { ok: true; data: MatchResponse } | { ok: false; status: number; error: string };
+export type MatchResult = { ok: true; data: MatchResponse } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 // Lớp 1: MATCH_CANDIDATE_LIMIT ứng viên từ findLibraryMatches (cùng hàm chấm điểm với
 // client). Gemini CHỈ được chọn trong tập này, không còn đọc cả thư viện: danh mục

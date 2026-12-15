@@ -97,6 +97,8 @@ export function MatchResultPanel({
     const message =
       panel.reason === 'locked'
         ? 'Chưa có mã truy cập AI hợp lệ — đây là kết quả tìm trong thư viện.'
+        : panel.reason === 'budget'
+          ? 'Đã hết hạn mức AI tháng này — AI tự mở lại từ ngày 1 tháng sau. Đây là kết quả tìm trong thư viện.'
         : panel.reason === 'rate_limit'
           ? 'AI đã hết lượt hoặc đang bận — đây là kết quả tìm trong thư viện.'
           : 'AI đang không khả dụng — đây là kết quả tìm trong thư viện.';

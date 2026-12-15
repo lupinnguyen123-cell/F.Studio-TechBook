@@ -1,4 +1,5 @@
 import { ThinkingLevel, Type } from '@google/genai';
+import { BudgetExceededError, MONTHLY_BUDGET_USD } from './aiBudget';
 import { GEMINI_MODEL, generateWithFallback, isOverloadError } from './geminiClient';
 import { BRANDS } from '../constants';
 import { parseImageInputs } from './imageInput';
@@ -23,7 +24,7 @@ export type AnalyzeData =
   | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
   | { kind: 'answer'; result: string; source: 'ai' };
 
-export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string };
+export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 // Quy tắc đã chốt của F.Studio — AI không được làm trái, không được viết khác đi.
 const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ nguyên ý, không viết khác đi):
@@ -128,8 +129,17 @@ export function validateAnalyzePayload(
 /** Ánh xạ lỗi từ SDK Gemini sang { status, error } hiển thị cho nhân viên.
  *  Dùng chung cho /api/analyze và /api/match — giữ nguyên thông báo tiếng Việt và mã
  *  trạng thái đã dùng từ trước, đừng đổi câu chữ nếu không có lý do rõ ràng. */
-export function mapGeminiError(error: any): { ok: false; status: number; error: string } {
+export function mapGeminiError(error: any): { ok: false; status: number; error: string; code?: 'AI_BUDGET' } {
   const message = String(error?.message || '');
+
+  if (error instanceof BudgetExceededError) {
+    return {
+      ok: false,
+      status: 429,
+      code: 'AI_BUDGET',
+      error: `Đã hết hạn mức AI tháng này ($${MONTHLY_BUDGET_USD}). AI tự mở lại từ ngày 1 tháng sau — trong lúc chờ, dùng kết quả thư viện.`,
+    };
+  }
 
   if (message.includes('SAFETY')) {
     return { ok: false, status: 500, error: 'Nội dung bị chặn do quy tắc an toàn. Vui lòng điều chỉnh mô tả lỗi.' };

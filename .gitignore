@@ -8,3 +8,6 @@ coverage/
 !.env.example
 .netlify/
 public/so-tay-ky-thuat.zip
+
+# Số tiền AI đã tiêu khi chạy máy (npm run dev)
+.ai-budget.json

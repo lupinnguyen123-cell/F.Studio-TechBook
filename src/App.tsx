@@ -86,11 +86,12 @@ export default function App() {
   const [accessPrompt, setAccessPrompt] = useState<string | null>(null);
 
   /** Lý do hạ về kết quả thư viện; lỗi mã truy cập thì mở luôn hộp nhập mã. */
-  const fallbackReason = (error: unknown): 'rate_limit' | 'unavailable' | 'locked' => {
+  const fallbackReason = (error: unknown): 'rate_limit' | 'unavailable' | 'locked' | 'budget' => {
     if (error instanceof ApiError && error.accessDenied) {
       setAccessPrompt(error.message);
       return 'locked';
     }
+    if (error instanceof ApiError && error.budgetExceeded) return 'budget';
     return error instanceof ApiError && error.status === 429 ? 'rate_limit' : 'unavailable';
   };
 

@@ -1,6 +1,10 @@
 import type { Context, Config } from '@netlify/functions';
 import { describeImageWithGemini } from '../../src/server/geminiImage';
 import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
+import { netlifyBlobsBudgetStore, setBudgetStore } from '../../src/server/aiBudget';
+
+// Trần $20/tháng: mọi instance function cộng tiền vào cùng 1 chỗ (Netlify Blobs).
+setBudgetStore(netlifyBlobsBudgetStore());
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
@@ -37,7 +41,7 @@ export default async (req: Request, context: Context) => {
   const result = await describeImageWithGemini(apiKey, body?.brandId, body?.images, body?.note, body?.image);
 
   if (!result.ok) {
-    return json({ error: result.error }, result.status);
+    return json({ error: result.error, ...(result.code ? { code: result.code } : {}) }, result.status);
   }
 
   return json({ description: result.description }, 200);
