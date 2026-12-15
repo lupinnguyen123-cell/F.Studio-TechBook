@@ -18,13 +18,17 @@ import { getModelOrder } from './maintenance';
 // sau 15–20 giây vẫn kịp. Cả lượt vẫn bị chặn bởi hạn chót DEADLINE_MS bên dưới.
 export const PRIMARY_TIMEOUT_MS = 30_000;
 export const FALLBACK_TIMEOUT_MS = 30_000;
-// Gọi chồng (Trung chọn 15/12/2026): model chính chưa xong sau 4 giây thì gọi thêm model
-// dự phòng song song, lấy bên xong trước, hủy bên kia. Đổi lại, lượt chậm có thể bị tính
-// tiền cả 2 model.
-export const HEDGE_DELAY_MS = 4_000;
-// Thử lại 1 lần khi cả 2 model báo quá tải (Google trả 503 chập chờn, đo 15/12/2026: 1/4
-// lượt; lượt sau thường được ngay) — chỉ khi còn ≥ MIN_RETRY_WINDOW_MS trước hạn chót.
+// Gọi chồng (Trung chọn 15/12/2026): model chính chưa xong sau HEDGE_DELAY_MS thì gọi thêm
+// model dự phòng song song, lấy bên xong trước, hủy bên kia. Đổi lại, lượt chậm có thể bị tính
+// tiền cả 2 model. Mốc 4 → 8 giây sau thử tải 15/12/2026: model chính thường mất 5–9 giây nên
+// ở mốc 4 giây gần như lượt nào cũng gọi cả 2 (tốn gấp đôi, thêm tải lên Google) mà model
+// chính vẫn về trước.
+export const HEDGE_DELAY_MS = 8_000;
+// Cả 2 model báo quá tải (Google trả 503 chập chờn) → thử lại tối đa RETRY_MODELS.length lần,
+// lần 1 bằng model đứng đầu (ít lỗi hơn), lần 2 bằng model còn lại; đợi RETRY_DELAY_MS × số
+// lần. Chỉ khi còn ≥ MIN_RETRY_WINDOW_MS trước hạn chót.
 export const RETRY_DELAY_MS = 1_000;
+const MAX_RETRIES = 2;
 const MIN_RETRY_WINDOW_MS = 3_000;
 // Hạn chót cả lượt: hết giờ thì hủy mọi lượt gọi và báo quá tải (503 tiếng Việt).
 // 50 giây (Trung chốt 15/12/2026 "chờ tối đa"): Netlify gói Personal cắt mỗi lượt ở 60 giây
@@ -99,7 +103,7 @@ export async function generateWithFallback(
   return new Promise((resolve, reject) => {
     let settled = false;
     let fallbackStarted = false;
-    let retried = false;
+    let retries = 0;
     let pending = 0;
     const controllers = new Map<string, AbortController>();
 
@@ -160,13 +164,15 @@ export async function generateWithFallback(
             return startFallback();
           }
           if (pending > 0) return;
-          const remaining = left() - retryDelay;
-          if (!retried && isOverloadError(error) && remaining >= MIN_RETRY_WINDOW_MS) {
-            retried = true;
-            console.warn('[gemini] cả 2 model quá tải, thử lại 1 lần', { status: error?.status ?? error?.code });
+          const wait = retryDelay * (retries + 1);
+          const remaining = left() - wait;
+          if (retries < MAX_RETRIES && isOverloadError(error) && remaining >= MIN_RETRY_WINDOW_MS) {
+            const retryModel = retries === 0 ? firstModel : backupModel;
+            retries++;
+            console.warn('[gemini] cả 2 model quá tải, thử lại', { lan: retries, model: retryModel, status: error?.status ?? error?.code });
             setTimeout(() => {
-              if (!settled) run(backupModel, Math.min(FALLBACK_TIMEOUT_MS, remaining));
-            }, retryDelay);
+              if (!settled) run(retryModel, Math.min(PRIMARY_TIMEOUT_MS, remaining));
+            }, wait);
             return;
           }
           finish(() => reject(error));

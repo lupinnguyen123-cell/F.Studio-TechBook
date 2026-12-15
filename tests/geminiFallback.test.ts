@@ -53,7 +53,9 @@ test('thời gian: mỗi lượt gọi ≥ 10 giây; máy chủ dừng trước 
   assert.ok(DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
   assert.ok(NETLIFY_DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
   assert.ok(AI_REQUEST_TIMEOUT_MS < 60_000);
-  assert.equal(HEDGE_DELAY_MS, 4_000);
+  // Thử tải 15/12/2026: model chính thường mất 5–9 giây → gọi chồng ở giây 4 gần như lượt nào
+  // cũng tốn gấp đôi mà model chính vẫn về trước. Dời sang giây 8.
+  assert.equal(HEDGE_DELAY_MS, 8_000);
 });
 
 test('model chính trả lời nhanh → không gọi dự phòng, ghi tiền vào tháng', async () => {
@@ -163,21 +165,32 @@ test('review #3: hàm gọi model ném lỗi ngay (không qua Promise) → vẫn
 });
 
 // 15/12/2026: Google trả 503 chập chờn (đo 1/4 lượt), lượt sau thường được ngay.
-test('cả 2 model quá tải nhanh → đợi chút rồi thử lại 1 lần, được thì trả lời', async () => {
+// Thử tải 15/12/2026: model dự phòng (3.5-lite) hay báo 503 hơn → lần thử lại đầu dùng model chính.
+test('cả 2 model quá tải → thử lại bằng model CHÍNH trước, được thì trả lời', async () => {
+  const f = fake({
+    [GEMINI_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+    [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded },
+  });
+  const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
+  assert.equal(r.model, GEMINI_MODEL);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL]);
+  assert.ok(f.calls[2].timeoutMs >= 10_000);
+});
+
+test('thử lại lần 1 vẫn lỗi → lần 2 bằng model dự phòng', async () => {
   const f = fake({
     [GEMINI_MODEL]: { ms: 5, error: overloaded },
     [GEMINI_FALLBACK_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
   });
   const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts());
   assert.equal(r.model, GEMINI_FALLBACK_MODEL);
-  assert.equal(f.calls.length, 3);
-  assert.ok(f.calls[2].timeoutMs >= 10_000);
+  assert.deepEqual(f.calls.map((c) => c.model), [GEMINI_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
 });
 
-test('thử lại vẫn quá tải → báo lỗi, chỉ thử lại đúng 1 lần', async () => {
+test('thử lại vẫn quá tải → báo lỗi, thử lại tối đa 2 lần', async () => {
   const f = fake({ [GEMINI_MODEL]: { ms: 5, error: overloaded }, [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded } });
   await assert.rejects(generateWithFallback('k', { contents: 'x' }, f.generate, opts()), (e: any) => e.status === 503);
-  assert.equal(f.calls.length, 3);
+  assert.equal(f.calls.length, 4);
 });
 
 test('không còn đủ thời gian trước hạn chót → không thử lại', async () => {
@@ -199,13 +212,13 @@ test('quá hạn chót → hủy mọi lượt gọi, báo quá tải', async ()
   assert.ok(f.calls.every((c) => c.signal?.aborted));
 });
 
-test('hạn chót ngắn (Netlify) vẫn thử lại nhanh khi 2 model báo quá tải ngay', async () => {
+test('hạn chót ngắn vẫn thử lại nhanh khi 2 model báo quá tải ngay', async () => {
   const f = fake({
-    [GEMINI_MODEL]: { ms: 5, error: overloaded },
-    [GEMINI_FALLBACK_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+    [GEMINI_MODEL]: [{ ms: 5, error: overloaded }, { ms: 5 }],
+    [GEMINI_FALLBACK_MODEL]: { ms: 5, error: overloaded },
   });
   const r = await generateWithFallback('k', { contents: 'x' }, f.generate, opts({ deadlineMs: 9_500 }));
-  assert.equal(r.model, GEMINI_FALLBACK_MODEL);
+  assert.equal(r.model, GEMINI_MODEL);
   // Gemini báo 400 nếu hạn dưới 10 giây → luôn gửi ≥ 10 giây, máy chủ tự hủy theo hạn chót.
   assert.ok(f.calls.every((c) => c.timeoutMs >= 10_000));
 });

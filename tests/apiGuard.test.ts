@@ -75,3 +75,17 @@ test('giới hạn theo mã: 1 mã dùng từ nhiều IP vẫn bị chặn khi v
 test('parseAccessCodes tách dấu phẩy, bỏ mã quá ngắn', () => {
   assert.deepEqual(parseAccessCodes(' abcdef ,x, 1234567 '), ['abcdef', '1234567']);
 });
+
+// Thử tải 15/12/2026: câu trả lời lấy từ bộ nhớ (không gọi AI, không tốn tiền) không được
+// ăn vào giới hạn lượt của cả shop.
+test('trả lại lượt: lượt trả từ bộ nhớ không tính vào giới hạn', async () => {
+  const { refundRateLimit } = await import('../src/server/apiGuard');
+  resetRateLimitForTests();
+  const call = (now: number) =>
+    guardApiRequest({ route: 'analyze', method: 'POST', contentType: 'application/json', ip: '7.7.7.7', now, accessCode: null, allowedCodes: '' });
+  for (let i = 0; i < RATE_LIMIT_PER_MINUTE.analyze; i++) assert.equal(call(i), null);
+  assert.equal(call(100)?.status, 429);
+  refundRateLimit({ route: 'analyze', ip: '7.7.7.7', accessCode: null });
+  assert.equal(call(200), null);
+  assert.equal(call(300)?.status, 429);
+});

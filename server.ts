@@ -10,7 +10,7 @@ import { analyzeWithGemini } from "./src/server/geminiAnalysis";
 import { IMAGE_TOO_LARGE_MESSAGE } from "./src/server/imageInput";
 import { describeImageWithGemini } from "./src/server/geminiImage";
 import { matchWithGemini } from "./src/server/geminiMatch";
-import { ACCESS_CODE_HEADER, guardApiRequest, type ApiRoute } from "./src/server/apiGuard";
+import { ACCESS_CODE_HEADER, guardApiRequest, refundRateLimit, type ApiRoute } from "./src/server/apiGuard";
 import { fileBudgetStore, setBudgetStore } from "./src/server/aiBudget";
 import { fileStateStore, runMaintenance, setStateStore } from "./src/server/maintenance";
 import { buildStatusReport, runMaintenanceIfDue } from "./src/server/statusReport";
@@ -152,6 +152,8 @@ async function startServer() {
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}) });
     }
+    // Trả từ bộ nhớ (không gọi AI) → không tính vào giới hạn lượt của shop.
+    if (result.fromCache) refundRateLimit({ route: "analyze", ip: req.ip || req.socket.remoteAddress, accessCode: req.get(ACCESS_CODE_HEADER) });
     res.json(result.data);
   });
 

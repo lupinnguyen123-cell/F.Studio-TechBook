@@ -29,6 +29,7 @@ test('câu hỏi đã lưu → trả ngay, không cần gọi AI (khóa API rỗ
   await c.set(answerCacheKey('Apple', 'iphone 15 báo sos mất sóng'), cached);
   const r = await analyzeWithGemini('', { brandId: 'Apple', errorDescription: 'iPhone 15 báo SOS mất sóng' });
   assert.ok(r.ok && r.data.kind === 'answer' && r.data.result === 'ĐÃ LƯU');
+  assert.ok(r.ok && r.fromCache === true);
 });
 
 test('kèm ảnh hoặc đang trả lời câu hỏi bổ sung → không dùng bộ nhớ', async () => {

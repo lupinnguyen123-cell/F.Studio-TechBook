@@ -27,7 +27,7 @@ export type AnalyzeData =
   | { kind: 'clarify'; questions: string[]; round: number; source: 'ai' }
   | { kind: 'answer'; result: string; source: 'ai' };
 
-export type AnalyzeResult = { ok: true; data: AnalyzeData } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
+export type AnalyzeResult = { ok: true; data: AnalyzeData; fromCache?: boolean } | { ok: false; status: number; error: string; code?: 'AI_BUDGET' };
 
 // Quy tắc đã chốt của F.Studio — AI không được làm trái, không được viết khác đi.
 export const FIXED_RULES = `QUY TẮC ĐÃ CHỐT CỦA F.STUDIO (bắt buộc giữ nguyên ý, không viết khác đi):
@@ -256,7 +256,7 @@ export async function analyzeWithGemini(
       const hit = await getAnswerCache().get(cacheKey);
       if (hit) {
         console.log('[analyze]', JSON.stringify({ brand: brand.id, kind: hit.kind, cache: true }));
-        return { ok: true, data: hit };
+        return { ok: true, data: hit, fromCache: true };
       }
     } catch (error: any) {
       console.error('[answer-cache] không đọc được', { message: error?.message });

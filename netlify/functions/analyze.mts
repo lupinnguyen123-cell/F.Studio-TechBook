@@ -1,6 +1,6 @@
 import type { Context, Config } from '@netlify/functions';
 import { analyzeWithGemini } from '../../src/server/geminiAnalysis';
-import { ACCESS_CODE_HEADER, guardApiRequest } from '../../src/server/apiGuard';
+import { ACCESS_CODE_HEADER, guardApiRequest, refundRateLimit } from '../../src/server/apiGuard';
 import { useNetlifyStores } from '../../src/server/netlifyStores';
 
 // Trần $20/tháng + thứ tự model do bộ tự bảo trì quyết định — dùng chung qua Netlify Blobs.
@@ -44,6 +44,8 @@ export default async (req: Request, context: Context) => {
     return json({ error: result.error, ...(result.code ? { code: result.code } : {}) }, result.status);
   }
 
+  // Trả từ bộ nhớ (không gọi AI) → không tính vào giới hạn lượt của shop.
+  if (result.fromCache) refundRateLimit({ route: 'analyze', ip: context.ip, accessCode: req.headers.get(ACCESS_CODE_HEADER) });
   return json(result.data, 200);
 };
 

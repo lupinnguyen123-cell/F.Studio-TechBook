@@ -150,6 +150,17 @@ export function guardApiRequest(opts: {
   );
 }
 
+/** Trả lại 1 lượt vừa tính (theo IP và theo mã) — dùng khi câu trả lời lấy từ bộ nhớ, không
+ *  gọi AI: cả shop chung 1 IP, lượt miễn phí không được làm nhân viên khác bị chặn. */
+export function refundRateLimit(opts: { route: ApiRoute; ip: string | null | undefined; accessCode: string | null | undefined }): void {
+  const ip = opts.ip || 'unknown';
+  const code = (opts.accessCode || '').trim().slice(0, 200);
+  for (const key of [`${opts.route}|${ip}`, `${opts.route}|code|${digest(code).toString('hex')}`]) {
+    const ts = hits.get(key);
+    if (ts?.length) ts.pop();
+  }
+}
+
 /** Chỉ dùng cho kiểm thử: xóa bộ đếm. */
 export function resetRateLimitForTests(): void {
   hits.clear();
