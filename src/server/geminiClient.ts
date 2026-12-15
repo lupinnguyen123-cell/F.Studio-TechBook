@@ -14,11 +14,10 @@ import { getModelOrder } from './maintenance';
 
 // Mỗi model chỉ gọi 1 lần (tắt thử lại của SDK). Không đặt hạn dưới 10 giây: Gemini trả
 // 400 Bad Request ngay khi hạn chót dưới 10 giây (đo 15/12/2026).
-// Nới 15/12/2026 (10/12 giây → 20/19 giây): lúc Gemini chậm, cả 2 model đều hết giờ ở giây
-// 16 dù app còn chờ tới giây 25 → nhân viên thấy "AI không khả dụng" oan. Giờ chờ tối đa
-// 4 + 19 = 23 giây, chừa 2 giây cho mạng và ghi tiền trước khi app tự ngắt ở giây 25.
-export const PRIMARY_TIMEOUT_MS = 20_000;
-export const FALLBACK_TIMEOUT_MS = 19_000;
+// Nới 15/12/2026 (10/12 → 30/30 giây, Trung chốt "chờ tối đa"): lúc Gemini chậm, model trả lời
+// sau 15–20 giây vẫn kịp. Cả lượt vẫn bị chặn bởi hạn chót DEADLINE_MS bên dưới.
+export const PRIMARY_TIMEOUT_MS = 30_000;
+export const FALLBACK_TIMEOUT_MS = 30_000;
 // Gọi chồng (Trung chọn 15/12/2026): model chính chưa xong sau 4 giây thì gọi thêm model
 // dự phòng song song, lấy bên xong trước, hủy bên kia. Đổi lại, lượt chậm có thể bị tính
 // tiền cả 2 model.
@@ -28,12 +27,12 @@ export const HEDGE_DELAY_MS = 4_000;
 export const RETRY_DELAY_MS = 1_000;
 const MIN_RETRY_WINDOW_MS = 3_000;
 // Hạn chót cả lượt: hết giờ thì hủy mọi lượt gọi và báo quá tải (503 tiếng Việt).
-// 23 giây, chừa 2 giây trước khi app tự ngắt ở giây 25. Netlify (gói Personal, Trung đăng ký
-// 15/12/2026): tài liệu docs.netlify.com/build/functions/configuration ghi giới hạn mỗi lượt
-// 60 giây, không đổi được → dùng chung 23 giây. Nếu sau này về gói có giới hạn thấp hơn, đặt
-// NETLIFY_DEADLINE_MS thấp hơn giới hạn đó (useNetlifyStores() áp dụng).
-export const DEADLINE_MS = 23_000;
-export const NETLIFY_DEADLINE_MS = 23_000;
+// 50 giây (Trung chốt 15/12/2026 "chờ tối đa"): Netlify gói Personal cắt mỗi lượt ở 60 giây
+// (docs.netlify.com/build/functions/configuration, không đổi được), app tự ngắt ở giây 55
+// (AI_REQUEST_TIMEOUT_MS) → máy chủ dừng ở giây 50 để kịp trả lỗi gọn. Nếu sau này về gói có
+// giới hạn thấp hơn, đặt NETLIFY_DEADLINE_MS thấp hơn giới hạn đó (useNetlifyStores() áp dụng).
+export const DEADLINE_MS = 50_000;
+export const NETLIFY_DEADLINE_MS = 50_000;
 let aiDeadlineMs = DEADLINE_MS;
 export function setAiDeadlineMs(ms: number): void {
   aiDeadlineMs = ms;

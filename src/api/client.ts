@@ -2,6 +2,10 @@ import { AnalyzeResponse, Brand, Clarification } from '../types';
 
 // Mã truy cập AI của shop: nhân viên nhập 1 lần trên mỗi máy, lưu ở localStorage máy đó,
 // gửi kèm header X-Shop-Code cho mọi endpoint AI. Thư viện không cần mã.
+/** App chờ AI tối đa 55 giây rồi tự ngắt (Trung chốt 15/12/2026: "chờ tối đa"). Netlify cắt
+ *  mỗi lượt ở 60 giây; máy chủ tự dừng ở giây 50 (DEADLINE_MS) để còn kịp báo lỗi gọn. */
+export const AI_REQUEST_TIMEOUT_MS = 55_000;
+
 const ACCESS_CODE_KEY = 'sotay-ky-thuat:ma-truy-cap-ai';
 
 export function getAccessCode(): string {

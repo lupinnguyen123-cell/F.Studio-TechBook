@@ -46,12 +46,13 @@ test('nhận diện lỗi quá tải: 503, 429, hết giờ; không tính lỗi 
   assert.equal(isOverloadError(badKey), false);
 });
 
-test('thời gian: mỗi lượt gọi ≥ 10 giây (Gemini trả 400 nếu ít hơn), chờ tối đa < 25 giây', () => {
+test('thời gian: mỗi lượt gọi ≥ 10 giây; máy chủ dừng trước app ≥ 5 giây; app ngắt trước Netlify (60 giây)', async () => {
+  const { DEADLINE_MS, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
+  const { AI_REQUEST_TIMEOUT_MS } = await import('../src/api/client');
   assert.ok(PRIMARY_TIMEOUT_MS >= 10_000 && FALLBACK_TIMEOUT_MS >= 10_000);
-  // Chừa ≥ 2 giây cho mạng/ghi tiền trước khi app tự ngắt ở giây 25.
-  assert.ok(HEDGE_DELAY_MS + FALLBACK_TIMEOUT_MS <= 23_000);
-  assert.ok(PRIMARY_TIMEOUT_MS <= 23_000);
-  assert.ok(PRIMARY_TIMEOUT_MS < 25_000);
+  assert.ok(DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
+  assert.ok(NETLIFY_DEADLINE_MS + 5_000 <= AI_REQUEST_TIMEOUT_MS);
+  assert.ok(AI_REQUEST_TIMEOUT_MS < 60_000);
   assert.equal(HEDGE_DELAY_MS, 4_000);
 });
 
@@ -209,13 +210,13 @@ test('hạn chót ngắn (Netlify) vẫn thử lại nhanh khi 2 model báo quá
   assert.ok(f.calls.every((c) => c.timeoutMs >= 10_000));
 });
 
-test('hạn chót mặc định 23 giây, đặt lại được theo gói Netlify', async () => {
+test('hạn chót mặc định 50 giây, đặt lại được theo gói Netlify', async () => {
   const { getAiDeadlineMs, setAiDeadlineMs, NETLIFY_DEADLINE_MS } = await import('../src/server/geminiClient');
-  assert.equal(getAiDeadlineMs(), 23_000);
+  assert.equal(getAiDeadlineMs(), 50_000);
   setAiDeadlineMs(NETLIFY_DEADLINE_MS);
-  // Netlify gói Personal: 60 giây/lượt; app tự ngắt ở giây 25 → hạn chót phải dưới 25 giây.
-  assert.ok(getAiDeadlineMs() <= 23_000);
+  // Netlify gói Personal: 60 giây/lượt; app tự ngắt ở giây 55.
+  assert.ok(getAiDeadlineMs() <= 50_000);
   setAiDeadlineMs(9_500);
   assert.equal(getAiDeadlineMs(), 9_500);
-  setAiDeadlineMs(23_000);
+  setAiDeadlineMs(50_000);
 });

@@ -8,7 +8,7 @@ import { AlertCircle, Home, Library, History as HistoryIcon, Sun, Moon } from 'l
 import { AnimatePresence } from 'motion/react';
 import { BRANDS, HIDDEN_BRANDS, SINGLE_BRAND_ID, VISIBLE_BRANDS } from './constants';
 import { Brand, Clarification, ClarifyState, KnowledgeItem, LibraryEntry, MatchPanelState, ResultSource } from './types';
-import { ApiError, analyzeError, describeImage, getAccessCode, getHealth, setAccessCode } from './api/client';
+import { AI_REQUEST_TIMEOUT_MS, ApiError, analyzeError, describeImage, getAccessCode, getHealth, setAccessCode } from './api/client';
 import { AccessCodeDialog } from './components/AccessCodeDialog';
 import { useHistory, HistoryItem } from './hooks/useHistory';
 import { useFeedback, FeedbackOutcome } from './hooks/useFeedback';
@@ -293,7 +293,7 @@ export default function App() {
     // Không có timeout thì Gemini treo là nút "Đang hỏi AI..." quay mãi. Dựng tay vì
     // AbortSignal.timeout() chưa có trên Safari/iOS cũ.
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
 
     try {
       const response = await analyzeError(bid, description, controller.signal, (attachedImages[bid] ?? []).map((img) => img.base64), clarify);
@@ -373,7 +373,7 @@ export default function App() {
       setImageErrors((prev) => ({ ...prev, [bid]: null }));
       // Dựng timeout bằng AbortController (AbortSignal.timeout chưa có trên Safari/iOS cũ).
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 25000);
+      const timer = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
       try {
         description = await describeImage(bid, images.map((img) => img.base64), note, controller.signal);
         describeCacheRef.current.set(cacheKey, description);
