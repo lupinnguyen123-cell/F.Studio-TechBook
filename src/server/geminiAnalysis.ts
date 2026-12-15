@@ -6,7 +6,7 @@ import { parseImageInputs } from './imageInput';
 import { findLibraryMatches } from '../lib/searchLibrary';
 import type { KnowledgeItem } from '../types';
 import { buildSopSolution } from '../lib/solutionText';
-import { WARRANTY_AI_RULES } from '../lib/warrantyTerms';
+import { WARRANTY_AI_RULES, enforceReinstallForm } from '../lib/warrantyTerms';
 
 // Model + cơ chế chuyển model dự phòng khi quá tải: xem geminiClient.ts.
 export { GEMINI_MODEL };
@@ -154,13 +154,19 @@ export function validateAnalyzePayload(
     const ids = s.match(/lib-(?:a|an|g)\d+/g) || [];
     return ids.every((id) => referenceIds.has(id));
   });
+  // Cài đặt lại máy → bắt buộc bước ký Biên bản cài đặt thiết bị ngay trước (warrantyTerms.ts).
+  const form = enforceReinstallForm({
+    steps,
+    ifStill: cleanList(a.ifStill).length ? cleanList(a.ifStill) : ['Chuyển sang phần Dừng và gửi hãng.'],
+    doNot,
+  });
   const result = buildSopSolution({
     sources: sources.length ? sources : ['Không có nguồn tham chiếu cụ thể — đối chiếu kỹ trước khi làm theo'],
     quickCheck: clean(a.quickCheck, 800) || 'Xác nhận lại đúng triệu chứng khách mô tả.',
-    steps,
-    ifStill: cleanList(a.ifStill).length ? cleanList(a.ifStill) : ['Chuyển sang phần Dừng và gửi hãng.'],
+    steps: form.steps,
+    ifStill: form.ifStill,
     escalate,
-    doNot,
+    doNot: form.doNot,
     say: clean(a.say, 400) || 'Dạ em kiểm tra theo các bước trên trước, có kết quả em báo anh/chị ngay ạ.',
   });
   return { kind: 'answer', result, source: 'ai' };
