@@ -1,15 +1,12 @@
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { ThinkingLevel, Type } from '@google/genai';
+import { GEMINI_MODEL, generateWithFallback, isOverloadError } from './geminiClient';
 import { BRANDS } from '../constants';
 import { parseImageInputs } from './imageInput';
 import { findLibraryMatches, findStrongLibraryMatch } from '../lib/searchLibrary';
 import { buildSopSolution } from '../lib/solutionText';
 
-// Model ổn định hiện hành (thay cho bản preview cũ) — kiểm tra lại tại
-// ai.google.dev/gemini-api/docs/models nếu sau này lại gặp lỗi model không tồn tại.
-// Lưu ý: bản mới nhất "gemini-3.7-flash" tại thời điểm sửa đang bị Google báo quá tải
-// (503 UNAVAILABLE) khi test trực tiếp — dùng "gemini-3.6-flash" (bản liền trước, đã
-// xác nhận hoạt động ổn định) thay vì mù quáng lấy bản mới nhất theo docs.
-export const GEMINI_MODEL = 'gemini-3.6-flash';
+// Model + cơ chế chuyển model dự phòng khi quá tải: xem geminiClient.ts.
+export { GEMINI_MODEL };
 export const MAX_ERROR_DESCRIPTION_LENGTH = 4000;
 
 export const MAX_CLARIFY_ROUNDS = 2;
@@ -110,7 +107,7 @@ export function validateAnalyzePayload(
   const escalate = clean(a.escalate, 1200);
   const doNot = clean(a.doNot, 1200);
   if (!steps.length || !escalate || !doNot) {
-    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Hỏi AI lại.' };
+    return { error: 'AI trả lời chưa đủ các phần bắt buộc. Vui lòng bấm Tra lỗi lại.' };
   }
   const sources = cleanList(a.sources, 200).filter((s) => {
     const ids = s.match(/lib-(?:a|an|g)\d+/g) || [];
@@ -143,7 +140,7 @@ export function mapGeminiError(error: any): { ok: false; status: number; error: 
   if (message.includes('API_KEY_INVALID') || message.includes('PERMISSION_DENIED') || message.includes('401') || message.includes('403')) {
     return { ok: false, status: 401, error: 'API Key không hợp lệ hoặc đã bị thu hồi. Vui lòng kiểm tra lại cấu hình.' };
   }
-  if (message.includes('UNAVAILABLE') || message.includes('503') || message.includes('DEADLINE_EXCEEDED')) {
+  if (isOverloadError(error)) {
     return { ok: false, status: 503, error: 'Dịch vụ Gemini đang quá tải hoặc phản hồi chậm. Vui lòng thử lại sau ít phút.' };
   }
 
@@ -222,9 +219,7 @@ export async function analyzeWithGemini(
   const mustAnswer = round >= MAX_CLARIFY_ROUNDS || clarifications.length > 0;
 
   try {
-    const genAI = new GoogleGenAI({ apiKey });
-    const response = await genAI.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(apiKey, {
       // API hiện bắt buộc phải có `role` dù kiểu khai báo của SDK ghi là optional —
       // thiếu role gây lỗi 400 "Please use a valid role: user, model".
       contents: { role: 'user', parts: [...imageParts, { text }] },
@@ -248,7 +243,7 @@ export async function analyzeWithGemini(
 
     const data = validateAnalyzePayload(parsed, mustAnswer ? MAX_CLARIFY_ROUNDS : round, referenceIds);
     if ('error' in data) return { ok: false, status: 502, error: data.error };
-    console.log('[analyze]', JSON.stringify({ brand: brand.id, kind: data.kind, round, references: references.length }));
+    console.log('[analyze]', JSON.stringify({ brand: brand.id, model, kind: data.kind, round, references: references.length }));
     return { ok: true, data };
   } catch (error: any) {
     console.error('AI Analysis Error - full detail:', {
