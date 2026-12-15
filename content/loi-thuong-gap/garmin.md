@@ -108,7 +108,7 @@
 3. Thả tay, đợi 5 giây rồi nhấn nút nguồn 1 lần để khởi động lại.
 4. Quan sát máy có vào được giao diện chính không; nếu vẫn treo, kết nối với Garmin Express trên máy tính để kiểm tra và cài lại phần mềm.
 
-**🚫 Tuyệt đối không được làm:** Không rút sạc/tháo pin (với máy có thể tháo) trong lúc máy đang cập nhật phần mềm dở dang — dễ làm hỏng vĩnh viễn firmware.
+**🚫 Tuyệt đối không được làm:** Không rút sạc/tháo pin (với máy có thể tháo) trong lúc máy đang cập nhật phần mềm dở dang — dễ làm hỏng vĩnh viễn firmware. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Em đang khởi động lại đồng hồ cho mình ạ, đa số trường hợp treo logo là do phần mềm và sẽ hết sau bước này."
 
@@ -265,7 +265,7 @@
 4. Thả tay, đợi vài giây rồi nhấn nút nguồn 1 lần để khởi động lại.
 5. Kiểm tra dữ liệu hoạt động gần nhất còn nguyên trong Garmin Connect không sau khi đồng bộ lại.
 
-**🚫 Tuyệt đối không được làm:** Không rút sạc đột ngột hoặc tháo pin trong lúc force restart nếu máy đang hiển thị màn hình sạc; không thực hiện khôi phục cài đặt gốc ngay khi chỉ mới đơ 1 lần.
+**🚫 Tuyệt đối không được làm:** Không rút sạc đột ngột hoặc tháo pin trong lúc force restart nếu máy đang hiển thị màn hình sạc; không thực hiện khôi phục cài đặt gốc ngay khi chỉ mới đơ 1 lần. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Đồng hồ mình bị đơ tạm thời thôi ạ, em giữ nút nguồn khởi động lại cho mình, dữ liệu tập luyện đã lưu vẫn còn nguyên không mất đâu ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 

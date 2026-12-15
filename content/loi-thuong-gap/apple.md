@@ -200,7 +200,7 @@ Bước 4 — Kiểm tra dấu hiệu vào nước
 4. Ở màn hình thiết lập: chọn ngôn ngữ → kết nối Wi-Fi → đến bước "Apps & Data", chọn "Restore from iCloud Backup" (nếu khách có sao lưu iCloud) hoặc nối máy tính chọn "Restore from Mac or PC" → đăng nhập Apple ID của khách → chọn bản sao lưu gần nhất.
 5. Nếu KHÔNG có dòng "Erase iPhone" (chưa lên iOS 15.2) hoặc máy không có mạng: nối cáp với máy tính (Finder trên macOS Catalina+, hoặc Apple Devices/iTunes trên Windows) → đưa máy vào Recovery Mode theo đúng dòng máy (từ iPhone 8: nhấn nhanh Volume Up → nhấn nhanh Volume Down → giữ nút Side đến khi hiện màn hình kết nối máy tính) → trên máy tính chọn "Restore".
 
-**🚫 Tuyệt đối không được làm:** Không tự ý bấm Erase iPhone khi chưa xác nhận khách có bản sao lưu hoặc đã hiểu rõ sẽ mất dữ liệu; không hứa chắc chắn khôi phục được dữ liệu nếu khách không có backup.
+**🚫 Tuyệt đối không được làm:** Không tự ý bấm Erase iPhone khi chưa xác nhận khách có bản sao lưu hoặc đã hiểu rõ sẽ mất dữ liệu; không hứa chắc chắn khôi phục được dữ liệu nếu khách không có backup. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Máy mình bị khóa do nhập sai mật khẩu nhiều lần ạ, nếu mình có backup thì dữ liệu vẫn khôi phục lại được sau khi xóa máy."
 
@@ -426,6 +426,7 @@ Bước 3 — Nếu Watch kẹt ở màn hình ghép đôi / khóa kích hoạt
 - Không dùng dịch vụ mở khóa Watch bên ngoài.
 - Không đặt lại Watch nhiều lần liên tiếp khi chưa xác định được nguyên nhân — mỗi lần đặt lại là xóa hết dữ liệu trên Watch.
 - Không kết luận "Watch lỗi" khi chưa kiểm tra iOS trên iPhone có đủ mới để ghép Watch đó không.
+- Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Câu nói với khách:** "Watch không ghép đôi em kiểm tra iPhone và Watch có tương thích không trước ạ, vì Watch mới thường đòi iOS mới mới ghép được. Em khởi động lại cả hai máy rồi ghép lại từ đầu, nếu Watch đang khóa bằng tài khoản cũ thì chỉ chủ tài khoản đó hoặc Apple mới gỡ được, bên em không mở khóa thay ạ."
 
@@ -555,7 +556,7 @@ Bước 3 — Kiểm tra cân bằng âm thanh và phần mềm
 4. Đưa máy vào Recovery Mode theo đúng dòng máy (từ iPhone 8: nhấn nhanh Volume Up → nhấn nhanh Volume Down → giữ Side đến khi hiện màn hình kết nối máy tính).
 5. Trên máy tính, khi được hỏi chọn "Update" trước (giữ dữ liệu); chỉ chọn "Restore" (xóa toàn bộ máy) nếu Update không thành công.
 
-**🚫 Tuyệt đối không được làm:** Không tự ý chọn "Restore" (xóa máy) ngay từ đầu khi chưa thử "Update" trước và chưa xác nhận với khách về khả năng mất dữ liệu.
+**🚫 Tuyệt đối không được làm:** Không tự ý chọn "Restore" (xóa máy) ngay từ đầu khi chưa thử "Update" trước và chưa xác nhận với khách về khả năng mất dữ liệu. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Máy mình đang treo giữa chừng lúc cập nhật ạ, em kết nối với máy tính để cài lại bản cập nhật mà không mất dữ liệu, mình yên tâm chờ em vài phút nhé. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -693,6 +694,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 - Không tháo máy tại shop để kiểm tra pin / bo mạch.
 - Không sạc bằng củ sạc không rõ nguồn gốc để "test cho nhanh", không vừa sạc vừa test tiếp khi máy nóng bất thường — rút sạc ngay.
 - Không hứa "sạc một lúc là lên" khi chưa biết máy có sao lưu hay không.
+- Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Câu nói với khách:** "Máy không lên nguồn em sạc thử bằng phụ kiện tốt của shop trước ạ, để yên 30 phút rồi mới bấm nguồn, vì nhiều máy chỉ là hết kiệt pin. Nếu sạc đủ mà máy vẫn đen và máy tính cũng không nhận thì khả năng là lỗi phần cứng, em gửi hãng kiểm tra chứ không tự tháo máy tại shop. Trước đó em hỏi sao lưu để tránh mất dữ liệu ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -714,7 +716,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 5. Kiểm tra phần mềm diệt virus/tường lửa trên máy tính có đang chặn kết nối không, tạm tắt thử nếu nghi ngờ.
 6. Nếu vẫn lỗi, thử trên một máy tính khác/mạng khác để loại trừ do môi trường máy tính của khách.
 
-**🚫 Tuyệt đối không được làm:** Không vội kết luận lỗi phần cứng iPhone/iPad khi chưa thử đổi cáp/cổng/máy tính khác; không thực hiện khôi phục (restore) khi khách chưa xác nhận đã sao lưu dữ liệu.
+**🚫 Tuyệt đối không được làm:** Không vội kết luận lỗi phần cứng iPhone/iPad khi chưa thử đổi cáp/cổng/máy tính khác; không thực hiện khôi phục (restore) khi khách chưa xác nhận đã sao lưu dữ liệu. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ lỗi này thường do kết nối cáp hoặc phần mềm bên máy tính, chưa chắc do máy mình, em thử đổi cáp/cổng kết nối trước ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -760,7 +762,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 4. Kiểm tra có màn hình rời/thiết bị ngoại vi nào gây xung đột không, thử rút hết ra và khởi động lại.
 5. Nếu vẫn lỗi và không vào được Recovery: cần công cụ chuyên dụng để khôi phục firmware (thuộc phạm vi TTBH).
 
-**🚫 Tuyệt đối không được làm:** Không tự ý chạy "Xóa và cài lại" (Erase) trong Disk Utility khi chưa xác nhận khách đã sao lưu dữ liệu; không tháo máy khi chưa loại trừ hết các bước phần mềm.
+**🚫 Tuyệt đối không được làm:** Không tự ý chạy "Xóa và cài lại" (Erase) trong Disk Utility khi chưa xác nhận khách đã sao lưu dữ liệu; không tháo máy khi chưa loại trừ hết các bước phần mềm. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ máy có tín hiệu hoạt động nên khả năng cao là lỗi phần mềm khởi động, mình thử vào chế độ khôi phục để sửa trước ạ. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -968,7 +970,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 4. Vào Cài đặt > Trợ năng > Cảm ứng > Điều chỉnh cảm ứng, thử bật "Thời lượng giữ" để lọc bớt chạm ngoài ý muốn trong lúc chờ xác định nguyên nhân gốc.
 5. Nếu hiện tượng chỉ ở một vùng cố định dù đã thử hết các bước trên: khả năng cao là lỗi phần cứng ở khu vực cảm ứng (digitizer) đó.
 
-**🚫 Tuyệt đối không được làm:** Không khẳng định lỗi phần cứng ngay khi khách đang dùng ốp/dán màn hình không rõ nguồn gốc mà chưa thử tháo ra kiểm tra; không thực hiện khôi phục cài đặt gốc khi khách chưa xác nhận đã sao lưu dữ liệu.
+**🚫 Tuyệt đối không được làm:** Không khẳng định lỗi phần cứng ngay khi khách đang dùng ốp/dán màn hình không rõ nguồn gốc mà chưa thử tháo ra kiểm tra; không thực hiện khôi phục cài đặt gốc khi khách chưa xác nhận đã sao lưu dữ liệu. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ mình thử tháo ốp/dán màn hình hiện tại xem có phải nguyên nhân không trước ạ, khá nhiều trường hợp chạm sai là do phụ kiện gắn thêm chứ không phải máy. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -1082,7 +1084,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 3. Nếu vẫn treo: mở app Watch trên iPhone > Cài đặt chung > Cập nhật phần mềm, thử cài lại.
 4. Nếu vẫn không cải thiện: hủy ghép đôi (Unpair) qua app Watch, sau đó ghép đôi lại từ đầu (có thể khôi phục từ bản sao lưu gần nhất).
 
-**🚫 Tuyệt đối không được làm:** Không hủy ghép đôi khi khách chưa được thông báo rõ về việc cần thiết lập lại từ đầu; không rút sạc giữa chừng khi đang cập nhật.
+**🚫 Tuyệt đối không được làm:** Không hủy ghép đôi khi khách chưa được thông báo rõ về việc cần thiết lập lại từ đầu; không rút sạc giữa chừng khi đang cập nhật. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ đồng hồ đang treo giữa chừng lúc cập nhật, em cắm sạc và để gần điện thoại để đồng hồ tự hoàn tất cập nhật, mình đợi em vài phút nhé. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -1449,7 +1451,7 @@ Bước 3 — Cắm máy tính để loại trừ lỗi màn hình
 4. Kiểm tra dung lượng trống của máy (Cài đặt > Cài đặt chung > Dung lượng iPhone) — máy gần đầy bộ nhớ thường gõ giật/lag.
 5. Nếu chỉ xảy ra ở 1 ứng dụng cụ thể, gỡ và cài lại ứng dụng đó để loại trừ lỗi riêng của app.
 
-**🚫 Tuyệt đối không được làm:** Không xóa toàn bộ dữ liệu máy (Erase All Content) chỉ để xử lý lỗi gõ phím khi chưa thử các bước nhẹ hơn; không tự ý xóa ứng dụng của khách mà chưa hỏi ý kiến.
+**🚫 Tuyệt đối không được làm:** Không xóa toàn bộ dữ liệu máy (Erase All Content) chỉ để xử lý lỗi gõ phím khi chưa thử các bước nhẹ hơn; không tự ý xóa ứng dụng của khách mà chưa hỏi ý kiến. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ em đã khắc phục lỗi bàn phím cho mình bằng cách làm mới lại từ điển gõ và bộ nhớ đệm rồi ạ, mình thử gõ lại xem còn bị giật/nhảy chữ không nhé."
 
@@ -1928,7 +1930,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 4. Nếu thực sự treo cứng, khởi động vào Chế độ khôi phục (Recovery Mode: giữ nguồn hoặc Cmd+R tùy dòng máy) để cài đặt lại macOS.
 5. Kiểm tra và xóa bản cập nhật tải dở trong Cài đặt Hệ thống > Cập nhật phần mềm rồi tải lại.
 
-**🚫 Tuyệt đối không được làm:** Không ngắt nguồn hoặc rút sạc khi thanh tiến trình cập nhật đang chạy, kể cả khi có vẻ như đứng yên lâu; không tự ý cài đặt lại macOS khi chưa xác nhận khách đã sao lưu dữ liệu.
+**🚫 Tuyệt đối không được làm:** Không ngắt nguồn hoặc rút sạc khi thanh tiến trình cập nhật đang chạy, kể cả khi có vẻ như đứng yên lâu; không tự ý cài đặt lại macOS khi chưa xác nhận khách đã sao lưu dữ liệu. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ quá trình cập nhật lớn có thể mất thời gian ạ, mình vui lòng để máy yên và cắm sạc, nếu quá lâu không lên được thì em sẽ hỗ trợ cài đặt lại qua chế độ khôi phục."
 
@@ -2110,7 +2112,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 4. Kết nối với máy tính qua Finder/iTunes, kiểm tra máy tính có nhận diện được thiết bị không (dù màn hình đen).
 5. Nếu máy tính nhận diện được, có thể thử khôi phục qua chế độ DFU/Recovery.
 
-**🚫 Tuyệt đối không được làm:** Không sạc bằng củ sạc công suất không rõ nguồn gốc; không tháo máy kiểm tra nếu không được đào tạo phần cứng.
+**🚫 Tuyệt đối không được làm:** Không sạc bằng củ sạc công suất không rõ nguồn gốc; không tháo máy kiểm tra nếu không được đào tạo phần cứng. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ em đã thử sạc và ép khởi động lại cho máy mình rồi ạ, nếu vẫn không lên nguồn thì em cần kiểm tra sâu hơn về phần cứng. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -2518,7 +2520,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 4. Nếu vẫn báo đỏ, vào app Apple Watch trên iPhone → tab Watch → kiểm tra trạng thái kết nối.
 5. Nếu vẫn không lên, hướng dẫn khách hủy ghép nối (Unpair) rồi ghép nối lại từ đầu (có sao lưu tự động, khôi phục lại được).
 
-**🚫 Tuyệt đối không được làm:** Không tự ý Erase All Content trên Watch khi chưa thử các bước kết nối cơ bản — dễ khiến khách mất dữ liệu Sức khỏe/Hoạt động chưa đồng bộ. Không tháo vỏ máy để "kiểm tra ăng-ten" — đây là lỗi phần mềm/kết nối, không phải phần cứng.
+**🚫 Tuyệt đối không được làm:** Không tự ý Erase All Content trên Watch khi chưa thử các bước kết nối cơ bản — dễ khiến khách mất dữ liệu Sức khỏe/Hoạt động chưa đồng bộ. Không tháo vỏ máy để "kiểm tra ăng-ten" — đây là lỗi phần mềm/kết nối, không phải phần cứng. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ đây là lỗi mất kết nối tạm thời giữa Watch và iPhone, không phải hư phần cứng ạ. Em sẽ đưa hai máy lại gần nhau, khởi động lại giúp anh/chị, đa số trường hợp sẽ tự kết nối lại sau vài phút."
 
@@ -2634,7 +2636,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 5. Khởi động lại máy rồi thử cài app/cập nhật lại.
 6. Nếu vẫn không đủ dung lượng để cập nhật (thường gặp ở Watch Series 3, bộ nhớ nhỏ), hướng dẫn khách hủy ghép nối, cài đặt lại như máy mới rồi cập nhật, sau đó khôi phục từ bản sao lưu.
 
-**🚫 Tuyệt đối không được làm:** Không xóa toàn bộ nội dung (Erase All) khi chưa xác nhận khách đã có bản sao lưu gần nhất trên iPhone. Không ép cài đè app/update khi thanh dung lượng còn báo đỏ — dễ gây lỗi cài đặt dở dang.
+**🚫 Tuyệt đối không được làm:** Không xóa toàn bộ nội dung (Erase All) khi chưa xác nhận khách đã có bản sao lưu gần nhất trên iPhone. Không ép cài đè app/update khi thanh dung lượng còn báo đỏ — dễ gây lỗi cài đặt dở dang. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ máy đang bị đầy bộ nhớ nên không tải thêm được, mình xóa bớt vài mục ít dùng như nhạc hoặc app không cần thiết là sẽ cập nhật/cài đặt lại bình thường ạ."
 
@@ -2843,7 +2845,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 5. Nếu máy chủ Apple đang quá tải do vừa phát hành bản cập nhật lớn, đề xuất khách thử lại sau vài giờ.
 6. Nếu vẫn treo sau khi đã thử hết các bước trên, hướng dẫn hủy ghép nối và cập nhật lại từ đầu như máy mới (có sao lưu để khôi phục).
 
-**🚫 Tuyệt đối không được làm:** Không rút sạc hoặc tắt nguồn đột ngột giữa lúc máy đang cài đặt cập nhật (khác với giai đoạn "Preparing/Verifying" chưa bắt đầu cài) — có thể làm hỏng phần mềm hệ thống, biến máy thành "gạch".
+**🚫 Tuyệt đối không được làm:** Không rút sạc hoặc tắt nguồn đột ngột giữa lúc máy đang cài đặt cập nhật (khác với giai đoạn "Preparing/Verifying" chưa bắt đầu cài) — có thể làm hỏng phần mềm hệ thống, biến máy thành "gạch". Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ bước chuẩn bị/xác minh cập nhật có thể mất một chút thời gian, mình để máy trên sạc và giữ Wi-Fi ổn định giúp em nhé. Nếu quá lâu không nhúc nhích thì mình sẽ khởi động lại và thử tiếp ạ."
 
@@ -3157,7 +3159,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 4. Thông báo với khách đây là lỗi phần mềm Apple đã xác nhận, dự kiến khắc phục qua bản cập nhật macOS sắp tới — không phải máy khách bị lỗi Wi-Fi vật lý.
 5. Nếu đã thử hết cách mà máy vẫn kẹt hoàn toàn không qua được màn hình kích hoạt (kể cả qua dây mạng) — chuyển TTBH.
 
-**🚫 Tuyệt đối không được làm:** Không kết luận ngay máy lỗi phần cứng Wi-Fi và từ chối hỗ trợ khách — đây là lỗi phần mềm đã ghi nhận, có cách khắc phục tạm thời qua dây mạng. Không tự ý cài lại phần mềm hệ thống (reinstall macOS) khi chưa thử cách kết nối qua dây trước.
+**🚫 Tuyệt đối không được làm:** Không kết luận ngay máy lỗi phần cứng Wi-Fi và từ chối hỗ trợ khách — đây là lỗi phần mềm đã ghi nhận, có cách khắc phục tạm thời qua dây mạng. Không tự ý cài lại phần mềm hệ thống (reinstall macOS) khi chưa thử cách kết nối qua dây trước. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ đây là một lỗi phần mềm Apple đã ghi nhận trên máy chip M5 khi cài đặt lại từ đầu ạ, không phải máy mình bị hỏng Wi-Fi đâu, mình dùng dây mạng để kích hoạt tạm trước, sau này có bản cập nhật phần mềm sẽ hết ạ."
 
@@ -3990,7 +3992,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 3. Vệ sinh nhẹ khu vực loa/micro bằng vải mềm khô (không dùng nước) để loại bỏ bụi bám.
 4. Nếu vẫn còn hiện tượng, hướng dẫn khách hủy ghép đôi và ghép lại đồng hồ với iPhone.
 
-**🚫 Tuyệt đối không được làm:** Không áp dụng cách xử lý dành cho máy vào nước (như thoát nước Water Eject) khi máy khách hoàn toàn khô — 2 tình huống có nguyên nhân khác nhau.
+**🚫 Tuyệt đối không được làm:** Không áp dụng cách xử lý dành cho máy vào nước (như thoát nước Water Eject) khi máy khách hoàn toàn khô — 2 tình huống có nguyên nhân khác nhau. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Trường hợp này khác với máy bị vào nước đâu anh/chị, mình thử cập nhật phần mềm và ghép lại đồng hồ với điện thoại xem có cải thiện không nhé."
 
@@ -4437,7 +4439,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 5. Nếu bị treo giữa chừng: khởi động lại cả 2 máy, thử lại từ đầu (máy mới đã lỡ thiết lập dở thì Xóa hết Nội dung và Cài đặt để về màn hình thiết lập).
 6. Với dữ liệu lớn (nhiều ảnh/video): báo trước cho khách quá trình có thể mất nhiều thời gian, nên để máy yên và chờ.
 
-**🚫 Tuyệt đối không được làm:** Không kết nối máy khách với máy tính/thiết bị không rõ nguồn gốc để "chuyển nhanh"; không xóa dữ liệu máy cũ khi máy mới chưa xác nhận chuyển xong đầy đủ.
+**🚫 Tuyệt đối không được làm:** Không kết nối máy khách với máy tính/thiết bị không rõ nguồn gốc để "chuyển nhanh"; không xóa dữ liệu máy cũ khi máy mới chưa xác nhận chuyển xong đầy đủ. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ mình để 2 máy sát nhau, cắm sạc và đừng khóa màn hình trong lúc chuyển nhé, dữ liệu càng nhiều thì thời gian chuyển càng lâu ạ."
 
@@ -4461,7 +4463,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 5. Kiểm tra iPhone mới còn đủ dung lượng chứa dữ liệu chuyển sang (kể cả dữ liệu trên thẻ nhớ microSD của Android).
 6. Báo trước với khách: dữ liệu bên trong app (Zalo, ngân hàng, mạng xã hội...) không tự chuyển — sau khi có iPhone khách cần tải app và đăng nhập lại.
 
-**🚫 Tuyệt đối không được làm:** Không cam kết mọi ứng dụng/dữ liệu Android sẽ sang y hệt iPhone; không thao tác trên tài khoản Google/mật khẩu của khách.
+**🚫 Tuyệt đối không được làm:** Không cam kết mọi ứng dụng/dữ liệu Android sẽ sang y hệt iPhone; không thao tác trên tài khoản Google/mật khẩu của khách. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ máy Android mình để đúng mạng Wi-Fi tạm mà iPhone tạo ra, tắt 4G trong lúc chuyển nhé, mấy app như Zalo/ngân hàng thì sau này mình tải và đăng nhập lại bình thường ạ."
 
@@ -4742,7 +4744,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 5. Nếu máy đã bị xóa trước đó mà quên tắt Tìm: hướng dẫn khách tự gỡ máy khỏi tài khoản tại iCloud.com/find hoặc ứng dụng Tìm trên thiết bị khác (Xóa khỏi tài khoản).
 6. Sau khi xóa xong, kiểm tra máy đã về màn hình thiết lập ban đầu, không còn yêu cầu Apple ID cũ.
 
-**🚫 Tuyệt đối không được làm:** Không thực hiện xóa máy khi khách CHƯA xác nhận đã sao lưu dữ liệu cần giữ; không yêu cầu khách đọc mật khẩu Apple ID để nhân viên nhập hộ — khách tự nhập.
+**🚫 Tuyệt đối không được làm:** Không thực hiện xóa máy khi khách CHƯA xác nhận đã sao lưu dữ liệu cần giữ; không yêu cầu khách đọc mật khẩu Apple ID để nhân viên nhập hộ — khách tự nhập. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ trước khi xóa máy mình nhớ backup dữ liệu cần giữ nhé, khi xóa máy sẽ hỏi mật khẩu Apple ID để tắt Tìm, mình tự nhập là máy sạch hoàn toàn, người mua sau không bị dính khóa kích hoạt ạ."
 
@@ -4765,7 +4767,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 4. Mac Apple silicon: nếu Recovery thường lỗi, thử fallback recoveryOS (tắt máy, nhấn nút nguồn nhanh 2 lần rồi giữ). Mac Intel: có thể thử Internet Recovery (Option-Command-R khi khởi động).
 5. Nếu máy không vào được bất kỳ chế độ Recovery nào: cần DFU (khôi phục bằng một máy Mac khác) — chuyển TTBH/kỹ thuật được đào tạo xử lý.
 
-**🚫 Tuyệt đối không được làm:** Không thử nhập nhiều Apple ID/mật khẩu đoán mò khi máy yêu cầu xác minh chủ sở hữu; không cam kết chắc chắn cài lại được nếu chưa xác nhận máy vào được Recovery; không xóa ổ đĩa khi khách chưa xác nhận đã có bản sao lưu.
+**🚫 Tuyệt đối không được làm:** Không thử nhập nhiều Apple ID/mật khẩu đoán mò khi máy yêu cầu xác minh chủ sở hữu; không cam kết chắc chắn cài lại được nếu chưa xác nhận máy vào được Recovery; không xóa ổ đĩa khi khách chưa xác nhận đã có bản sao lưu. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ để cài lại macOS mình cần Wi-Fi ổn định để tải hệ điều hành từ Apple, nếu máy hỏi Apple ID thì mình nhập đúng tài khoản đã dùng trên máy để xác minh nhé, còn nếu máy không vào được chế độ khôi phục nào cả thì khả năng liên quan phần cứng, cần chuyển trung tâm bảo hành kiểm tra thêm ạ." Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ.
 
@@ -5337,7 +5339,7 @@ Bước 3 — Kiểm tra dấu hiệu vào nước và cổng sạc
 3. Với dữ liệu cần giữ (ảnh, file, ghi chú...): hướng dẫn khách sao lưu riêng các file quan trọng ra ổ cứng ngoài/iCloud trước khi xóa máy, không phụ thuộc hoàn toàn vào Time Machine trong trường hợp hạ cấp.
 4. Nếu khách cần máy thứ 2 vẫn chạy macOS cũ để tương thích phần mềm công việc: tư vấn đây là lựa chọn hợp lý hơn thay vì hạ cấp máy đang dùng.
 
-**🚫 Tuyệt đối không được làm:** Không thực hiện xóa máy để hạ cấp khi khách CHƯA xác nhận đã backup đầy đủ dữ liệu cần giữ; không cam kết chắc chắn tìm được bộ cài macOS cũ hợp lệ để hạ cấp.
+**🚫 Tuyệt đối không được làm:** Không thực hiện xóa máy để hạ cấp khi khách CHƯA xác nhận đã backup đầy đủ dữ liệu cần giữ; không cam kết chắc chắn tìm được bộ cài macOS cũ hợp lệ để hạ cấp. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Dạ macOS không cho hạ cấp trực tiếp về bản cũ đâu ạ, muốn quay lại phải xóa trắng máy cài lại từ đầu, với lại backup Time Machine làm trên macOS 27 cũng không dùng khôi phục cho máy chạy bản cũ được, nên mình cân nhắc kỹ trước khi làm nhé."
 
@@ -5597,6 +5599,7 @@ Bước 4 — Nếu cập nhật trên máy vẫn lỗi, cập nhật qua máy t
 - Không xóa ảnh, video, app của khách khi khách chưa đồng ý từng nhóm.
 - Không cập nhật khi pin yếu và không cắm sạc, không cập nhật bằng 4G/5G chập chờn.
 - Không hứa cập nhật xong dữ liệu vẫn nguyên vẹn 100% khi chưa sao lưu.
+- Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Câu nói với khách:** "Máy báo lỗi chủ yếu do dung lượng trống còn ít ạ, dưới 25GB là hay lỗi cập nhật. Em sao lưu cho anh/chị trước, rồi dọn dung lượng tới mức an toàn mới cập nhật, để tránh mất dữ liệu. Em sẽ hỏi ý anh/chị trước khi xóa bất cứ mục nào."
 
@@ -5653,6 +5656,7 @@ Bước 4 — Sau khi khôi phục xong, kiểm tra trước khi giao máy
 - Không xóa máy cũ khi chưa kiểm tra ngày sao lưu trên máy mới.
 - Không hứa khôi phục được 100% dữ liệu, không hứa lấy lại được ảnh / Zalo khi không có sao lưu.
 - Không dùng phần mềm khôi phục dữ liệu không rõ nguồn gốc, không nhận khôi phục dữ liệu qua dịch vụ bên ngoài.
+- Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Câu nói với khách:** "Trường hợp này em kiểm tra sao lưu trước ạ. Nếu máy cũ đã xóa mà không có bản sao lưu iCloud hay trên máy tính thì dữ liệu không còn nguồn để lấy lại, em nói thẳng từ đầu để anh/chị không chờ ạ. Nếu còn sao lưu, em khôi phục từ bản sao lưu gần nhất và anh/chị kiểm tra lại ảnh, danh bạ cùng em trước khi nhận máy."
 

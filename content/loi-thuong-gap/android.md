@@ -20,7 +20,7 @@
 4. Dùng phím Giảm âm lượng để di chuyển, chọn "Wipe Cache Partition", xác nhận bằng nút Nguồn.
 5. Sau khi xóa cache xong, chọn "Reboot System Now" để khởi động lại.
 
-**🚫 Tuyệt đối không được làm:** Không chọn "Factory Reset"/"Wipe Data" ngay từ đầu khi chưa thử Wipe Cache trước — sẽ xóa toàn bộ dữ liệu của khách một cách không cần thiết.
+**🚫 Tuyệt đối không được làm:** Không chọn "Factory Reset"/"Wipe Data" ngay từ đầu khi chưa thử Wipe Cache trước — sẽ xóa toàn bộ dữ liệu của khách một cách không cần thiết. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Em đang thử xóa cache hệ thống cho máy mình ạ, cách này không mất dữ liệu và thường khắc phục được treo logo. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 
@@ -177,7 +177,7 @@
 4. Chọn "Reboot System Now", quan sát máy có vào được bình thường không.
 5. KHÔNG chọn "Factory Reset" ngay — chỉ cân nhắc bước này nếu Wipe Cache không giải quyết được và đã báo trước với khách.
 
-**🚫 Tuyệt đối không được làm:** Không chọn Factory Reset ngay từ đầu để tránh mất dữ liệu oan khi chưa thử Wipe Cache; không tắt nguồn đột ngột giữa lúc máy đang xử lý Wipe Cache.
+**🚫 Tuyệt đối không được làm:** Không chọn Factory Reset ngay từ đầu để tránh mất dữ liệu oan khi chưa thử Wipe Cache; không tắt nguồn đột ngột giữa lúc máy đang xử lý Wipe Cache. Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Em đang thử xóa cache hệ thống cho máy mình trước ạ, nếu không hết mới cần tính đến khôi phục cài đặt gốc."
 
@@ -332,7 +332,7 @@
 3. Nếu lỗi hết ở Safe Mode: khởi động lại bình thường, gỡ ứng dụng nghi ngờ vừa cập nhật/cài gần đây.
 4. Nếu lỗi vẫn còn cả ở Safe Mode: vào Recovery (tổ hợp phím theo hãng), chọn Wipe Cache Partition trước khi tính đến các bước sâu hơn.
 
-**🚫 Tuyệt đối không được làm:** Không tự ý cài ROM/firmware không chính hãng để "chữa cháy" khi cửa hàng chưa có công cụ flash chính thức của hãng — rủi ro biến máy thành "cục gạch" (brick).
+**🚫 Tuyệt đối không được làm:** Không tự ý cài ROM/firmware không chính hãng để "chữa cháy" khi cửa hàng chưa có công cụ flash chính thức của hãng — rủi ro biến máy thành "cục gạch" (brick). Không cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, đặt lại cài đặt gốc) khi nhân viên và khách chưa ký Biên bản cài đặt thiết bị.
 
 **💬 Kịch bản tư vấn:** "Máy mình gặp lỗi ngay sau khi cập nhật giao diện ạ, em đang xóa cache hệ thống để khắc phục trước nhé. Anh/chị nhớ giúp em backup dữ liệu và đăng xuất hết tài khoản cá nhân trên máy (như Apple ID/iCloud, Find My...) trước khi gửi máy đi bảo hành nhé, vì bên em không chịu trách nhiệm nếu phát sinh mất dữ liệu trong quá trình xử lý ạ."
 

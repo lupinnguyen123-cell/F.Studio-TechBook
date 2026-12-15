@@ -50,3 +50,24 @@ test('thư viện ghi đúng mốc 30 ngày của phiếu biên nhận', () => {
     }
   }
 });
+
+// Trung chốt 15/12/2026: ca nào cài đặt lại máy thì nhân viên và khách ký Biên bản cài đặt thiết bị.
+const REINSTALL = /Biên bản cài đặt thiết bị/;
+
+test('cài đặt lại máy phải ký biên bản: có ở Nhắc khi nhận máy và quy tắc AI', () => {
+  assert.match(uiText, REINSTALL);
+  assert.match(uiText, /nhân viên và khách ký/);
+  assert.match(FIXED_RULES, REINSTALL);
+  assert.match(WARRANTY_AI_RULES, /TRƯỚC bước đó/);
+});
+
+test('mục thư viện có bước cài đặt lại nhắc ký biên bản trong phần Không được làm', () => {
+  const ids = ['lib-a7', 'lib-a21', 'lib-a26', 'lib-a78', 'lib-a86', 'lib-a205', 'lib-a206', 'lib-a240', 'lib-an1', 'lib-an15', 'lib-g5'];
+  const all = BRANDS.flatMap((b) => b.library ?? []);
+  for (const id of ids) {
+    const item = all.find((i) => i.id === id);
+    assert.ok(item, id);
+    const doNot = item.solution.split('🚫')[1]?.split('💬')[0] ?? '';
+    assert.match(doNot, REINSTALL, id);
+  }
+});

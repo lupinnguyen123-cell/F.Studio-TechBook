@@ -4,6 +4,7 @@ import type { ProcessItem } from '../types';
 // ký xác nhận khi gửi máy. Dùng chung mọi hãng. Trung duyệt đặt ở 2 chỗ (15/12/2026):
 //  - WARRANTY_TERMS: hiện trong mục "Nhắc khi nhận máy" để nhân viên nói trước với khách.
 //  - WARRANTY_AI_RULES: ghép vào FIXED_RULES để AI không trả lời trái với phiếu.
+// Thêm tc8 (15/12/2026, Trung): cài đặt lại máy phải ký Biên bản cài đặt thiết bị (nhân viên + khách).
 // Sửa phiếu thì sửa CẢ HAI cho khớp (tests/warrantyTerms.test.ts kiểm tra các ý cốt lõi).
 
 export const WARRANTY_TERMS: ProcessItem[] = [
@@ -50,6 +51,13 @@ export const WARRANTY_TERMS: ProcessItem[] = [
     icon: 'FileText',
   },
   {
+    id: 'tc8',
+    title: 'Cài đặt lại máy: ký Biên bản cài đặt thiết bị',
+    description:
+      'Ca nào cần cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, flash ROM, đặt lại cài đặt gốc) thì nhân viên và khách ký Biên bản cài đặt thiết bị trước khi làm.',
+    icon: 'FileText',
+  },
+  {
     id: 'tc7',
     title: 'Tra cứu và tổng đài',
     description:
@@ -64,4 +72,5 @@ export const WARRANTY_AI_RULES = `- T&C phiếu biên nhận bảo hành (khách
   - Nhận hay từ chối bảo hành do hãng quyết định sau khi mở máy kiểm tra. Không hứa chắc chắn máy được bảo hành, không cam kết trả lại nguyên trạng máy nếu bị từ chối.
   - Bị từ chối bảo hành: chỉ sửa dịch vụ sau khi báo phí, khách đồng ý và đóng phí.
   - Phiếu biên nhận có giá trị 30 ngày kể từ khi shop mời khách đến nhận lại máy, quá hạn máy vào danh sách thanh lý; nhận máy mang theo phiếu, mất phiếu thì mang giấy tờ tùy thân.
-  - Tổng đài FPT Shop: 18006616.`;
+  - Tổng đài FPT Shop: 18006616.
+- Cài đặt lại máy (khôi phục/Restore, xóa tất cả nội dung và cài đặt, DFU, cài lại hệ điều hành/firmware, flash ROM, đặt lại cài đặt gốc): câu trả lời nào có bước này thì phải ghi rõ nhân viên và khách ký Biên bản cài đặt thiết bị TRƯỚC bước đó, và ghi vào doNot: không cài đặt lại máy khi chưa ký biên bản.`;
