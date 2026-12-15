@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Database, Search, X, Info, ChevronDown, Sparkles } from 'lucide-react';
 import { Brand, LibraryEntry } from '../types';
@@ -13,6 +13,7 @@ export function LibraryView({
   onBack,
   onOpenEntry,
   onAskAI,
+  focusDevice = null,
 }: {
   filteredLibrary: LibraryEntry[];
   librarySearchTerm: string;
@@ -20,6 +21,8 @@ export function LibraryView({
   onBack: () => void;
   onOpenEntry: (item: LibraryEntry) => void;
   onAskAI: () => void;
+  /** Vào từ chip thiết bị ở trang chủ: mở sẵn nhóm này và cuộn tới. */
+  focusDevice?: string | null;
 }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
@@ -32,6 +35,24 @@ export function LibraryView({
 
   const [openDevices, setOpenDevices] = useState<Record<string, boolean>>({});
   const isSearching = librarySearchTerm.trim().length > 0;
+
+  // Vào từ chip thiết bị: xóa chữ tìm cũ (để nhóm không bị lọc trống), mở nhóm của
+  // thiết bị đó ở mọi hãng có thiết bị này, rồi cuộn nhóm vào giữa màn hình.
+  useEffect(() => {
+    if (!focusDevice) return;
+    if (librarySearchTerm) onLibrarySearchChange('');
+    setOpenDevices((prev) => {
+      const next = { ...prev };
+      for (const b of VISIBLE_BRANDS) next[`${b.id}|${focusDevice}`] = true;
+      return next;
+    });
+    setCollapsed({});
+    const t = setTimeout(() => {
+      document.querySelector(`[data-device-group="${CSS.escape(focusDevice)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 50);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusDevice]);
 
   const toggleBrand = (brandId: string) => setCollapsed((prev) => ({ ...prev, [brandId]: !prev[brandId] }));
   const toggleDevice = (key: string) => setOpenDevices((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -147,7 +168,7 @@ export function LibraryView({
                         const key = `${brand.id}|${device}`;
                         const isOpen = isSearching || openDevices[key];
                         return (
-                        <div key={device} className="rounded-xl border border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
+                        <div key={device} data-device-group={device} className="rounded-xl border border-[#d2d2d7] dark:border-slate-800 bg-white dark:bg-slate-900/50 overflow-hidden">
                           <button
                             onClick={() => toggleDevice(key)}
                             aria-expanded={isOpen}
