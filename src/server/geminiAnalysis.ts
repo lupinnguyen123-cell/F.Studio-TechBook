@@ -63,26 +63,45 @@ TƯ LIỆU THAM KHẢO (mục thư viện gần nhất, chỉ để tham chiếu
 ${references}`;
 }
 
-const ANALYZE_SCHEMA = {
-  type: Type.OBJECT,
-  properties: {
-    needMoreInfo: { type: Type.BOOLEAN },
-    questions: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
-    answer: {
-      type: Type.OBJECT,
-      properties: {
-        sources: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
-        quickCheck: { type: Type.STRING },
-        steps: { type: Type.ARRAY, items: { type: Type.STRING } },
-        ifStill: { type: Type.ARRAY, items: { type: Type.STRING } },
-        escalate: { type: Type.STRING },
-        doNot: { type: Type.STRING },
-        say: { type: Type.STRING },
-      },
+const SOP_FIELDS = ['quickCheck', 'steps', 'ifStill', 'escalate', 'doNot', 'say'];
+
+/** Khuôn JSON cho Gemini. Mọi phần SOP đều BẮT BUỘC và theo thứ tự cố định: model rẻ
+ *  (flash-lite) bỏ sót escalate/doNot khi chúng là tùy chọn (đo 15/12/2026: hỏng 4/5 lượt).
+ *  Lượt bắt buộc trả lời thì bỏ hẳn `questions` và bắt buộc `answer`. */
+export function buildAnalyzeSchema(mustAnswer: boolean) {
+  const answer = {
+    type: Type.OBJECT,
+    properties: {
+      sources: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
+      quickCheck: { type: Type.STRING },
+      steps: { type: Type.ARRAY, minItems: '1', items: { type: Type.STRING } },
+      ifStill: { type: Type.ARRAY, items: { type: Type.STRING } },
+      escalate: { type: Type.STRING },
+      doNot: { type: Type.STRING },
+      say: { type: Type.STRING },
     },
-  },
-  required: ['needMoreInfo'],
-};
+    required: SOP_FIELDS,
+    propertyOrdering: ['sources', ...SOP_FIELDS],
+  };
+  if (mustAnswer) {
+    return {
+      type: Type.OBJECT,
+      properties: { needMoreInfo: { type: Type.BOOLEAN }, answer },
+      required: ['needMoreInfo', 'answer'],
+      propertyOrdering: ['needMoreInfo', 'answer'],
+    };
+  }
+  return {
+    type: Type.OBJECT,
+    properties: {
+      needMoreInfo: { type: Type.BOOLEAN },
+      questions: { type: Type.ARRAY, maxItems: '3', items: { type: Type.STRING } },
+      answer,
+    },
+    required: ['needMoreInfo'],
+    propertyOrdering: ['needMoreInfo', 'questions', 'answer'],
+  };
+}
 
 const clean = (v: unknown, max = 600): string =>
   typeof v === 'string' ? v.replace(/[*`#]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, max) : '';
@@ -239,7 +258,7 @@ export async function analyzeWithGemini(
         thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
         maxOutputTokens: 2048,
         responseMimeType: 'application/json',
-        responseSchema: ANALYZE_SCHEMA,
+        responseSchema: buildAnalyzeSchema(mustAnswer),
       },
     });
 
