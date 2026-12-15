@@ -17,7 +17,7 @@ export function BrandCard({
     <button
       onClick={onOpen}
       aria-label={`Mở sổ tay ${brand.name}`}
-      className={`w-full min-h-[96px] rounded-2xl p-3 sm:p-5 text-left relative overflow-hidden border border-black/5 dark:border-white/5 bg-gradient-to-br ${brand.gradient} shadow-md active:scale-[0.98] transition-transform flex flex-col justify-between gap-2`}
+      className={`w-full min-h-[96px] rounded-xl p-3 sm:p-5 text-left relative overflow-hidden border border-black/5 dark:border-white/5 ${brand.gradient} flex flex-col justify-between gap-2`}
     >
       <Icon size={24} className={brand.textColor} aria-hidden="true" />
       <div className="min-w-0">

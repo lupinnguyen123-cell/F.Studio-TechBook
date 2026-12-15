@@ -23,23 +23,23 @@ export function ClarifyPanel({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="pt-4 border-t border-[#d2d2d7] dark:border-slate-800 space-y-3"
+      className="pt-4 border-t border-gray-300 dark:border-slate-800 space-y-3"
     >
       <div className="space-y-1">
         <div className="flex items-center gap-1.5 flex-wrap">
           <HelpCircle size={14} className="text-violet-600 dark:text-violet-400 shrink-0" />
-          <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
+          <span className="text-xs font-semibold text-violet-600 dark:text-violet-400">
             AI cần hỏi thêm trước khi trả lời
           </span>
         </div>
-        <p className="text-xs text-[#6e6e73] dark:text-slate-500">
+        <p className="text-xs text-gray-700 dark:text-slate-500">
           Thư viện chưa có mục khớp. Trả lời ngắn các câu dưới đây (không nhập thông tin cá nhân của khách).
         </p>
       </div>
 
       {state.questions.map((q, i) => (
         <label key={`${state.round}-${i}`} className="block space-y-1.5">
-          <span className="text-sm font-semibold text-[#1d1d1f] dark:text-slate-200">
+          <span className="text-sm font-semibold text-ink dark:text-slate-200">
             {i + 1}. {q}
           </span>
           <input
@@ -51,7 +51,7 @@ export function ClarifyPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && canSend) onSubmit(answers);
             }}
-            className="w-full min-h-[44px] bg-[#f5f5f7] dark:bg-slate-800/50 border border-[#d2d2d7] dark:border-slate-700 rounded-lg px-3 text-base text-[#1d1d1f] dark:text-slate-200 focus:ring-2 focus:ring-violet-500/50 focus:border-transparent disabled:opacity-60"
+            className="w-full min-h-[44px] bg-gray-100 dark:bg-slate-800/50 border border-gray-300 dark:border-slate-700 rounded-lg px-3 text-base text-ink dark:text-slate-200 focus:ring-2 focus:ring-violet-500/50 focus:border-transparent disabled:opacity-60"
           />
         </label>
       ))}
@@ -59,7 +59,7 @@ export function ClarifyPanel({
       <button
         onClick={() => onSubmit(answers)}
         disabled={!canSend}
-        className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+        className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
       >
         {isAnalyzing ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
         {isAnalyzing ? 'Đang hỏi AI...' : 'Gửi trả lời cho AI'}

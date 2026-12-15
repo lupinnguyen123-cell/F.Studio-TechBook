@@ -64,15 +64,15 @@ export function HomeView({
   return (
     <motion.div
       key="home"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       className="p-4 space-y-6"
     >
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold">Sổ tay kỹ thuật</h2>
-          <p className="text-[#6e6e73] dark:text-slate-400 text-sm font-medium">Chọn hãng hoặc tìm lỗi</p>
+          <h2 className="text-2xl font-bold">Sổ tay kỹ thuật<span className="tt-star" aria-hidden="true">*</span></h2>
+          <p className="text-gray-700 dark:text-slate-400 text-sm font-medium">Chọn hãng hoặc tìm lỗi</p>
         </div>
         {/* Chỉ báo khi MẤT kết nối — lúc bình thường nhân viên không cần biết trạng thái
             máy chủ (Trung duyệt bỏ huy hiệu "Đã kết nối máy chủ" 07/12/2026). */}
@@ -86,19 +86,19 @@ export function HomeView({
 
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6e6e73] dark:text-slate-500" size={18} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-700 dark:text-slate-500" size={18} />
           <input
             type="text"
             value={docSearchTerm}
             onChange={(e) => onDocSearchChange(e.target.value)}
             placeholder="Tìm lỗi, ví dụ: mất Face ID"
-            className="w-full bg-[#f5f5f7] dark:bg-slate-900/50 border border-[#d2d2d7] dark:border-slate-800 rounded-xl py-3 pl-10 pr-11 text-base text-[#1d1d1f] dark:text-slate-200 placeholder:text-[#6e6e73] dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#137fec]/50 focus:border-transparent transition-all"
+            className="w-full bg-gray-100 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-800 rounded-lg py-3 pl-10 pr-11 text-base text-ink dark:text-slate-200 placeholder:text-gray-600 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-cobalt-500/50 focus:border-transparent transition-all"
           />
           {docSearchTerm && (
             <button
               onClick={() => onDocSearchChange('')}
               aria-label="Xóa từ khóa"
-              className="absolute right-0 top-1/2 size-11 flex items-center justify-center -translate-y-1/2 text-[#6e6e73] dark:text-slate-500 hover:text-[#1d1d1f] dark:hover:text-slate-300"
+              className="absolute right-0 top-1/2 size-11 flex items-center justify-center -translate-y-1/2 text-gray-700 dark:text-slate-500 hover:text-ink dark:hover:text-slate-300"
             >
               <X size={16} />
             </button>
@@ -106,7 +106,7 @@ export function HomeView({
         </div>
 
         {hasNoResults ? (
-          <div className="flex flex-col items-center justify-center py-16 text-[#6e6e73] dark:text-slate-600 space-y-3 text-center">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-700 dark:text-slate-600 space-y-3 text-center">
             <Info size={40} strokeWidth={1} />
             <div>
               <p className="text-sm font-medium">Không tìm thấy kết quả phù hợp với "{docSearchTerm.trim()}"</p>
@@ -146,21 +146,21 @@ export function HomeView({
                     <button
                       key={item.id}
                       onClick={() => onQuickAccess(item)}
-                      className="text-left min-h-[56px] bg-white dark:bg-slate-900/40 border border-[#d2d2d7] dark:border-slate-800 rounded-xl p-4 shadow-sm dark:shadow-none hover:border-blue-500/50 transition-all group"
+                      className="text-left min-h-[56px] bg-white dark:bg-slate-900/40 border border-gray-300 dark:border-slate-800 rounded-lg p-4 hover:border-blue-500/50 transition-all group"
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span
-                          className="text-[11px] font-bold px-1.5 py-0.5 rounded"
+                          className="text-xs font-semibold px-1.5 py-0.5 rounded"
                           style={{ backgroundColor: `${item.brandColor}22`, color: item.brandColor }}
                         >
                           {item.brandName}
                         </span>
-                        <span className="text-[11px] font-bold text-[#6e6e73] dark:text-slate-400">
+                        <span className="text-xs font-semibold text-gray-700 dark:text-slate-400">
                           {item.device}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-[#1d1d1f] dark:text-slate-200 line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.symptom}</h4>
-                      <p className="text-xs text-[#6e6e73] dark:text-slate-500 mt-1 line-clamp-2">{item.diagnosis}</p>
+                      <h4 className="text-sm font-bold text-ink dark:text-slate-200 line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.symptom}</h4>
+                      <p className="text-xs text-gray-700 dark:text-slate-500 mt-1 line-clamp-2">{item.diagnosis}</p>
                     </button>
                   ))}
                 </div>

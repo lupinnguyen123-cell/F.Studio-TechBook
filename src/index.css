@@ -1,22 +1,161 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Design system Trung Trainer (Cobalt #2B4BF2, dấu *, SF Pro Display).
+   Cách áp: đè thang màu Tailwind bằng thang của hệ, để class sẵn có trong app
+   (slate/gray, blue/sky/violet/indigo, emerald, amber, red) tự đổi đúng màu:
+     - slate, gray, zinc, neutral → xám Trung Trainer (900 = mực #111111)
+     - blue, sky, violet, indigo, purple → Cobalt (màu danh tính duy nhất)
+     - emerald, green, teal → xanh ngọc (đúng)
+     - amber, yellow, orange → vàng nắng (lưu ý)
+     - red, rose → san hô (chỉ cho lỗi, diện tích nhỏ)
+   Giả định: hệ chỉ công bố mint 500, amber 500, coral 500/700; các bậc còn lại
+   là sắc độ suy ra quanh mốc đó (chữ dùng bậc 700 để đạt 4,5:1 trên trắng).
+   ─────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  --color-black: #111111;
+  --color-ink: #111111;
+
+  --color-cobalt-50: #F2F4FE;
+  --color-cobalt-100: #E3E8FD;
+  --color-cobalt-200: #C6CEFB;
+  --color-cobalt-300: #99A9F9;
+  --color-cobalt-400: #627AF5;
+  --color-cobalt-500: #2B4BF2;
+  --color-cobalt-600: #2541D2;
+  --color-cobalt-700: #1F35AE;
+  --color-cobalt-800: #182A8A;
+  --color-cobalt-900: #121E66;
+  --color-cobalt-950: #121E66;
+
+  --color-gray-50: #F7F7F7;
+  --color-gray-100: #F2F2F2;
+  --color-gray-200: #E6E6E6;
+  --color-gray-300: #D9D9D9;
+  --color-gray-400: #C4C4C4;
+  --color-gray-500: #8C8C8C;
+  --color-gray-600: #6B6B6B;
+  --color-gray-700: #4A4A4A;
+  --color-gray-800: #2A2A2A;
+  --color-gray-900: #111111;
+  --color-gray-950: #111111;
+
+  --color-mint-50: #E7F6F0;
+  --color-mint-100: #CFEDE1;
+  --color-mint-200: #A0DBC4;
+  --color-mint-300: #6FC9A6;
+  --color-mint-400: #3EB489;
+  --color-mint-500: #0E9F6E;
+  --color-mint-600: #0B8A5F;
+  --color-mint-700: #087A54;
+  --color-mint-800: #06603F;
+  --color-mint-900: #04452D;
+
+  --color-sun-50: #FFF7E6;
+  --color-sun-100: #FFEDC7;
+  --color-sun-200: #FFDB8F;
+  --color-sun-300: #FFC95C;
+  --color-sun-400: #FFBC3D;
+  --color-sun-500: #FFB020;
+  --color-sun-600: #E09000;
+  --color-sun-700: #9A5B00;
+  --color-sun-800: #7A4700;
+  --color-sun-900: #5A3400;
+
+  --color-coral-50: #FDECEC;
+  --color-coral-100: #FBD5D6;
+  --color-coral-200: #F6ABAD;
+  --color-coral-300: #F08184;
+  --color-coral-400: #EB6266;
+  --color-coral-500: #E5484D;
+  --color-coral-600: #D43A3E;
+  --color-coral-700: #C42B2B;
+  --color-coral-800: #9C2222;
+  --color-coral-900: #741919;
 }
 
-/* Dùng cho vài chỗ tô màu qua inline style (JS) thay vì class Tailwind — ví dụ màu
-   phụ thuộc dữ liệu (brand.accentColor) trộn với nền trung tính — nơi không thể gắn
-   `dark:` trực tiếp. Đổi theo `.dark` giống các class Tailwind khác trong app. */
+/* Đè thang Tailwind (giữ class cũ trong app, chỉ đổi màu thật bên dưới). */
+@theme {
+  --color-slate-50: var(--color-gray-50);   --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200); --color-slate-300: var(--color-gray-300);
+  --color-slate-400: var(--color-gray-400); --color-slate-500: var(--color-gray-500);
+  --color-slate-600: var(--color-gray-600); --color-slate-700: var(--color-gray-700);
+  --color-slate-800: var(--color-gray-800); --color-slate-900: var(--color-gray-900);
+  --color-slate-950: var(--color-gray-950);
+
+  --color-blue-50: var(--color-cobalt-50);   --color-blue-100: var(--color-cobalt-100);
+  --color-blue-200: var(--color-cobalt-200); --color-blue-300: var(--color-cobalt-300);
+  --color-blue-400: var(--color-cobalt-400); --color-blue-500: var(--color-cobalt-500);
+  --color-blue-600: var(--color-cobalt-600); --color-blue-700: var(--color-cobalt-700);
+  --color-blue-800: var(--color-cobalt-800); --color-blue-900: var(--color-cobalt-900);
+  --color-sky-50: var(--color-cobalt-50);   --color-sky-100: var(--color-cobalt-100);
+  --color-sky-200: var(--color-cobalt-200); --color-sky-300: var(--color-cobalt-300);
+  --color-sky-400: var(--color-cobalt-400); --color-sky-500: var(--color-cobalt-500);
+  --color-sky-600: var(--color-cobalt-600); --color-sky-700: var(--color-cobalt-700);
+  --color-sky-800: var(--color-cobalt-800); --color-sky-900: var(--color-cobalt-900);
+  --color-violet-50: var(--color-cobalt-50);   --color-violet-100: var(--color-cobalt-100);
+  --color-violet-200: var(--color-cobalt-200); --color-violet-300: var(--color-cobalt-300);
+  --color-violet-400: var(--color-cobalt-400); --color-violet-500: var(--color-cobalt-500);
+  --color-violet-600: var(--color-cobalt-600); --color-violet-700: var(--color-cobalt-700);
+  --color-violet-800: var(--color-cobalt-800); --color-violet-900: var(--color-cobalt-900);
+  --color-indigo-400: var(--color-cobalt-400); --color-indigo-500: var(--color-cobalt-500);
+  --color-indigo-600: var(--color-cobalt-600); --color-indigo-700: var(--color-cobalt-700);
+  --color-purple-400: var(--color-cobalt-400); --color-purple-500: var(--color-cobalt-500);
+  --color-purple-600: var(--color-cobalt-600); --color-purple-700: var(--color-cobalt-700);
+
+  --color-emerald-50: var(--color-mint-50);   --color-emerald-100: var(--color-mint-100);
+  --color-emerald-200: var(--color-mint-200); --color-emerald-300: var(--color-mint-300);
+  --color-emerald-400: var(--color-mint-400); --color-emerald-500: var(--color-mint-500);
+  --color-emerald-600: var(--color-mint-600); --color-emerald-700: var(--color-mint-700);
+  --color-emerald-800: var(--color-mint-800); --color-emerald-900: var(--color-mint-900);
+  --color-green-400: var(--color-mint-400); --color-green-500: var(--color-mint-500);
+  --color-green-600: var(--color-mint-600); --color-green-700: var(--color-mint-700);
+
+  --color-amber-50: var(--color-sun-50);   --color-amber-100: var(--color-sun-100);
+  --color-amber-200: var(--color-sun-200); --color-amber-300: var(--color-sun-300);
+  --color-amber-400: var(--color-sun-400); --color-amber-500: var(--color-sun-500);
+  --color-amber-600: var(--color-sun-600); --color-amber-700: var(--color-sun-700);
+  --color-amber-800: var(--color-sun-800); --color-amber-900: var(--color-sun-900);
+  --color-yellow-400: var(--color-sun-400); --color-yellow-500: var(--color-sun-500);
+  --color-orange-400: var(--color-sun-400); --color-orange-500: var(--color-sun-500);
+  --color-orange-600: var(--color-sun-600); --color-orange-700: var(--color-sun-700);
+
+  --color-red-50: var(--color-coral-50);   --color-red-100: var(--color-coral-100);
+  --color-red-200: var(--color-coral-200); --color-red-300: var(--color-coral-300);
+  --color-red-400: var(--color-coral-400); --color-red-500: var(--color-coral-500);
+  --color-red-600: var(--color-coral-600); --color-red-700: var(--color-coral-700);
+  --color-red-800: var(--color-coral-800); --color-red-900: var(--color-coral-900);
+  --color-rose-500: var(--color-coral-500); --color-rose-600: var(--color-coral-600);
+}
+
+/* Token ngữ nghĩa (theme "sang" mặc định, "muc" cho chế độ tối).
+   Cũng dùng cho vài chỗ tô màu qua inline style (JS) — nơi không gắn được `dark:`. */
 :root {
-  --neutral-card-bg: rgba(15, 23, 42, 0.04);
-  --neutral-border: #d2d2d7;
-  --neutral-text-secondary: #6e6e73;
+  --tt-bg: #FFFFFF;
+  --tt-bg-alt: #F2F2F2;
+  --tt-text: #111111;
+  --tt-text-secondary: #4A4A4A;
+  --tt-text-muted: #6B6B6B;
+  --tt-accent: #2B4BF2;
+  --tt-divider: #D9D9D9;
+
+  --neutral-card-bg: rgba(17, 17, 17, 0.04);
+  --neutral-border: var(--tt-divider);
+  --neutral-text-secondary: var(--tt-text-secondary);
 }
 .dark {
-  --neutral-card-bg: rgba(15, 23, 42, 0.5);
-  --neutral-border: rgb(30, 41, 59);
-  --neutral-text-secondary: rgb(100, 116, 139);
+  --tt-bg: #111111;
+  --tt-bg-alt: #2A2A2A;
+  --tt-text: #FFFFFF;
+  --tt-text-secondary: #8C8C8C;
+  --tt-text-muted: #8C8C8C;
+  --tt-accent: #627AF5;
+  --tt-divider: #2A2A2A;
+
+  --neutral-card-bg: rgba(42, 42, 42, 0.6);
 }
 
 @layer utilities {
@@ -27,8 +166,29 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  /* Dấu * sau tiêu đề: luôn màu accent. */
+  .tt-star {
+    color: var(--tt-accent);
+    margin-left: 0.04em;
+  }
 }
 
 body {
-  @apply bg-[#f5f5f7] dark:bg-[#101922] antialiased;
+  @apply bg-gray-100 dark:bg-ink antialiased;
+  line-height: 1.45;
+}
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+/* Viền focus thống nhất màu accent (thay viền mặc định của trình duyệt). */
+:focus-visible {
+  outline: 2px solid var(--tt-accent);
+  outline-offset: 2px;
+}
+textarea:focus,
+input:focus {
+  outline: 2px solid var(--tt-accent);
+  outline-offset: -1px;
 }

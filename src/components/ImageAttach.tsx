@@ -3,7 +3,7 @@ import { Camera, ImagePlus, X } from 'lucide-react';
 import { MAX_IMAGES } from '../lib/imageResize';
 
 const BUTTON_CLASS =
-  'flex-1 min-h-[44px] px-3 bg-[#f5f5f7] dark:bg-slate-800 hover:bg-[#e8e8ed] dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-[#1d1d1f] dark:text-slate-200 rounded-xl border border-[#d2d2d7] dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]';
+  'flex-1 min-h-[44px] px-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-ink dark:text-slate-200 rounded-lg border border-gray-300 dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]';
 
 /** Chụp/chọn tối đa MAX_IMAGES ảnh để hỏi AI. Chỉ lo phần chọn file và xem trước — việc thu nhỏ, đọc ảnh nằm ở App.
  *  Chọn ảnh: chọn nhiều ảnh một lần. Chụp ảnh: mỗi lần mở camera chụp 1 ảnh, bấm lại để chụp thêm. */
@@ -54,7 +54,7 @@ export function ImageAttach({
               <img
                 src={url}
                 alt={`Ảnh đính kèm ${index + 1}`}
-                className="w-20 h-20 object-cover rounded-xl border border-[#d2d2d7] dark:border-slate-700"
+                className="w-20 h-20 object-cover rounded-lg border border-gray-300 dark:border-slate-700"
               />
               <button
                 type="button"
@@ -64,7 +64,7 @@ export function ImageAttach({
                 className="absolute -top-[18px] -right-[18px] w-11 h-11 flex items-center justify-center disabled:opacity-50"
               >
                 {/* Vòng tròn nhỏ để nhìn, vùng bấm 44x44 để chạm trên điện thoại. */}
-                <span className="w-7 h-7 rounded-full bg-[#1d1d1f] dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shadow">
+                <span className="w-7 h-7 rounded-full bg-ink dark:bg-slate-200 text-white dark:text-slate-900 flex items-center justify-center shadow">
                   <X size={14} />
                 </span>
               </button>

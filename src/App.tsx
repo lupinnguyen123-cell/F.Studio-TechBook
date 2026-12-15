@@ -593,8 +593,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] dark:bg-[#0a0f14] text-[#1d1d1f] dark:text-slate-100 font-sans selection:bg-blue-500/30">
-      <div className="max-w-6xl mx-auto min-h-screen flex flex-col relative border-x border-[#d2d2d7] dark:border-slate-800 shadow-2xl bg-white dark:bg-[#101922]">
+    <div className="min-h-screen bg-gray-100 dark:bg-ink text-ink dark:text-slate-100 font-sans selection:bg-blue-500/30">
+      <div className="max-w-6xl mx-auto min-h-screen flex flex-col relative border-x border-gray-300 dark:border-slate-800 bg-white dark:bg-ink">
         {/* Đã bỏ `overflow-y-auto` ở đây (trước có nhưng vô tác dụng): khung bọc dùng
             `min-h-screen` nên <main> tự giãn theo nội dung, clientHeight luôn = scrollHeight
             và main không bao giờ cuộn — window mới là thứ cuộn. Tệ hơn: `overflow-y-auto`
@@ -605,7 +605,7 @@ export default function App() {
           {aiConfigured === false && (
             <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 flex items-center gap-2">
               <AlertCircle size={14} className="text-amber-500" />
-              <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">
+              <span className="text-xs font-semibold text-amber-500">
                 Thiếu GEMINI_API_KEY trên máy chủ. Chức năng AI có thể không hoạt động.
               </span>
             </div>
@@ -728,7 +728,7 @@ export default function App() {
         )}
 
         {/* Bottom Navigation */}
-        <nav className="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto z-50 bg-white/90 dark:bg-[#101922]/90 backdrop-blur-xl border-t border-[#d2d2d7] dark:border-slate-800 pb-6 pt-2 px-4 flex justify-around items-center">
+        <nav className="fixed bottom-0 left-0 right-0 max-w-6xl mx-auto z-50 bg-white dark:bg-ink border-t border-gray-300 dark:border-slate-800 pb-6 pt-2 px-4 flex justify-around items-center">
           <NavItem icon={<Home size={24} />} label="Trang chủ" active={view === 'docs' && (SINGLE_BRAND_ID !== null || !currentBrandId)} onClick={handleGoHome} />
           <NavItem icon={<Library size={24} />} label="Thư viện" active={view === 'library'} onClick={handleShowLibrary} />
           <NavItem icon={<HistoryIcon size={24} />} label="Lịch sử" active={view === 'history'} onClick={() => setView('history')} />
